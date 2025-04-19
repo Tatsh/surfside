@@ -107,12 +107,17 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                               f'{repo["name"]}/badge.svg?branch=master)](https://coveralls.io/'
                               f'github/Tatsh/{repo["name"]}?branch={repo["default_branch"]})')
             stubs_only = repo['name'].endswith('-types') or repo['name'].endswith('-stubs')
+            qa_badge_uri = (f'https://github.com/Tatsh/{repo["name"]}/actions/workflows/qa.yml/'
+                            'badge.svg')
+            try:
+                gh_session.get(qa_badge_uri, timeout=10).raise_for_status()
+            except requests.HTTPError:
+                qa_badge_uri = ''
             data.append((
                 f"[{repo['name']}]({repo['html_url']})",
                 '✅' if modernized else '❌',
-                (f'[![QA](https://github.com/Tatsh/{repo["name"]}/actions/workflows/qa.yml/'
-                 f'badge.svg)](https://github.com/Tatsh/{repo["name"]}/'
-                 f'actions/workflows/qa.yml)'),
+                (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
+                 f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
                 '✅' if has_tags else '❌',
                 '✅' if has_tests else 'n/a' if stubs_only else '❌',
                 '✅' if tests_run_in_ci else 'n/a' if stubs_only else '❌',
