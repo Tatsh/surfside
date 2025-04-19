@@ -27,7 +27,7 @@
 - [ ] tatsh.github.io: show something here. Use React, etc
 - [ ] torbrowser-launcher-mac: rework with SwiftUI
 - [ ] types-portage: finish rest of types (do thsi in the Portage project)
-- [ ] unattend: synchronise with upstream
+- [x] unattend: synchronise with upstream
 - [x] upkeep: make tests pass when run via Portage
 - [ ] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
 - [ ] vapoursynth-fsrcnn-ncnn-vulkan: fix setting include path for both system and non-system libs
