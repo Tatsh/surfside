@@ -16,7 +16,7 @@ import requests
 log = logging.getLogger(__name__)
 DOCS_EXCEPTIONS = {'Tatsh'}
 FORK_EXCEPTIONS = {'phantomjs'}
-MAN_EXCEPTIONS = {'Tatsh'}
+MAN_EXCEPTIONS = {'Tatsh', 'minchoc'}
 OTHER_EXCEPTIONS = {'unattended'}
 TAGS_EXCEPTIONS = {'Tatsh'}
 TESTS_EXCEPTIONS = 'Tatsh'
