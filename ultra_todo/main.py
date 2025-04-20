@@ -14,8 +14,11 @@ import keyring
 import requests
 
 log = logging.getLogger(__name__)
+DOCS_EXCEPTIONS = {'Tatsh'}
 FORK_EXCEPTIONS = {'phantomjs'}
+MAN_EXCEPTIONS = {'Tatsh'}
 OTHER_EXCEPTIONS = {'unattended'}
+TESTS_EXCEPTIONS = 'Tatsh'
 
 
 @click.command(context_settings={'help_option_names': ('-h', '--help')})
@@ -109,22 +112,31 @@ def main(output_file: Path, *, debug: bool = False) -> None:
             stubs_only = repo['name'].endswith('-types') or repo['name'].endswith('-stubs')
             qa_badge_uri = (f'https://github.com/Tatsh/{repo["name"]}/actions/workflows/qa.yml/'
                             'badge.svg')
+            tests_badge_uri = f'https://github.com/Tatsh/{repo["name"]}/actions/workflows/tests.yml/badge.svg'
             try:
                 gh_session.get(qa_badge_uri, timeout=10).raise_for_status()
             except requests.HTTPError:
                 qa_badge_uri = ''
+            try:
+                gh_session.get(tests_badge_uri, timeout=10).raise_for_status()
+            except requests.HTTPError:
+                tests_badge_uri = ''
             data.append((
                 f"[{repo['name']}]({repo['html_url']})",
                 '✅' if modernized else '❌',
                 (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
                  f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
                 '✅' if has_tags else '❌',
-                '✅' if has_tests else 'n/a' if stubs_only else '❌',
-                '✅' if tests_run_in_ci else 'n/a' if stubs_only else '❌',
+                '✅'
+                if has_tests else 'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
+                f'[![Tests]({tests_badge_uri}))](https://github.com/Tatsh/{repo["name"]}/'
+                f'actions/workflows/tests.yml)' if tests_run_in_ci else
+                'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
                 ('n/a' if stubs_only else coverage_badge if has_any_coverage else '❌'),
-                '✅' if has_man else 'n/a' if stubs_only else '❌',
+                ('✅'
+                 if has_man else 'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else '❌'),
                 ('✅' if repo['html_url'] in rtd_repositories and not stubs_only else
-                 'n/a' if stubs_only else '❌'),
+                 'n/a' if stubs_only or repo['name'] in DOCS_EXCEPTIONS else '❌'),
                 (repo['license'] or {}).get('spdx_id', 'unknown'),
                 repo['default_branch'],
                 str(repo['open_issues_count']) if repo['has_issues'] else 'n/a',
