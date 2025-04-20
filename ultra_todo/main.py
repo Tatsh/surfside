@@ -18,6 +18,7 @@ DOCS_EXCEPTIONS = {'Tatsh'}
 FORK_EXCEPTIONS = {'phantomjs'}
 MAN_EXCEPTIONS = {'Tatsh'}
 OTHER_EXCEPTIONS = {'unattended'}
+TAGS_EXCEPTIONS = {'Tatsh'}
 TESTS_EXCEPTIONS = 'Tatsh'
 
 
@@ -50,9 +51,9 @@ def main(output_file: Path, *, debug: bool = False) -> None:
         rtd_uri = data.get('next', None)
     has_next_page = True
     page_number = 1
-    data = [('Project', 'Modernised', 'QA status', 'Has tags', 'Has tests', 'Tests status',
-             'Coverage', 'Has man page', 'Published docs', 'License', 'Default branch',
-             'Open issues', 'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
+    data = [('Project', 'Modernised', 'QA status', 'Has tags', 'Tests status', 'Coverage',
+             'Has man page', 'Published docs', 'License', 'Default branch', 'Open issues',
+             'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
     repos_uri = 'https://api.github.com/user/repos'
     while has_next_page:
         r = gh_session.get(repos_uri,
@@ -81,11 +82,6 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                                              'Accept': 'application/vnd.github.object+json'
                                          },
                                          timeout=10).status_code != HTTPStatus.NOT_FOUND)
-            has_tests = (gh_session.get(f'{contents_url}/tests',
-                                        headers={
-                                            'Accept': 'application/vnd.github.object+json'
-                                        },
-                                        timeout=10).status_code != HTTPStatus.NOT_FOUND)
             has_man = (gh_session.get(f'{contents_url}/man',
                                       headers={
                                           'Accept': 'application/vnd.github.object+json'
@@ -126,13 +122,12 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 '✅' if modernized else '❌',
                 (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
                  f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
-                '✅' if has_tags else '❌',
-                '✅'
-                if has_tests else 'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
+                '✅' if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else '❌',
                 f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
                 f'actions/workflows/tests.yml)' if tests_run_in_ci else
                 'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
-                ('n/a' if stubs_only else coverage_badge if has_any_coverage else '❌'),
+                ('n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else
+                 coverage_badge if has_any_coverage else '❌'),
                 ('✅'
                  if has_man else 'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else '❌'),
                 ('✅' if repo['html_url'] in rtd_repositories and not stubs_only else
