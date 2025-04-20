@@ -66,6 +66,7 @@ pyright
 pytest
 qsettings
 regen
+rtorrent
 schemafile
 snel
 spawnlp

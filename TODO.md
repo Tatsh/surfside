@@ -60,4 +60,6 @@
 - [ ] winprefs: After 0.3.0: Figure out issue with Winegcc for release after 0.3.0. File bug if necessary.
 - [ ] winprefs: After 0.3.0: Fix ASAN issues
 - [ ] xirvik-tools: add commands to install services (user-level, launchd and systemd)
+- [ ] xirvik-tools: add command to download untracked files
+- [ ] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: migrate youtube-dl PRs to yt-dlp
