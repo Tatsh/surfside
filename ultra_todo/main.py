@@ -50,7 +50,7 @@ def main(output_file: Path, *, debug: bool = False) -> None:
         rtd_uri = data.get('next', None)
     has_next_page = True
     page_number = 1
-    data = [('Project', 'Modernised', 'QA status', 'Has tags', 'Has tests', 'Tests run in CI',
+    data = [('Project', 'Modernised', 'QA status', 'Has tags', 'Has tests', 'Tests status',
              'Coverage', 'Has man page', 'Published docs', 'License', 'Default branch',
              'Open issues', 'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
     repos_uri = 'https://api.github.com/user/repos'
@@ -129,7 +129,7 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 '✅' if has_tags else '❌',
                 '✅'
                 if has_tests else 'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
-                f'[![Tests]({tests_badge_uri}))](https://github.com/Tatsh/{repo["name"]}/'
+                f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
                 f'actions/workflows/tests.yml)' if tests_run_in_ci else
                 'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
                 ('n/a' if stubs_only else coverage_badge if has_any_coverage else '❌'),
