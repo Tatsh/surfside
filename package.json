@@ -27,6 +27,7 @@
       "*.1",
       "*.har",
       "*.log",
+      "*bash_history*",
       ".*_cache/**",
       ".coverage",
       ".directory",
