@@ -151,5 +151,5 @@ def main(output_file: Path, *, debug: bool = False) -> None:
     output_file.write_text(
         '<!-- markdownlint-disable-file MD013 -->\n\n# Table\n' + '\n'.join(rows) + '\n',
         encoding='utf-8')
-    sp.run(('yarn', 'markdownlint-cli2', '--fix', str(output_file)), check=True)
-    sp.run(('yarn', 'prettier', '-w', str(output_file)), check=True)
+    sp.run(('yarn', 'markdownlint-cli2', '--fix', str(output_file)), check=False)
+    sp.run(('yarn', 'prettier', '-w', str(output_file)), check=False)
