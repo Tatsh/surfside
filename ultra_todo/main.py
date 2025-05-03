@@ -16,17 +16,21 @@ import requests
 log = logging.getLogger(__name__)
 DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io'}
 """Projects not required to have documentation."""
+HAS_DOCS_EXCEPTIONS = {'bincookie'}
+"""Projects that have documentation but not on readthedocs.io."""
 FORK_EXCEPTIONS = {'phantomjs'}
 """Forks to still include in the table."""
 MAN_EXCEPTIONS = {
     'Tatsh', 'minchoc', 'ports', 'vscode-pkgcheck', 'jxa-lib', 'kate-wakatime',
-    'torbrowser-launcher-mac', 'mpv-netrc', 'tatsh.github.io'
+    'torbrowser-launcher-mac', 'mpv-netrc', 'tatsh.github.io', 'hello-world-efi'
 }
 """Projects not required to have a man page."""
 OTHER_EXCEPTIONS = {'unattended'}
 """Projects to exclude from the table."""
 TAGS_EXCEPTIONS = {'Tatsh', 'ports'}
 """Projects not required to have tags."""
+PYTHON_EXCEPTIONS = {'tatsh-overlay', 'hello-world-efi', 'ports', 'pppps2pc', 'tgr-decomp'}
+"""Projects that may look like Python projects but are not."""
 TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
 """Projects not required to have tests."""
 
@@ -88,16 +92,17 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 continue
             log.debug('Processing %s.', repo['name'])
             contents_url = repo['contents_url'].replace('/{+path}', '')
-            is_python = (gh_session.get(f'{contents_url}/pyproject.toml',
-                                        headers={
-                                            'Accept': 'application/vnd.github.object+json'
-                                        },
-                                        timeout=10).status_code != HTTPStatus.NOT_FOUND
-                         or (gh_session.get(f'{contents_url}/setup.py',
-                                            headers={
-                                                'Accept': 'application/vnd.github.object+json'
-                                            },
-                                            timeout=10).status_code != HTTPStatus.NOT_FOUND))
+            is_python = (repo['name'] not in PYTHON_EXCEPTIONS
+                         and (gh_session.get(f'{contents_url}/pyproject.toml',
+                                             headers={
+                                                 'Accept': 'application/vnd.github.object+json'
+                                             },
+                                             timeout=10).status_code != HTTPStatus.NOT_FOUND
+                              or gh_session.get(f'{contents_url}/setup.py',
+                                                headers={
+                                                    'Accept': 'application/vnd.github.object+json'
+                                                },
+                                                timeout=10).status_code != HTTPStatus.NOT_FOUND))
             modernized = (is_python
                           and gh_session.get(f'{contents_url}/.wiswa.jsonnet',
                                              headers={
@@ -177,14 +182,14 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                      f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
                     '✅' if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else '❌',
                     f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
-                    f'actions/workflows/tests.yml)' if tests_run_in_ci else
-                    'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
-                    ('n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else
+                    f'actions/workflows/tests.yml)'
+                    if tests_run_in_ci else 'n/a' if repo['name'] in TESTS_EXCEPTIONS else '❌',
+                    ('n/a' if repo['name'] in TESTS_EXCEPTIONS else
                      coverage_badge if has_any_coverage else '❌'),
-                    ('✅' if has_man else
-                     'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else '❌'),
-                    ('✅' if repo['html_url'] in rtd_repositories and not stubs_only else
-                     'n/a' if stubs_only or repo['name'] in DOCS_EXCEPTIONS else '❌'),
+                    ('✅' if has_man else 'n/a' if repo['name'] in MAN_EXCEPTIONS else '❌'),
+                    ('✅' if repo['html_url'] in rtd_repositories
+                     or repo['name'] in HAS_DOCS_EXCEPTIONS else
+                     ('n/a' if repo['name'] in DOCS_EXCEPTIONS else '❌')),
                     (repo['license'] or {}).get('spdx_id', 'unknown'),
                     repo['default_branch'],
                     str(repo['open_issues_count']) if repo['has_issues'] else 'n/a',
