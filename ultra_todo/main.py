@@ -14,12 +14,21 @@ import keyring
 import requests
 
 log = logging.getLogger(__name__)
-DOCS_EXCEPTIONS = {'Tatsh'}
+DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io'}
+"""Projects not required to have documentation."""
 FORK_EXCEPTIONS = {'phantomjs'}
-MAN_EXCEPTIONS = {'Tatsh', 'minchoc'}
+"""Forks to still include in the table."""
+MAN_EXCEPTIONS = {
+    'Tatsh', 'minchoc', 'ports', 'vscode-pkgcheck', 'jxa-lib', 'kate-wakatime',
+    'torbrowser-launcher-mac', 'mpv-netrc', 'tatsh.github.io'
+}
+"""Projects not required to have a man page."""
 OTHER_EXCEPTIONS = {'unattended'}
-TAGS_EXCEPTIONS = {'Tatsh'}
-TESTS_EXCEPTIONS = 'Tatsh'
+"""Projects to exclude from the table."""
+TAGS_EXCEPTIONS = {'Tatsh', 'ports'}
+"""Projects not required to have tags."""
+TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
+"""Projects not required to have tests."""
 
 
 @click.command(context_settings={'help_option_names': ('-h', '--help')})
@@ -55,6 +64,9 @@ def main(output_file: Path, *, debug: bool = False) -> None:
              'Has man page', 'Published docs', 'License', 'Default branch', 'Open issues',
              'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
     repos_uri = 'https://api.github.com/user/repos'
+    non_python_data = [('Project', 'QA status', 'Has tags', 'Tests status', 'Coverage',
+                        'Has man page', 'Published docs', 'License', 'Default branch',
+                        'Open issues', 'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
     while has_next_page:
         r = gh_session.get(repos_uri,
                            params={
@@ -75,23 +87,35 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 log.debug('Skipping %s.', repo['name'])
                 continue
             log.debug('Processing %s.', repo['name'])
-
             contents_url = repo['contents_url'].replace('/{+path}', '')
-            modernized = (gh_session.get(f'{contents_url}/.wiswa.jsonnet',
-                                         headers={
-                                             'Accept': 'application/vnd.github.object+json'
-                                         },
-                                         timeout=10).status_code != HTTPStatus.NOT_FOUND)
-            has_man = (gh_session.get(f'{contents_url}/man',
-                                      headers={
-                                          'Accept': 'application/vnd.github.object+json'
-                                      },
-                                      timeout=10).status_code != HTTPStatus.NOT_FOUND)
-            tests_run_in_ci = (gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
-                                              headers={
-                                                  'Accept': 'application/vnd.github.object+json'
-                                              },
-                                              timeout=10).status_code != HTTPStatus.NOT_FOUND)
+            is_python = (gh_session.get(f'{contents_url}/pyproject.toml',
+                                        headers={
+                                            'Accept': 'application/vnd.github.object+json'
+                                        },
+                                        timeout=10).status_code != HTTPStatus.NOT_FOUND
+                         or (gh_session.get(f'{contents_url}/setup.py',
+                                            headers={
+                                                'Accept': 'application/vnd.github.object+json'
+                                            },
+                                            timeout=10).status_code != HTTPStatus.NOT_FOUND))
+            modernized = (is_python
+                          and gh_session.get(f'{contents_url}/.wiswa.jsonnet',
+                                             headers={
+                                                 'Accept': 'application/vnd.github.object+json'
+                                             },
+                                             timeout=10).status_code != HTTPStatus.NOT_FOUND)
+            has_man = (repo['name'] not in MAN_EXCEPTIONS
+                       and gh_session.get(f'{contents_url}/man',
+                                          headers={
+                                              'Accept': 'application/vnd.github.object+json'
+                                          },
+                                          timeout=10).status_code != HTTPStatus.NOT_FOUND)
+            tests_run_in_ci = (repo['name'] not in TESTS_EXCEPTIONS
+                               and gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
+                                                  headers={
+                                                      'Accept': 'application/vnd.github.object+json'
+                                                  },
+                                                  timeout=10).status_code != HTTPStatus.NOT_FOUND)
             r = gh_session.get(f'https://coveralls.io/github/Tatsh/{repo["name"]}.json', timeout=10)
             has_any_coverage = r.status_code == HTTPStatus.OK
             r = gh_session.get(repo['tags_url'], timeout=10)
@@ -101,7 +125,8 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 if e.response.status_code == HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS:
                     continue
                 raise
-            has_tags = any(re.match(r'^v[0-9]', x['name']) for x in r.json())
+            has_tags = (repo['name'] not in TAGS_EXCEPTIONS
+                        and any(re.match(r'^v[0-9]', x['name']) for x in r.json()))
             coverage_badge = ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
                               f'{repo["name"]}/badge.svg?branch=master)](https://coveralls.io/'
                               f'github/Tatsh/{repo["name"]}?branch={repo["default_branch"]})')
@@ -113,43 +138,75 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 gh_session.get(qa_badge_uri, timeout=10).raise_for_status()
             except requests.HTTPError:
                 qa_badge_uri = ''
-            try:
-                gh_session.get(tests_badge_uri, timeout=10).raise_for_status()
-            except requests.HTTPError:
+            if repo['name'] not in TESTS_EXCEPTIONS:
+                try:
+                    gh_session.get(tests_badge_uri, timeout=10).raise_for_status()
+                except requests.HTTPError:
+                    tests_badge_uri = ''
+            else:
                 tests_badge_uri = ''
-            data.append((
-                f"[{repo['name']}]({repo['html_url']})",
-                '✅' if modernized else '❌',
-                (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
-                 f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
-                '✅' if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else '❌',
-                f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
-                f'actions/workflows/tests.yml)' if tests_run_in_ci else
-                'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
-                ('n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else
-                 coverage_badge if has_any_coverage else '❌'),
-                ('✅'
-                 if has_man else 'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else '❌'),
-                ('✅' if repo['html_url'] in rtd_repositories and not stubs_only else
-                 'n/a' if stubs_only or repo['name'] in DOCS_EXCEPTIONS else '❌'),
-                (repo['license'] or {}).get('spdx_id', 'unknown'),
-                repo['default_branch'],
-                str(repo['open_issues_count']) if repo['has_issues'] else 'n/a',
-                repo['pushed_at'],
-                str(repo['size']),  # KiB
-                str(repo['stargazers_count']),
-                str(repo['forks_count']),
-                str(repo['watchers_count']),
-            ))
+            if is_python:
+                data.append((
+                    f"[{repo['name']}]({repo['html_url']})",
+                    '✅' if modernized else '❌',
+                    (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
+                     f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
+                    '✅' if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else '❌',
+                    f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
+                    f'actions/workflows/tests.yml)' if tests_run_in_ci else
+                    'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
+                    ('n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else
+                     coverage_badge if has_any_coverage else '❌'),
+                    ('✅' if has_man else
+                     'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else '❌'),
+                    ('✅' if repo['html_url'] in rtd_repositories and not stubs_only else
+                     'n/a' if stubs_only or repo['name'] in DOCS_EXCEPTIONS else '❌'),
+                    (repo['license'] or {}).get('spdx_id', 'unknown'),
+                    repo['default_branch'],
+                    str(repo['open_issues_count']) if repo['has_issues'] else 'n/a',
+                    repo['pushed_at'],
+                    str(repo['size']),  # KiB
+                    str(repo['stargazers_count']),
+                    str(repo['forks_count']),
+                    str(repo['watchers_count']),
+                ))
+            else:
+                non_python_data.append((
+                    f"[{repo['name']}]({repo['html_url']})",
+                    (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
+                     f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
+                    '✅' if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else '❌',
+                    f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
+                    f'actions/workflows/tests.yml)' if tests_run_in_ci else
+                    'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
+                    ('n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else
+                     coverage_badge if has_any_coverage else '❌'),
+                    ('✅' if has_man else
+                     'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else '❌'),
+                    ('✅' if repo['html_url'] in rtd_repositories and not stubs_only else
+                     'n/a' if stubs_only or repo['name'] in DOCS_EXCEPTIONS else '❌'),
+                    (repo['license'] or {}).get('spdx_id', 'unknown'),
+                    repo['default_branch'],
+                    str(repo['open_issues_count']) if repo['has_issues'] else 'n/a',
+                    repo['pushed_at'],
+                    str(repo['size']),  # KiB
+                    str(repo['stargazers_count']),
+                    str(repo['forks_count']),
+                    str(repo['watchers_count'])))
     rows = [f'|{"|".join(data[0])}|', '|' + '|'.join('---' for _ in data[0]) + '|']
     rows.extend(f'|{"|".join(x)}|' for x in data[1:])
+    non_python_rows = [
+        f'|{"|".join(non_python_data[0])}|', '|' + '|'.join('---' for _ in non_python_data[0]) + '|'
+    ]
+    non_python_rows.extend(f'|{"|".join(x)}|' for x in non_python_data[1:])
     offset = -5
     tz = timezone(timedelta(hours=offset))
     now = datetime.now(tz)
     if (datetime(1, 3, 8, 2, tzinfo=tz) < now < datetime(1, 11, 1, 2, tzinfo=tz)):
         now - timedelta(hours=-1)
     output_file.write_text(
-        '<!-- markdownlint-disable-file MD013 -->\n\n# Table\n' + '\n'.join(rows) + '\n',
+        '<!-- markdownlint-disable-file MD013 -->\n\n# Python projects\n' + '\n'.join(rows) + '\n' +
+        '# Non-Python projects\n' + '\n'.join(non_python_rows) + '\n',
         encoding='utf-8')
     sp.run(('yarn', 'markdownlint-cli2', '--fix', str(output_file)), check=False)
     sp.run(('yarn', 'prettier', '-w', str(output_file)), check=False)
