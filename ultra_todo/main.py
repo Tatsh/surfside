@@ -13,6 +13,8 @@ import click
 import keyring
 import requests
 
+from .utils import setup_logging
+
 log = logging.getLogger(__name__)
 DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io'}
 """Projects not required to have documentation."""
@@ -41,7 +43,7 @@ TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
                 default=str(Path(__file__).parent.parent / 'TABLE.md'))
 @click.option('-d', '--debug', is_flag=True, help='Enable debug logging.')
 def main(output_file: Path, *, debug: bool = False) -> None:
-    logging.basicConfig(level=logging.DEBUG if debug else logging.INFO)
+    setup_logging(debug=debug)
     if not (token := keyring.get_password('gh-update-table-md', getpass.getuser())):
         log.warning('No Github token.')
         return

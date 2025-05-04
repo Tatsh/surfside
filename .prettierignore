@@ -9,6 +9,7 @@
 *~
 .*_cache/
 .coverage
+.cspellcache
 .directory
 .pnp.*
 /.yarn/**/*.cjs

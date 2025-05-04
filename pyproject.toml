@@ -26,9 +26,6 @@ version = "0.0.0"
 email = "audvare@gmail.com"
 name = "Andrew Udvare"
 
-[project.optional-dependencies]
-erdantic = ["erdantic<2.0"]
-
 [project.scripts]
 gen-table = "ultra_todo.main:main"
 
@@ -88,6 +85,7 @@ warn_unreachable = true
 
 [tool.poetry.dependencies]
 click = "^8.1.8"
+colorlog = "^6.9.0"
 keyring = "^25.5.0"
 python = ">=3.10,<3.14"
 requests = "^2.32.3"
@@ -124,6 +122,10 @@ sphinx-immaterial = "^0.13.4"
 [tool.poetry.group.docs.dependencies.enum-tools]
 extras = ["sphinx"]
 version = "^0.12.0"
+
+[tool.poetry.group.docs.dependencies.erdantic]
+optional = true
+version = "<2.0"
 
 [tool.poetry.group.tests]
 
@@ -281,6 +283,7 @@ case-sensitive = true
 combine-as-imports = true
 from-first = true
 required-imports = ["from __future__ import annotations"]
+section-order = ["future", "standard-library", "third-party", "local-folder"]
 
 [tool.ruff.lint.pep8-naming]
 extend-ignore-names = ["test_*"]
