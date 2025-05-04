@@ -45,8 +45,8 @@ TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
 def main(output_file: Path, *, debug: bool = False) -> None:
     setup_logging(debug=debug)
     if not (token := keyring.get_password('gh-update-table-md', getpass.getuser())):
-        log.warning('No Github token.')
-        return
+        log.error('No Github token.')
+        raise click.Abort
     gh_session = requests.Session()
     gh_session.headers.update({
         'Accept': 'application/vnd.github+json',
@@ -90,9 +90,9 @@ def main(output_file: Path, *, debug: bool = False) -> None:
             if (repo['owner']['login'] != 'Tatsh' or repo['archived']
                     or (repo['fork'] and repo['name'] not in FORK_EXCEPTIONS)
                     or repo['name'] in OTHER_EXCEPTIONS):
-                log.debug('Skipping %s.', repo['name'])
+                log.info('Skipping %s.', repo['name'])
                 continue
-            log.debug('Processing %s.', repo['name'])
+            log.info('Processing %s.', repo['name'])
             contents_url = repo['contents_url'].replace('/{+path}', '')
             is_python = (repo['name'] not in PYTHON_EXCEPTIONS
                          and (gh_session.get(f'{contents_url}/pyproject.toml',
