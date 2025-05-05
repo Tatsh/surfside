@@ -4,8 +4,6 @@
 *.libjsonnet
 *.lock
 *.log
-*.sh
-*bash_history*
 *~
 .*_cache/
 .coverage
