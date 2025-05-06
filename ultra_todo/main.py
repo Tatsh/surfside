@@ -24,7 +24,7 @@ FORK_EXCEPTIONS = {'phantomjs'}
 """Forks to still include in the table."""
 MAN_EXCEPTIONS = {
     'Tatsh', 'minchoc', 'ports', 'vscode-pkgcheck', 'jxa-lib', 'kate-wakatime',
-    'torbrowser-launcher-mac', 'mpv-netrc', 'tatsh.github.io', 'hello-world-efi'
+    'torbrowser-launcher-mac', 'mpv-netrc', 'tatsh.github.io', 'hello-world-efi', 'yt-dlp-utils'
 }
 """Projects not required to have a man page."""
 OTHER_EXCEPTIONS = {'unattended'}
