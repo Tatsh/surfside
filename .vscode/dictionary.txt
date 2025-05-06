@@ -95,6 +95,7 @@ udvare
 unattend
 unlocker
 vapoursynth
+vcrtool
 virtualenv
 virtualfs
 wakapi
