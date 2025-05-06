@@ -38,7 +38,6 @@ ifup
 ignorelist
 installkernel
 isort
-itunes
 jinja
 jlip
 jsonnet
@@ -54,11 +53,15 @@ makemkv
 minchoc
 modeling
 msys
+multiline
 mypy
 ncnn
 netrc
 noassertion
+noninfringement
 norecursedirs
+ntfs
+ntsc
 numpy
 numpydoc
 phantomjs
@@ -80,7 +83,9 @@ regen
 rstcheck
 rtorrent
 schemafile
+sims
 spawnlp
+sublicense
 tatsh
 testpaths
 thsi
