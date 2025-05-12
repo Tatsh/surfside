@@ -4,6 +4,7 @@ autodoc
 binaryornot
 bincookie
 bpmdetect
+bsky
 cffi
 clem
 codeowners

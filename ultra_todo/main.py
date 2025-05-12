@@ -212,8 +212,8 @@ def main(output_file: Path, *, debug: bool = False) -> None:
     if (datetime(1, 3, 8, 2, tzinfo=tz) < now < datetime(1, 11, 1, 2, tzinfo=tz)):
         now - timedelta(hours=-1)
     output_file.write_text(
-        '<!-- markdownlint-disable-file MD013 -->\n\n# Python projects\n' + '\n'.join(rows) + '\n' +
-        '# Non-Python projects\n' + '\n'.join(non_python_rows) + '\n',
+        '<!-- markdownlint-disable-file MD013 -->\n\n# Project statuses\n\n## Python projects\n' +
+        '\n'.join(rows) + '\n' + '## Non-Python projects\n' + '\n'.join(non_python_rows) + '\n',
         encoding='utf-8')
     sp.run(('yarn', 'markdownlint-cli2', '--fix', str(output_file)), check=False)
     sp.run(('yarn', 'prettier', '-w', str(output_file)), check=False)
