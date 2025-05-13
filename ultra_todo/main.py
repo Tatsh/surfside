@@ -18,7 +18,7 @@ from .utils import setup_logging
 log = logging.getLogger(__name__)
 DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io'}
 """Projects not required to have documentation."""
-HAS_DOCS_EXCEPTIONS = {'bincookie'}
+HAS_DOCS_EXCEPTIONS = {'bincookie', 'winprefs'}
 """Projects that have documentation but not on readthedocs.io."""
 FORK_EXCEPTIONS = {'phantomjs'}
 """Forks to still include in the table."""
