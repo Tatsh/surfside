@@ -31,7 +31,7 @@ OTHER_EXCEPTIONS = {'unattended'}
 """Projects to exclude from the table."""
 TAGS_EXCEPTIONS = {'Tatsh', 'ports'}
 """Projects not required to have tags."""
-PYTHON_EXCEPTIONS = {'tatsh-overlay', 'hello-world-efi', 'ports', 'pppps2pc', 'tgr-decomp'}
+PYTHON_EXCEPTIONS = {'tatsh-overlay', 'hello-world-efi', 'ports', 'tgr-decomp'}
 """Projects that may look like Python projects but are not."""
 TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
 """Projects not required to have tests."""
