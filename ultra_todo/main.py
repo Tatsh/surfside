@@ -61,15 +61,15 @@ def main(output_file: Path, *, debug: bool = False) -> None:
     while rtd_uri:
         r = rtd_session.get(rtd_uri)
         r.raise_for_status()
-        data = r.json()
-        rtd_repositories += [x['repository']['url'].rstrip('.git') for x in data['results']]
-        rtd_uri = data.get('next', None)
+        rtd_data = r.json()
+        rtd_repositories += [x['repository']['url'].rstrip('.git') for x in rtd_data['results']]
+        rtd_uri = rtd_data.get('next', None)
     has_next_page = True
     page_number = 1
-    data = [('Project', 'Modernised', 'QA status', 'Has tags', 'Tests status', 'Coverage',
-             'Has man page', 'Published docs', 'License', 'Default branch', 'Open issues',
-             'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
     repos_uri = 'https://api.github.com/user/repos'
+    python_data = [('Project', 'Modernised', 'QA status', 'Has tags', 'Tests status', 'Coverage',
+                    'Has man page', 'Published docs', 'License', 'Default branch', 'Open issues',
+                    'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
     non_python_data = [('Project', 'QA status', 'Has tags', 'Tests status', 'Coverage',
                         'Has man page', 'Published docs', 'License', 'Default branch',
                         'Open issues', 'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')]
@@ -153,7 +153,7 @@ def main(output_file: Path, *, debug: bool = False) -> None:
             else:
                 tests_badge_uri = ''
             if is_python:
-                data.append((
+                python_data.append((
                     f"[{repo['name']}]({repo['html_url']})",
                     '✅' if modernized else '❌',
                     (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
@@ -200,8 +200,8 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                     str(repo['stargazers_count']),
                     str(repo['forks_count']),
                     str(repo['watchers_count'])))
-    rows = [f'|{"|".join(data[0])}|', '|' + '|'.join('---' for _ in data[0]) + '|']
-    rows.extend(f'|{"|".join(x)}|' for x in data[1:])
+    rows = [f'|{"|".join(python_data[0])}|', '|' + '|'.join('---' for _ in python_data[0]) + '|']
+    rows.extend(f'|{"|".join(x)}|' for x in python_data[1:])
     non_python_rows = [
         f'|{"|".join(non_python_data[0])}|', '|' + '|'.join('---' for _ in non_python_data[0]) + '|'
     ]

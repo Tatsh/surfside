@@ -31,7 +31,7 @@ poetry add ultra-todo
 
 ```shell
 pip install ultra-todo
-```
+```d
 
 ## Usage
 
