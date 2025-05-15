@@ -120,18 +120,26 @@ def generate_markdown_table(rows: Sequence[Iterable[str]]) -> str:
 
 
 def common_to_cells(project: Project) -> tuple[str, ...]:
-    return (markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
-            'n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
-            'n/a' if project_is_stubs_only(project.name) else markdown_or_x(
-                project.tests_badge_markdown, project.tests_badge_markdown),
-            'n/a' if project_is_stubs_only(project.name) else markdown_or_x(
-                project.coverage_badge_markdown, project.coverage_badge_markdown),
-            'n/a' if project_is_stubs_only(project.name) or project.name in MAN_EXCEPTIONS else
-            check_or_x(project.has_man_page), 'n/a' if project.name in DOCS_EXCEPTIONS else
-            markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown), project.license,
-            project.default_branch, str(project.open_issues) if project.has_issues else 'n/a',
-            project.last_updated, str(project.size), str(project.stars), str(
-                project.forks), str(project.watchers))
+    return (
+        markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
+        'n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
+        'n/a' if project_is_stubs_only(project.name) or project.name in TESTS_EXCEPTIONS else
+        markdown_or_x(project.tests_badge_markdown, project.tests_badge_markdown),
+        'n/a' if project_is_stubs_only(project.name) or project.name in TESTS_EXCEPTIONS else
+        markdown_or_x(project.coverage_badge_markdown, project.coverage_badge_markdown),
+        'n/a' if project_is_stubs_only(project.name) or project.name in MAN_EXCEPTIONS else
+        check_or_x(project.has_man_page),
+        'n/a' if project.name in DOCS_EXCEPTIONS else markdown_or_x(project.rtd_badge_markdown,
+                                                                    project.rtd_badge_markdown),
+        project.license,
+        project.default_branch,
+        str(project.open_issues) if project.has_issues else 'n/a',
+        project.last_updated,
+        str(project.size),
+        str(project.stars),
+        str(project.forks),
+        str(project.watchers),
+    )
 
 
 @dataclass  # noqa: PLR0904

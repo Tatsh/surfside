@@ -9,7 +9,8 @@ FORK_EXCEPTIONS = {'phantomjs'}
 """Forks to still include in the table."""
 MAN_EXCEPTIONS = {
     'Tatsh', 'minchoc', 'ports', 'vscode-pkgcheck', 'jxa-lib', 'kate-wakatime',
-    'torbrowser-launcher-mac', 'mpv-netrc', 'tatsh.github.io', 'hello-world-efi', 'yt-dlp-utils'
+    'torbrowser-launcher-mac', 'mpv-netrc', 'tatsh.github.io', 'hello-world-efi', 'yt-dlp-utils',
+    'tatsh-overlay', 'tgr-decomp'
 }
 """Projects not required to have a man page."""
 OTHER_EXCEPTIONS = {'unattended'}
@@ -18,7 +19,7 @@ TAGS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay', 'tatsh.github.io'}
 """Projects not required to have tags."""
 PYTHON_EXCEPTIONS = {'tatsh-overlay', 'hello-world-efi', 'ports', 'tgr-decomp'}
 """Projects that may look like Python projects but are not."""
-TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
+TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io', 'tatsh-overlay'}
 """Projects not required to have tests."""
 RTD_MAPPING = {'pychoco': 'chocolatey-choco'}
 COVERAGE_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay'}

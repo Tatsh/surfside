@@ -9,13 +9,7 @@ import subprocess as sp
 import click
 import keyring
 
-from .utils import (
-    UltraTodo,
-    check_or_x,
-    common_to_cells,
-    generate_markdown_table,
-    setup_logging,
-)
+from .utils import UltraTodo, check_or_x, common_to_cells, generate_markdown_table, setup_logging
 
 log = logging.getLogger(__name__)
 
