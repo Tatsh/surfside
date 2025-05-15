@@ -155,19 +155,22 @@ def main(output_file: Path, *, debug: bool = False) -> None:
             if is_python:
                 python_data.append((
                     f"[{repo['name']}]({repo['html_url']})",
-                    '✅' if modernized else '❌',
+                    ':white_check_mark:' if modernized else ':x:',
                     (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
-                     f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
-                    '✅' if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else '❌',
+                     f'actions/workflows/qa.yml)' if qa_badge_uri else ':x:'),
+                    ':white_check_mark:'
+                    if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else ':x:',
                     f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
                     f'actions/workflows/tests.yml)' if tests_run_in_ci else
-                    'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else '❌',
+                    'n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else ':x:',
                     ('n/a' if stubs_only or repo['name'] in TESTS_EXCEPTIONS else
-                     coverage_badge if has_any_coverage else '❌'),
-                    ('✅' if has_man else
-                     'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else '❌'),
-                    ('✅' if repo['html_url'] in rtd_repositories and not stubs_only else
-                     'n/a' if stubs_only or repo['name'] in DOCS_EXCEPTIONS else '❌'),
+                     coverage_badge if has_any_coverage else ':x:'),
+                    (':white_check_mark:' if has_man else
+                     'n/a' if stubs_only or repo['name'] in MAN_EXCEPTIONS else ':x:'),
+                    (f'[![Documentation Status](https://readthedocs.org/projects/{repo["name"]}/bad'
+                     f'ge/?version=latest)](https://{repo["name"]}.readthedocs.org/?badge=latest)'
+                     if repo['html_url'] in rtd_repositories and not stubs_only else
+                     'n/a' if stubs_only or repo['name'] in DOCS_EXCEPTIONS else ':x:'),
                     (repo['license'] or {}).get('spdx_id', 'unknown'),
                     repo['default_branch'],
                     str(repo['open_issues_count']) if repo['has_issues'] else 'n/a',
@@ -181,17 +184,19 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 non_python_data.append((
                     f"[{repo['name']}]({repo['html_url']})",
                     (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
-                     f'actions/workflows/qa.yml)' if qa_badge_uri else '❌'),
-                    '✅' if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else '❌',
+                     f'actions/workflows/qa.yml)' if qa_badge_uri else ':x:'),
+                    ':white_check_mark:'
+                    if has_tags else 'n/a' if repo['name'] in TAGS_EXCEPTIONS else ':x:',
                     f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo["name"]}/'
                     f'actions/workflows/tests.yml)'
-                    if tests_run_in_ci else 'n/a' if repo['name'] in TESTS_EXCEPTIONS else '❌',
+                    if tests_run_in_ci else 'n/a' if repo['name'] in TESTS_EXCEPTIONS else ':x:',
                     ('n/a' if repo['name'] in TESTS_EXCEPTIONS else
-                     coverage_badge if has_any_coverage else '❌'),
-                    ('✅' if has_man else 'n/a' if repo['name'] in MAN_EXCEPTIONS else '❌'),
-                    ('✅' if repo['html_url'] in rtd_repositories
+                     coverage_badge if has_any_coverage else ':x:'),
+                    (':white_check_mark:'
+                     if has_man else 'n/a' if repo['name'] in MAN_EXCEPTIONS else ':x:'),
+                    (':white_check_mark:' if repo['html_url'] in rtd_repositories
                      or repo['name'] in HAS_DOCS_EXCEPTIONS else
-                     ('n/a' if repo['name'] in DOCS_EXCEPTIONS else '❌')),
+                     ('n/a' if repo['name'] in DOCS_EXCEPTIONS else ':x:')),
                     (repo['license'] or {}).get('spdx_id', 'unknown'),
                     repo['default_branch'],
                     str(repo['open_issues_count']) if repo['has_issues'] else 'n/a',
