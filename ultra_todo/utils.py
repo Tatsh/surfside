@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cache
 from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -35,7 +36,7 @@ log = logging.getLogger(__name__)
 def setup_logging(*,
                   debug: bool = False,
                   force_color: bool = False,
-                  no_color: bool = False) -> None:
+                  no_color: bool = False) -> None:  # pragma: no cover
     """Set up logging configuration."""
     logging.config.dictConfig({
         'disable_existing_loggers': True,
@@ -80,8 +81,13 @@ def mount_retry(session: requests.Session) -> requests.Session:
     """Mount retry for a session."""
     session.mount(
         'https://',
-        HTTPAdapter(
-            max_retries=Retry(backoff_factor=2.5, status_forcelist=(403, 429, 500, 502, 503, 504))))
+        HTTPAdapter(max_retries=Retry(backoff_factor=2.5,
+                                      status_forcelist=(HTTPStatus.FORBIDDEN,
+                                                        HTTPStatus.TOO_MANY_REQUESTS,
+                                                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                                                        HTTPStatus.BAD_GATEWAY,
+                                                        HTTPStatus.SERVICE_UNAVAILABLE,
+                                                        HTTPStatus.GATEWAY_TIMEOUT))))
     return session
 
 
@@ -100,6 +106,7 @@ def markdown_or_x(x: str, v: Any) -> str:
     return x if v else ':x:'
 
 
+@cache
 def project_is_stubs_only(repo_name: str) -> bool:
     """Check if a repository is stubs only."""
     return repo_name.endswith(('-types', '-stubs'))
@@ -116,7 +123,7 @@ def common_to_cells(project: Project) -> tuple[str, ...]:
             'n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
             markdown_or_x(project.tests_badge_markdown,
                           project.tests_badge_markdown), project.coverage_badge_markdown,
-            check_or_x(project.has_man_page),
+            'n/a' if project_is_stubs_only(project.name) else check_or_x(project.has_man_page),
             markdown_or_x(project.rtd_badge_markdown,
                           project.rtd_badge_markdown), project.license, project.default_branch,
             str(project.open_issues) if project.has_issues else 'n/a', project.last_updated,
@@ -317,7 +324,53 @@ class UltraTodo:
         return r.status_code != HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS
 
     def _gather_data(self) -> Iterator[Project]:
-        # region Readthedocs
+        rtd_data = self._gather_rtd_data()
+        for repo in self._gather_github_data():
+            contents_url = repo['contents_url'].replace('/{+path}', '')
+            is_python = (
+                repo['name'] not in PYTHON_EXCEPTIONS and
+                (self.gh_session.get(f'{contents_url}/pyproject.toml', timeout=REQUESTS_TIMEOUT).ok
+                 or self.gh_session.get(f'{contents_url}/setup.py', timeout=REQUESTS_TIMEOUT).ok))
+            cov_r = self.gh_session.get(f'https://coveralls.io/github/Tatsh/{repo["name"]}.json',
+                                        timeout=REQUESTS_TIMEOUT)
+            yield Project(
+                name=repo['name'],
+                repo=repo,
+                rtd=rtd_data.get(repo['name']),
+                has_man_page=(repo['name'] not in MAN_EXCEPTIONS
+                              and self.gh_session.get(f'{contents_url}/man',
+                                                      timeout=REQUESTS_TIMEOUT).ok),
+                coveralls=cov_r.json() if cov_r.ok else None,
+                is_python=is_python,
+                stubs_only=repo['name'].endswith(('-types', '-stubs')),
+                has_qa_yml=self.gh_session.get(f'{contents_url}/.github/workflows/qa.yml',
+                                               timeout=REQUESTS_TIMEOUT).ok,
+                modernized=is_python and self.gh_session.get(f'{contents_url}/.wiswa.jsonnet',
+                                                             timeout=REQUESTS_TIMEOUT).ok,
+                has_tags=self._project_has_tags(repo['tags_url'], repo['name']),
+                tests_in_ci=(repo['name'] not in TESTS_EXCEPTIONS
+                             and self.gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
+                                                     timeout=REQUESTS_TIMEOUT).ok))
+
+    def _gather_github_data(self) -> Iterator[Repo]:
+        has_next_page = True
+        page_number = 1
+        while has_next_page:
+            r = self.gh_session.get('https://api.github.com/user/repos',
+                                    params={
+                                        'direction': 'desc',
+                                        'page': str(page_number),
+                                        'per_page': '10',
+                                        'sort': 'pushed',
+                                        'type': 'public'
+                                    },
+                                    timeout=REQUESTS_TIMEOUT)
+            r.raise_for_status()
+            has_next_page = 'link' in r.headers and 'rel="next"' in r.headers['link']
+            page_number += 1
+            yield from (x for x in r.json() if not self.should_skip_repo(x))
+
+    def _gather_rtd_data(self) -> dict[str, Any]:
         rtd_data: dict[str, Any] = {}
         rtd_uri: str | None = 'https://readthedocs.org/api/v3/projects/'
         while rtd_uri:
@@ -335,53 +388,7 @@ class UltraTodo:
                     last_build = None
                 rtd_data[name] = {**val, 'last_build': last_build}
             rtd_uri = rtd_data_orig.get('next')
-        # endregion
-        # region Github
-        has_next_page = True
-        page_number = 1
-        while has_next_page:
-            r = self.gh_session.get('https://api.github.com/user/repos',
-                                    params={
-                                        'direction': 'desc',
-                                        'page': str(page_number),
-                                        'per_page': '10',
-                                        'sort': 'pushed',
-                                        'type': 'public'
-                                    },
-                                    timeout=REQUESTS_TIMEOUT)
-            r.raise_for_status()
-            has_next_page = 'link' in r.headers and 'rel="next"' in r.headers['link']
-            page_number += 1
-            for repo in (x for x in r.json() if not self.should_skip_repo(x)):
-                contents_url = repo['contents_url'].replace('/{+path}', '')
-                is_python = (repo['name'] not in PYTHON_EXCEPTIONS
-                             and (self.gh_session.get(f'{contents_url}/pyproject.toml',
-                                                      timeout=REQUESTS_TIMEOUT).ok
-                                  or self.gh_session.get(f'{contents_url}/setup.py',
-                                                         timeout=REQUESTS_TIMEOUT).ok))
-                cov_r = self.gh_session.get(
-                    f'https://coveralls.io/github/Tatsh/{repo["name"]}.json',
-                    timeout=REQUESTS_TIMEOUT)
-                yield Project(
-                    name=repo['name'],
-                    repo=repo,
-                    rtd=rtd_data.get(repo['name']),
-                    has_man_page=(repo['name'] not in MAN_EXCEPTIONS
-                                  and self.gh_session.get(f'{contents_url}/man',
-                                                          timeout=REQUESTS_TIMEOUT).ok),
-                    coveralls=cov_r.json() if cov_r.ok else None,
-                    is_python=is_python,
-                    stubs_only=repo['name'].endswith(('-types', '-stubs')),
-                    has_qa_yml=self.gh_session.get(f'{contents_url}/.github/workflows/qa.yml',
-                                                   timeout=REQUESTS_TIMEOUT).ok,
-                    modernized=is_python and self.gh_session.get(f'{contents_url}/.wiswa.jsonnet',
-                                                                 timeout=REQUESTS_TIMEOUT).ok,
-                    can_get_tags=self._can_get_tags_url(repo['tags_url']),
-                    has_tags=self._project_has_tags(repo['tags_url'], repo['name']),
-                    tests_in_ci=(repo['name'] not in TESTS_EXCEPTIONS and
-                                 self.gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
-                                                     timeout=REQUESTS_TIMEOUT).ok))
-        # endregion
+        return rtd_data
 
     def _project_has_tags(self, tags_url: str, repo_name: str) -> bool:
         """Check if a repository has tags."""
