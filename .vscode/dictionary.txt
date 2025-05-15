@@ -29,6 +29,7 @@ esbenp
 esbonio
 esrgan
 facetime
+forcelist
 fsrcnn
 furb
 gamemode
