@@ -240,6 +240,8 @@ class Project:
 
     @property
     def tests_badge_markdown(self) -> str:
+        if not self.tests_in_ci:
+            return ''
         if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
             return 'n/a'
         return (f'[![Tests]({self.tests_badge_uri})](https://github.com/Tatsh/{self.name}/'
@@ -334,20 +336,20 @@ class UltraTodo:
             cov_r = self.gh_session.get(f'https://coveralls.io/github/Tatsh/{repo["name"]}.json',
                                         timeout=REQUESTS_TIMEOUT)
             yield Project(
-                name=repo['name'],
-                repo=repo,
-                rtd=rtd_data.get(repo['name']),
+                coveralls=cov_r.json() if cov_r.ok else None,
                 has_man_page=(repo['name'] not in MAN_EXCEPTIONS
                               and self.gh_session.get(f'{contents_url}/man',
                                                       timeout=REQUESTS_TIMEOUT).ok),
-                coveralls=cov_r.json() if cov_r.ok else None,
-                is_python=is_python,
-                stubs_only=repo['name'].endswith(('-types', '-stubs')),
                 has_qa_yml=self.gh_session.get(f'{contents_url}/.github/workflows/qa.yml',
                                                timeout=REQUESTS_TIMEOUT).ok,
+                has_tags=self._project_has_tags(repo['tags_url'], repo['name']),
+                is_python=is_python,
                 modernized=is_python and self.gh_session.get(f'{contents_url}/.wiswa.jsonnet',
                                                              timeout=REQUESTS_TIMEOUT).ok,
-                has_tags=self._project_has_tags(repo['tags_url'], repo['name']),
+                name=repo['name'],
+                repo=repo,
+                rtd=rtd_data.get(repo['name']),
+                stubs_only=repo['name'].endswith(('-types', '-stubs')),
                 tests_in_ci=(repo['name'] not in TESTS_EXCEPTIONS
                              and self.gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
                                                      timeout=REQUESTS_TIMEOUT).ok))
