@@ -14,10 +14,11 @@ MAN_EXCEPTIONS = {
 """Projects not required to have a man page."""
 OTHER_EXCEPTIONS = {'unattended'}
 """Projects to exclude from the table."""
-TAGS_EXCEPTIONS = {'Tatsh', 'ports'}
+TAGS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay', 'tatsh.github.io'}
 """Projects not required to have tags."""
 PYTHON_EXCEPTIONS = {'tatsh-overlay', 'hello-world-efi', 'ports', 'tgr-decomp'}
 """Projects that may look like Python projects but are not."""
 TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
 """Projects not required to have tests."""
 RTD_MAPPING = {'pychoco': 'chocolatey-choco'}
+COVERAGE_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay'}
