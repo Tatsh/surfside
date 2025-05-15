@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 REQUESTS_TIMEOUT = 10
-DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io'}
+"""Timeout for requests in seconds."""
+DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io', 'tatsh-overlay'}
 """Projects not required to have documentation."""
-HAS_DOCS_EXCEPTIONS = {'bincookie', 'winprefs'}
+HAS_DOCS_EXCEPTIONS = {
+    'bincookie': 'https://tatsh.github.io/bincookie/',
+    'winprefs': 'https://tatsh.github.io/winprefs/'
+}
 """Projects that have documentation but not on readthedocs.io."""
 FORK_EXCEPTIONS = {'phantomjs'}
 """Forks to still include in the table."""
@@ -22,4 +26,6 @@ PYTHON_EXCEPTIONS = {'tatsh-overlay', 'hello-world-efi', 'ports', 'tgr-decomp'}
 TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io', 'tatsh-overlay'}
 """Projects not required to have tests."""
 RTD_MAPPING = {'pychoco': 'chocolatey-choco'}
+"""Mapping of project names to their readthedocs.io names."""
 COVERAGE_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay'}
+"""Projects not required to have coverage."""

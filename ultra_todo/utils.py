@@ -17,6 +17,7 @@ import requests
 from .constants import (
     DOCS_EXCEPTIONS,
     FORK_EXCEPTIONS,
+    HAS_DOCS_EXCEPTIONS,
     MAN_EXCEPTIONS,
     OTHER_EXCEPTIONS,
     PYTHON_EXCEPTIONS,
@@ -129,8 +130,9 @@ def common_to_cells(project: Project) -> tuple[str, ...]:
         markdown_or_x(project.coverage_badge_markdown, project.coverage_badge_markdown),
         'n/a' if project_is_stubs_only(project.name) or project.name in MAN_EXCEPTIONS else
         check_or_x(project.has_man_page),
-        'n/a' if project.name in DOCS_EXCEPTIONS else markdown_or_x(project.rtd_badge_markdown,
-                                                                    project.rtd_badge_markdown),
+        'n/a' if project.name in DOCS_EXCEPTIONS else docs_deployed_markdown(
+            HAS_DOCS_EXCEPTIONS[project.name]) if project.name in HAS_DOCS_EXCEPTIONS else
+        markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown),
         project.license,
         project.default_branch,
         str(project.open_issues) if project.has_issues else 'n/a',
@@ -140,6 +142,10 @@ def common_to_cells(project: Project) -> tuple[str, ...]:
         str(project.forks),
         str(project.watchers),
     )
+
+
+def docs_deployed_markdown(target: str) -> str:
+    return f'[![Documentation](https://img.shields.io/badge/docs-deployed-blue)]({target})'
 
 
 @dataclass  # noqa: PLR0904
