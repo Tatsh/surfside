@@ -20,3 +20,4 @@ PYTHON_EXCEPTIONS = {'tatsh-overlay', 'hello-world-efi', 'ports', 'tgr-decomp'}
 """Projects that may look like Python projects but are not."""
 TESTS_EXCEPTIONS = {'Tatsh', 'ports', 'tgr-decomp', 'tatsh.github.io'}
 """Projects not required to have tests."""
+RTD_MAPPING = {'pychoco': 'chocolatey-choco'}

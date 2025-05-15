@@ -1,36 +1,34 @@
 """Utilities."""
 from __future__ import annotations
 
-from functools import cache
+from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-import getpass
 import logging
 import logging.config
 import re
 
 from requests.adapters import HTTPAdapter
 from urllib3 import Retry
-import keyring
 import requests
 
 from .constants import (
-    DOCS_EXCEPTIONS,
     FORK_EXCEPTIONS,
     MAN_EXCEPTIONS,
     OTHER_EXCEPTIONS,
     PYTHON_EXCEPTIONS,
     REQUESTS_TIMEOUT,
+    RTD_MAPPING,
     TAGS_EXCEPTIONS,
     TESTS_EXCEPTIONS,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Container, Iterable, Sequence
+    from collections.abc import Container, Iterable, Iterator, Sequence
 
-_COVERALLS_CACHE: dict[str, dict[str, Any]] = {}
-_IS_PYTHON_CACHE: dict[str, bool] = {}
+    from .typing import ReadTheDocsInfo, Repo
+
 log = logging.getLogger(__name__)
 
 
@@ -78,217 +76,33 @@ def setup_logging(*,
     })
 
 
-def mount_retry(session: requests.Session) -> None:
+def mount_retry(session: requests.Session) -> requests.Session:
     """Mount retry for a session."""
     session.mount(
         'https://',
         HTTPAdapter(
             max_retries=Retry(backoff_factor=2.5, status_forcelist=(403, 429, 500, 502, 503, 504))))
-
-
-def create_gh_session(token: str) -> requests.Session:
-    gh_session = requests.Session()
-    gh_session.headers.update({
-        'Accept': 'application/vnd.github.object+json',
-        'Authorization': f'token {token}',
-        'X-GitHub-Api-Version': '2022-11-28'
-    })
-    mount_retry(gh_session)
-    return gh_session
-
-
-def get_qa_badge_uri(gh_session: requests.Session, repo_name: str) -> str:
-    qa_badge_uri = (f'https://github.com/Tatsh/{repo_name}/actions/workflows/qa.yml/'
-                    'badge.svg')
-    r = gh_session.get(qa_badge_uri, timeout=REQUESTS_TIMEOUT)
-    if not r.ok:
-        return ''
-    return qa_badge_uri
-
-
-def get_tests_badge_uri(gh_session: requests.Session, repo_name: str) -> str:
-    if repo_name in TESTS_EXCEPTIONS:
-        return ''
-    tests_badge_uri = f'https://github.com/Tatsh/{repo_name}/actions/workflows/tests.yml/badge.svg'
-    r = gh_session.get(tests_badge_uri, timeout=REQUESTS_TIMEOUT)
-    if not r.ok:
-        return ''
-    return tests_badge_uri
-
-
-_RTD_REPOS: dict[str, Any] = {}
-
-
-@cache
-def get_rtd_session() -> requests.Session:
-    rtd_session = requests.Session()
-    rtd_session.headers.update(
-        {'Authorization': f'token {keyring.get_password("readthedocs", getpass.getuser())}'})
-    mount_retry(rtd_session)
-    return rtd_session
-
-
-def get_rtd_urls() -> set[str]:
-    global _RTD_REPOS  # noqa: PLW0603
-    rtd_session = get_rtd_session()
-    rtd_uri: str | None = 'https://readthedocs.org/api/v3/projects/'
-    urls: list[str] = []
-    while rtd_uri:
-        r = rtd_session.get(rtd_uri)
-        r.raise_for_status()
-        rtd_data = r.json()
-        _RTD_REPOS |= {
-            Path(x['repository']['url'].rstrip('.git')).name: x
-            for x in rtd_data['results']
-        }
-        urls += [x['repository']['url'].rstrip('.git') for x in rtd_data['results']]
-        rtd_uri = rtd_data.get('next', None)
-    return set(urls)
-
-
-def is_docs_passing(repo_name: str) -> bool:
-    """Check if the documentation is passing."""
-    if not _RTD_REPOS or repo_name not in _RTD_REPOS:
-        return False
-    r = get_rtd_session().get(_RTD_REPOS[repo_name]['_links']['builds'], timeout=REQUESTS_TIMEOUT)
-    if not r.ok:
-        return False
-    try:
-        return bool(r.json()[0]['success'])
-    except (IndexError, KeyError):
-        return False
-
-
-def get_coveralls_data(gh_session: requests.Session, repo_name: str) -> dict[str, Any] | None:
-    """Get the coveralls data for a repository."""
-    if repo_name in _COVERALLS_CACHE:
-        return _COVERALLS_CACHE[repo_name]
-    r = gh_session.get(f'https://coveralls.io/github/Tatsh/{repo_name}.json',
-                       timeout=REQUESTS_TIMEOUT)
-    if not r.ok:
-        return None
-    data: dict[str, Any] = r.json()
-    _COVERALLS_CACHE[repo_name] = data
-    return data
-
-
-def project_has_any_coverage(gh_session: requests.Session, repo_name: str) -> bool:
-    """Check if a repository has any coverage."""
-    return bool(get_coveralls_data(gh_session, repo_name))
-
-
-def project_is_primarily_python(gh_session: requests.Session, repo_name: str,
-                                contents_url: str) -> bool:
-    """Check if a repository is primarily written in Python."""
-    if repo_name in _IS_PYTHON_CACHE:
-        return _IS_PYTHON_CACHE[repo_name]
-    contents_url = contents_url.replace('/{+path}', '')
-    val = (repo_name not in PYTHON_EXCEPTIONS
-           and (gh_session.get(f'{contents_url}/pyproject.toml', timeout=REQUESTS_TIMEOUT).ok
-                or gh_session.get(f'{contents_url}/setup.py', timeout=REQUESTS_TIMEOUT).ok))
-    _IS_PYTHON_CACHE[repo_name] = val
-    return val
-
-
-def project_is_modernized(gh_session: requests.Session, repo_name: str, contents_url: str) -> bool:
-    """Check if a repository is modernised."""
-    contents_url = contents_url.replace('/{+path}', '')
-    return (project_is_primarily_python(gh_session, repo_name, contents_url)
-            and gh_session.get(f'{contents_url}/.wiswa.jsonnet', timeout=REQUESTS_TIMEOUT).ok)
-
-
-def project_has_man_page(gh_session: requests.Session, repo_name: str, contents_url: str) -> bool:
-    """Check if a repository has a manual page."""
-    contents_url = contents_url.replace('/{+path}', '')
-    return (repo_name not in MAN_EXCEPTIONS
-            and gh_session.get(f'{contents_url}/man', timeout=REQUESTS_TIMEOUT).ok)
-
-
-def project_tests_run_in_ci(gh_session: requests.Session, repo_name: str,
-                            contents_url: str) -> bool:
-    """Check if a repository has tests that run in CI."""
-    contents_url = contents_url.replace('/{+path}', '')
-    return (repo_name not in TESTS_EXCEPTIONS
-            and gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
-                               timeout=REQUESTS_TIMEOUT).ok)
-
-
-def project_has_tags(gh_session: requests.Session, tags_url: str, repo_name: str) -> bool:
-    """Check if a repository has tags."""
-    if repo_name in TAGS_EXCEPTIONS:
-        return False
-    r = gh_session.get(tags_url, timeout=REQUESTS_TIMEOUT)
-    r.raise_for_status()
-    return any(re.match(r'^v[0-9]', x['name']) for x in r.json())
-
-
-def can_get_tags_url(gh_session: requests.Session, tags_url: str) -> bool:
-    """Check that the request to ``tags_url`` is possible and not blocked by a 451 error."""
-    r = gh_session.get(tags_url, timeout=REQUESTS_TIMEOUT)
-    return r.status_code != HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS
-
-
-def get_coverage_badge_markdown(gh_session: requests.Session, repo_name: str, contents_url: str,
-                                branch: str) -> str:
-    """Get the coverage badge markdown."""
-    if repo_name in TESTS_EXCEPTIONS or project_is_stubs_only(gh_session, repo_name, contents_url):
-        return 'n/a'
-    if not project_has_any_coverage(gh_session, repo_name):
-        return ':x:'
-    return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
-            f'{repo_name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
-            f'{repo_name}?branch={branch})')
-
-
-def get_qa_badge_markdown(gh_session: requests.Session, repo_name: str) -> str:
-    """Get the QA badge markdown."""
-    if not (qa_badge_uri := get_qa_badge_uri(gh_session, repo_name)):
-        return ':x:'
-    return (f'[![QA]({qa_badge_uri})](https://github.com/Tatsh/{repo_name}/'
-            f'actions/workflows/qa.yml)')
-
-
-def project_is_stubs_only(gh_session: requests.Session, repo_name: str, contents_url: str) -> bool:
-    """Check if a repository is stubs only."""
-    return project_is_primarily_python(gh_session, repo_name, contents_url) and repo_name.endswith(
-        ('-types', '-stubs'))
+    return session
 
 
 def check_or_x(
-        v: bool,  # noqa: FBT001
+        value: bool,  # noqa: FBT001
         repo_name: str = '',
         na_exceptions: Container[str] | None = None) -> str:
     """Return a check, n/a, or x mark based on the value."""
     if na_exceptions and repo_name and repo_name in na_exceptions:
         return 'n/a'
-    return ':white_check_mark:' if v else ':x:'
+    return ':white_check_mark:' if value else ':x:'
 
 
-def markdown_or_x(md: str, v: Any) -> str:
+def markdown_or_x(x: str, v: Any) -> str:
     """Return a markdown string or x mark based on the value."""
-    return md if v else ':x:'
+    return x if v else ':x:'
 
 
-def get_tests_badge_markdown(gh_session: requests.Session, repo_name: str,
-                             contents_url: str) -> str:
-    """Get the tests badge markdown."""
-    if repo_name in TESTS_EXCEPTIONS or project_is_stubs_only(gh_session, repo_name, contents_url):
-        return 'n/a'
-    if not (tests_badge_uri := get_tests_badge_uri(gh_session, repo_name)):
-        return ':x:'
-    return (f'[![Tests]({tests_badge_uri})](https://github.com/Tatsh/{repo_name}/'
-            f'actions/workflows/tests.yml)')
-
-
-def get_rtd_badge_markdown(gh_session: requests.Session, repo_name: str, contents_url: str,
-                           rtd_urls: Container[str], html_url: str) -> str:
-    """Get the Readthedocs badge markdown."""
-    if repo_name in DOCS_EXCEPTIONS or project_is_stubs_only(gh_session, repo_name, contents_url):
-        return 'n/a'
-    if html_url not in rtd_urls:
-        return ':x:'
-    return (f'[![Documentation Status](https://readthedocs.org/projects/{repo_name}/badge/'
-            f'?version=latest)](https://{repo_name}.readthedocs.org/?badge=latest)')
+def project_is_stubs_only(repo_name: str) -> bool:
+    """Check if a repository is stubs only."""
+    return repo_name.endswith(('-types', '-stubs'))
 
 
 def generate_markdown_table(rows: Sequence[Iterable[str]]) -> str:
@@ -297,21 +111,282 @@ def generate_markdown_table(rows: Sequence[Iterable[str]]) -> str:
                       *(f'|{"|".join(x)}|' for x in rows[1:])))
 
 
-def should_skip_repo(gh_session: requests.Session, repo: Any) -> bool:
-    """Check if a repository should be skipped."""
-    if repo['owner']['login'] != 'Tatsh':
-        log.debug('Skipping %s: not owned by Tatsh.', repo['name'])
-        return True
-    if repo['archived']:
-        log.debug('Skipping %s: archived.', repo['name'])
-        return True
-    if repo['fork'] and repo['name'] not in FORK_EXCEPTIONS:
-        log.debug('Skipping %s: fork but not in exceptions.', repo['name'])
-        return True
-    if repo['name'] in OTHER_EXCEPTIONS:
-        log.debug('Skipping %s: in other exceptions.', repo['name'])
-        return True
-    if not can_get_tags_url(gh_session, repo['tags_url']):
-        log.debug('Skipping %s: cannot GET tags URL.', repo['name'])
-        return True
-    return False
+def common_to_cells(project: Project) -> tuple[str, ...]:
+    return (markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
+            'n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
+            markdown_or_x(project.tests_badge_markdown,
+                          project.tests_badge_markdown), project.coverage_badge_markdown,
+            check_or_x(project.has_man_page),
+            markdown_or_x(project.rtd_badge_markdown,
+                          project.rtd_badge_markdown), project.license, project.default_branch,
+            str(project.open_issues) if project.has_issues else 'n/a', project.last_updated,
+            str(project.size), str(project.stars), str(project.forks), str(project.watchers))
+
+
+@dataclass  # noqa: PLR0904
+class Project:
+    name: str
+    repo: Repo
+    can_get_tags: bool = True
+    coveralls: dict[str, Any] | None = None
+    has_man_page: bool = False
+    has_qa_yml: bool = False
+    has_tags: bool = False
+    is_python: bool = False
+    modernized: bool = False
+    rtd: ReadTheDocsInfo | None = None
+    stubs_only: bool = False
+    tests_in_ci: bool = False
+
+    @property
+    def last_updated(self) -> str:
+        """Get the last updated date."""
+        return self.repo['pushed_at']
+
+    @property
+    def default_branch(self) -> str:
+        """Get the default branch."""
+        return self.repo['default_branch']
+
+    @property
+    def open_issues(self) -> int:
+        """Get the number of open issues."""
+        return self.repo['open_issues_count'] if self.repo['has_issues'] else 0
+
+    @property
+    def has_issues(self) -> bool:
+        """Check if the repository has issues."""
+        return self.repo['has_issues']
+
+    @property
+    def size(self) -> int:
+        """Get the size of the repository."""
+        return self.repo['size']
+
+    @property
+    def stars(self) -> int:
+        """Get the number of stars."""
+        return self.repo['stargazers_count']
+
+    @property
+    def forks(self) -> int:
+        """Get the number of forks."""
+        return self.repo['forks_count']
+
+    @property
+    def watchers(self) -> int:
+        """Get the number of watchers."""
+        return self.repo['watchers_count']
+
+    @property
+    def license(self) -> str:
+        """Get the license."""
+        return (self.repo['license'] or {}).get('spdx_id', 'unknown')
+
+    @property
+    def tags_url(self) -> str:
+        """Get the tags URL."""
+        return self.repo['tags_url']
+
+    @property
+    def contents_url(self) -> str:
+        """Get the contents URL."""
+        return self.repo['contents_url'].replace('/{+path}', '')
+
+    @property
+    def html_url(self) -> str:
+        """Get the HTML URL."""
+        return self.repo['html_url']
+
+    @property
+    def owner_login(self) -> str:
+        """Get the owner name."""
+        return self.repo['owner']['login']
+
+    @property
+    def covered_percent(self) -> int | None:
+        """Get the covered percent from coveralls data."""
+        if self.coveralls:
+            return self.coveralls.get('covered_percent')
+        return None
+
+    @property
+    def qa_badge_uri(self) -> str:
+        """Get the QA badge URI."""
+        if not self.has_qa_yml:
+            return ''
+        return f'https://github.com/Tatsh/{self.name}/actions/workflows/qa.yml/badge.svg'
+
+    @property
+    def qa_badge_markdown(self) -> str:
+        if not self.has_qa_yml:
+            return ''
+        return (f'[![QA]({self.qa_badge_uri})](https://github.com/Tatsh/{self.name}/'
+                f'actions/workflows/qa.yml)')
+
+    @property
+    def tests_badge_uri(self) -> str:
+        """Get the tests badge URI."""
+        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
+            return ''
+        return f'https://github.com/Tatsh/{self.name}/actions/workflows/tests.yml/badge.svg'
+
+    @property
+    def tests_badge_markdown(self) -> str:
+        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
+            return 'n/a'
+        return (f'[![Tests]({self.tests_badge_uri})](https://github.com/Tatsh/{self.name}/'
+                f'actions/workflows/tests.yml)')
+
+    @property
+    def score(self) -> int:
+        """Calculate the score based on the project data."""
+        total = 7 if self.has_qa_yml else 0
+        total += 6 if self.has_tags else 0
+        total += 5 if self.tests_in_ci else 0
+        total += 4 + (self.covered_percent or 0)
+        total += 3 if self.has_man_page else 0
+        total += 2 if self.is_python and self.rtd else 0
+        return total
+
+    @property
+    def coverage_badge_markdown(self) -> str:
+        """Get the coverage badge markdown."""
+        if not self.coveralls:
+            return ''
+        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
+            return 'n/a'
+        return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
+                f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
+                f'{self.name}?branch={self.default_branch})')
+
+    @property
+    def rtd_badge_markdown(self) -> str:
+        if not self.is_python:
+            return ''
+        if self.is_python and project_is_stubs_only(self.name):
+            return 'n/a'
+        name = RTD_MAPPING.get(self.name, self.name)
+        return (f'[![Documentation Status](https://readthedocs.org/projects/{name}/'
+                f'badge/?version=latest)](https://{name}.readthedocs.org/'
+                '?badge=latest)')
+
+
+class UltraTodo:
+    def __init__(self, gh_token: str, rtd_token: str) -> None:
+        self.gh_session = mount_retry(requests.Session())
+        self.gh_session.headers.update({
+            'Accept': 'application/vnd.github.object+json',
+            'Authorization': f'token {gh_token}',
+            'X-GitHub-Api-Version': '2022-11-28'
+        })
+        self.rtd_session = mount_retry(requests.Session())
+        self.rtd_session.headers.update({'Authorization': f'token {rtd_token}'})
+        self._coveralls_data: dict[str, dict[str, Any]] = {}
+        self._data: dict[str, Project] = {}
+        self._gh_repos: list[Repo] = []
+        self._python_data: dict[str, Project] = {}
+        self._rtd_data: dict[str, Any] = {}
+        self._rtd_urls: set[str] = set()
+
+    def should_skip_repo(self, repo: Repo) -> bool:
+        """Check if a repository should be skipped."""
+        if repo['owner']['login'] != 'Tatsh':
+            log.debug('Skipping %s: not owned by Tatsh.', repo['name'])
+            return True
+        if repo['archived']:
+            log.debug('Skipping %s: archived.', repo['name'])
+            return True
+        if repo['fork'] and repo['name'] not in FORK_EXCEPTIONS:
+            log.debug('Skipping %s: fork but not in exceptions.', repo['name'])
+            return True
+        if repo['name'] in OTHER_EXCEPTIONS:
+            log.debug('Skipping %s: in other exceptions.', repo['name'])
+            return True
+        if not self._can_get_tags_url(repo['tags_url']):
+            log.debug('Skipping %s: cannot GET tags URL.', repo['name'])
+            return True
+        return False
+
+    def __iter__(self) -> Iterator[Project]:
+        yield from sorted(self._gather_data(), key=lambda x: x.score, reverse=True)
+
+    def _can_get_tags_url(self, tags_url: str) -> bool:
+        """Check that the request to ``tags_url`` is possible and not blocked by a 451 error."""
+        r = self.gh_session.get(tags_url, timeout=REQUESTS_TIMEOUT)
+        return r.status_code != HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS
+
+    def _gather_data(self) -> Iterator[Project]:
+        # region Readthedocs
+        rtd_data: dict[str, Any] = {}
+        rtd_uri: str | None = 'https://readthedocs.org/api/v3/projects/'
+        while rtd_uri:
+            r = self.rtd_session.get(rtd_uri)
+            r.raise_for_status()
+            rtd_data_orig = r.json()
+            for val in rtd_data_orig['results']:
+                url = val['repository']['url'].rstrip('.git')
+                name = Path(url).name
+                r = self.rtd_session.get(val['_links']['builds'], timeout=REQUESTS_TIMEOUT)
+                r.raise_for_status()
+                try:
+                    last_build = r.json()['results'][0]
+                except IndexError:
+                    last_build = None
+                rtd_data[name] = {**val, 'last_build': last_build}
+            rtd_uri = rtd_data_orig.get('next')
+        # endregion
+        # region Github
+        has_next_page = True
+        page_number = 1
+        while has_next_page:
+            r = self.gh_session.get('https://api.github.com/user/repos',
+                                    params={
+                                        'direction': 'desc',
+                                        'page': str(page_number),
+                                        'per_page': '10',
+                                        'sort': 'pushed',
+                                        'type': 'public'
+                                    },
+                                    timeout=REQUESTS_TIMEOUT)
+            r.raise_for_status()
+            has_next_page = 'link' in r.headers and 'rel="next"' in r.headers['link']
+            page_number += 1
+            for repo in (x for x in r.json() if not self.should_skip_repo(x)):
+                contents_url = repo['contents_url'].replace('/{+path}', '')
+                is_python = (repo['name'] not in PYTHON_EXCEPTIONS
+                             and (self.gh_session.get(f'{contents_url}/pyproject.toml',
+                                                      timeout=REQUESTS_TIMEOUT).ok
+                                  or self.gh_session.get(f'{contents_url}/setup.py',
+                                                         timeout=REQUESTS_TIMEOUT).ok))
+                cov_r = self.gh_session.get(
+                    f'https://coveralls.io/github/Tatsh/{repo["name"]}.json',
+                    timeout=REQUESTS_TIMEOUT)
+                yield Project(
+                    name=repo['name'],
+                    repo=repo,
+                    rtd=rtd_data.get(repo['name']),
+                    has_man_page=(repo['name'] not in MAN_EXCEPTIONS
+                                  and self.gh_session.get(f'{contents_url}/man',
+                                                          timeout=REQUESTS_TIMEOUT).ok),
+                    coveralls=cov_r.json() if cov_r.ok else None,
+                    is_python=is_python,
+                    stubs_only=repo['name'].endswith(('-types', '-stubs')),
+                    has_qa_yml=self.gh_session.get(f'{contents_url}/.github/workflows/qa.yml',
+                                                   timeout=REQUESTS_TIMEOUT).ok,
+                    modernized=is_python and self.gh_session.get(f'{contents_url}/.wiswa.jsonnet',
+                                                                 timeout=REQUESTS_TIMEOUT).ok,
+                    can_get_tags=self._can_get_tags_url(repo['tags_url']),
+                    has_tags=self._project_has_tags(repo['tags_url'], repo['name']),
+                    tests_in_ci=(repo['name'] not in TESTS_EXCEPTIONS and
+                                 self.gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
+                                                     timeout=REQUESTS_TIMEOUT).ok))
+        # endregion
+
+    def _project_has_tags(self, tags_url: str, repo_name: str) -> bool:
+        """Check if a repository has tags."""
+        if repo_name in TAGS_EXCEPTIONS:
+            return False
+        r = self.gh_session.get(tags_url, timeout=REQUESTS_TIMEOUT)
+        r.raise_for_status()
+        return any(re.match(r'^v[0-9]', x['name']) for x in r.json())

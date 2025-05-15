@@ -6,6 +6,7 @@ bincookie
 bpmdetect
 bsky
 cffi
+choco
 clem
 codeowners
 colored
