@@ -15,6 +15,7 @@ from urllib3 import Retry
 import requests
 
 from .constants import (
+    DOCS_EXCEPTIONS,
     FORK_EXCEPTIONS,
     MAN_EXCEPTIONS,
     OTHER_EXCEPTIONS,
@@ -125,11 +126,12 @@ def common_to_cells(project: Project) -> tuple[str, ...]:
                 project.tests_badge_markdown, project.tests_badge_markdown),
             'n/a' if project_is_stubs_only(project.name) else markdown_or_x(
                 project.coverage_badge_markdown, project.coverage_badge_markdown),
-            'n/a' if project_is_stubs_only(project.name) else check_or_x(project.has_man_page),
-            markdown_or_x(project.rtd_badge_markdown,
-                          project.rtd_badge_markdown), project.license, project.default_branch,
-            str(project.open_issues) if project.has_issues else 'n/a', project.last_updated,
-            str(project.size), str(project.stars), str(project.forks), str(project.watchers))
+            'n/a' if project_is_stubs_only(project.name) or project.name in MAN_EXCEPTIONS else
+            check_or_x(project.has_man_page), 'n/a' if project.name in DOCS_EXCEPTIONS else
+            markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown), project.license,
+            project.default_branch, str(project.open_issues) if project.has_issues else 'n/a',
+            project.last_updated, str(project.size), str(project.stars), str(
+                project.forks), str(project.watchers))
 
 
 @dataclass  # noqa: PLR0904
