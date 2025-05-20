@@ -145,7 +145,7 @@ def common_to_cells(project: Project) -> tuple[str, ...]:
 
 
 def docs_deployed_markdown(target: str) -> str:
-    return f'[![Documentation](https://img.shields.io/badge/docs-deployed-blue)]({target})'
+    return f'[![Documentation](https://img.shields.io/badge/docs-deployed-green)]({target})'
 
 
 @dataclass  # noqa: PLR0904
