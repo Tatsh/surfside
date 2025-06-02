@@ -121,6 +121,7 @@ def generate_markdown_table(rows: Sequence[Iterable[str]]) -> str:
 
 
 def common_to_cells(project: Project) -> tuple[str, ...]:
+    """Return tuple of cell values."""
     return (
         markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
         'n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
@@ -145,24 +146,37 @@ def common_to_cells(project: Project) -> tuple[str, ...]:
 
 
 def docs_deployed_markdown(target: str) -> str:
+    """Generate a markdown badge for deployed documentation."""
     return f'[![Documentation](https://img.shields.io/badge/docs-deployed-green)]({target})'
 
 
 @dataclass  # noqa: PLR0904
 class Project:
+    """Project data class."""
     name: str
+    """Project name."""
     repo: Repo
+    """Repository data."""
     can_get_tags: bool = True
+    """Whether the tags URL can be accessed."""
     coveralls: dict[str, Any] | None = None
+    """Coveralls data, if available."""
     has_man_page: bool = False
+    """If the project has a man page."""
     has_qa_yml: bool = False
+    """If the project has a ``qa.yml`` file."""
     has_tags: bool = False
+    """If the project has tags."""
     is_python: bool = False
+    """If the project is a Python project."""
     modernized: bool = False
+    """If the project is modernised."""
     rtd: ReadTheDocsInfo | None = None
+    """ReadTheDocs data, if available."""
     stubs_only: bool = False
+    """If the project is a stubs-only project."""
     tests_in_ci: bool = False
-
+    """If the project has tests in CI."""
     @property
     def last_updated(self) -> str:
         """Get the last updated date."""
@@ -244,6 +258,7 @@ class Project:
 
     @property
     def qa_badge_markdown(self) -> str:
+        """Get the QA badge markdown."""
         if not self.has_qa_yml:
             return ''
         return (f'[![QA]({self.qa_badge_uri})](https://github.com/Tatsh/{self.name}/'
@@ -258,6 +273,7 @@ class Project:
 
     @property
     def tests_badge_markdown(self) -> str:
+        """Get the tests badge markdown."""
         if not self.tests_in_ci:
             return ''
         if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
@@ -289,6 +305,7 @@ class Project:
 
     @property
     def rtd_badge_markdown(self) -> str:
+        """Get the ReadTheDocs badge markdown."""
         if not self.is_python:
             return ''
         if self.is_python and project_is_stubs_only(self.name):
@@ -300,6 +317,7 @@ class Project:
 
 
 class UltraTodo:
+    """Gather data for the ultra todo table."""
     def __init__(self, gh_token: str, rtd_token: str) -> None:
         self.gh_session = mount_retry(requests.Session())
         self.gh_session.headers.update({
@@ -336,6 +354,14 @@ class UltraTodo:
         return False
 
     def __iter__(self) -> Iterator[Project]:
+        """
+        Iterate over the gathered project data.
+
+        Yields
+        ------
+        Project
+            The project data sorted by score in descending order.
+        """
         yield from sorted(self._gather_data(), key=lambda x: x.score, reverse=True)
 
     def _can_get_tags_url(self, tags_url: str) -> bool:
@@ -411,7 +437,6 @@ class UltraTodo:
         return rtd_data
 
     def _project_has_tags(self, tags_url: str, repo_name: str) -> bool:
-        """Check if a repository has tags."""
         if repo_name in TAGS_EXCEPTIONS:
             return False
         r = self.gh_session.get(tags_url, timeout=REQUESTS_TIMEOUT)

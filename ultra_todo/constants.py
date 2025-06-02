@@ -1,3 +1,4 @@
+"""Constants."""
 from __future__ import annotations
 
 REQUESTS_TIMEOUT = 10

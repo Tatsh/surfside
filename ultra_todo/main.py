@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+"""Entry point."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -20,6 +20,7 @@ log = logging.getLogger(__name__)
                 default=str(Path(__file__).parent.parent / 'TABLE.md'))
 @click.option('-d', '--debug', is_flag=True, help='Enable debug logging.')
 def main(output_file: Path, *, debug: bool = False) -> None:
+    """Generate the table."""  # noqa: DOC501
     setup_logging(debug=debug)
     if not (gh_token := keyring.get_password('gh-update-table-md', getpass.getuser())):
         log.error('No Github token.')
