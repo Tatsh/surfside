@@ -7,6 +7,7 @@ DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io', 'tatsh-overlay'}
 """Projects not required to have documentation."""
 HAS_DOCS_EXCEPTIONS = {
     'bincookie': 'https://tatsh.github.io/bincookie/',
+    'hello-world-efi': 'https://tatsh.github.io/hello-world-efi/',
     'mpv-netrc': 'https://tatsh.github.io/mpv-netrc/',
     'winprefs': 'https://tatsh.github.io/winprefs/'
 }
