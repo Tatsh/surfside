@@ -5,13 +5,6 @@ REQUESTS_TIMEOUT = 10
 """Timeout for requests in seconds."""
 DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io', 'tatsh-overlay'}
 """Projects not required to have documentation."""
-HAS_DOCS_EXCEPTIONS = {
-    'bincookie': 'https://tatsh.github.io/bincookie/',
-    'hello-world-efi': 'https://tatsh.github.io/hello-world-efi/',
-    'mpv-netrc': 'https://tatsh.github.io/mpv-netrc/',
-    'winprefs': 'https://tatsh.github.io/winprefs/'
-}
-"""Projects that have documentation but not on readthedocs.io."""
 FORK_EXCEPTIONS = {'phantomjs'}
 """Forks to still include in the table."""
 MAN_EXCEPTIONS = {
@@ -32,3 +25,8 @@ RTD_MAPPING = {'pychoco': 'chocolatey-choco'}
 """Mapping of project names to their readthedocs.io names."""
 COVERAGE_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay'}
 """Projects not required to have coverage."""
+GITHUB_PAGES_BADGE_TEMPLATE = (
+    '[![pages-build-deployment](https://github.com/%(github_username)s/%(project_name)s/actions/'
+    'workflows/pages/pages-build-deployment/badge.svg)](https://github.com/'
+    '%(github_username)s/%(project_name)s/actions/workflows/pages/pages-build-deployment)')
+"""Markdown badge template for GitHub pages deployment."""

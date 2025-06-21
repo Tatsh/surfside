@@ -17,7 +17,7 @@ import requests
 from .constants import (
     DOCS_EXCEPTIONS,
     FORK_EXCEPTIONS,
-    HAS_DOCS_EXCEPTIONS,
+    GITHUB_PAGES_BADGE_TEMPLATE,
     MAN_EXCEPTIONS,
     OTHER_EXCEPTIONS,
     PYTHON_EXCEPTIONS,
@@ -151,8 +151,8 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         license=project.license,
         open_issues=str(project.open_issues) if project.has_issues else 'n/a',
         project_name=f'[{project.name}]({project.html_url})',
-        published_docs=('n/a' if project.name in DOCS_EXCEPTIONS else docs_deployed_markdown(
-            HAS_DOCS_EXCEPTIONS[project.name]) if project.name in HAS_DOCS_EXCEPTIONS else
+        published_docs=('n/a' if project.name in DOCS_EXCEPTIONS else
+                        github_pages_legacy_status_markdown(project) if not project.is_python else
                         markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
         qa_badge=markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
         score=str(round(project.score)),
@@ -162,9 +162,15 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
                          project.tests_badge_markdown, project.tests_badge_markdown)))
 
 
-def docs_deployed_markdown(target: str) -> str:
+def github_pages_legacy_status_markdown(project: Project) -> str:
     """Generate a markdown badge for deployed documentation."""
-    return f'[![Documentation](https://img.shields.io/badge/docs-deployed-green)]({target})'
+    if project.legacy_pages:
+        return GITHUB_PAGES_BADGE_TEMPLATE % {
+            'github_username': 'Tatsh',
+            'project_name': project.name
+        }
+    log.debug('Project %s does not have legacy GitHub Pages.', project.name)
+    return ':x:'
 
 
 @dataclass  # noqa: PLR0904
@@ -186,8 +192,8 @@ class Project:
     """If the project has tags."""
     is_python: bool = False
     """If the project is a Python project."""
-    modernized: bool = False
-    """If the project is modernised."""
+    legacy_pages: bool = False
+    """If the project has legacy GitHub Pages (used for non-Python projects only)."""
     rtd: ReadTheDocsInfo | None = None
     """ReadTheDocs data, if available."""
     stubs_only: bool = False
@@ -208,6 +214,11 @@ class Project:
     def open_issues(self) -> int:
         """Get the number of open issues."""
         return self.repo['open_issues_count'] if self.repo['has_issues'] else 0
+
+    @property
+    def has_pages(self) -> bool:
+        """Check if the repository has GitHub Pages enabled."""
+        return self.repo['has_pages']
 
     @property
     def has_issues(self) -> bool:
@@ -397,6 +408,13 @@ class UltraTodo:
                  or self.gh_session.get(f'{contents_url}/setup.py', timeout=REQUESTS_TIMEOUT).ok))
             cov_r = self.gh_session.get(f'https://coveralls.io/github/Tatsh/{repo["name"]}.json',
                                         timeout=REQUESTS_TIMEOUT)
+            legacy_pages = False
+            if not is_python and repo['has_pages']:
+                pages_info_r = self.gh_session.get(
+                    f'https://api.github.com/repos/Tatsh/{repo["name"]}/pages')
+                pages_info_r.raise_for_status()
+                pages_info = pages_info_r.json()
+                legacy_pages = pages_info['build_type'] == 'legacy'
             yield Project(
                 coveralls=cov_r.json() if cov_r.ok else None,
                 has_man_page=(repo['name'] not in MAN_EXCEPTIONS
@@ -406,8 +424,7 @@ class UltraTodo:
                                                timeout=REQUESTS_TIMEOUT).ok,
                 has_tags=self._project_has_tags(repo['tags_url'], repo['name']),
                 is_python=is_python,
-                modernized=is_python and self.gh_session.get(f'{contents_url}/.wiswa.jsonnet',
-                                                             timeout=REQUESTS_TIMEOUT).ok,
+                legacy_pages=legacy_pages,
                 name=repo['name'],
                 repo=repo,
                 rtd=rtd_data.get(repo['name']),

@@ -21,6 +21,8 @@ class Repo(TypedDict):
     """Indicates if the repository is a fork."""
     forks_count: int
     """Fork count."""
+    has_pages: bool
+    """Indicates if the repository has GitHub Pages enabled."""
     has_issues: bool
     """Indicates if the repository has issues enabled."""
     html_url: str
