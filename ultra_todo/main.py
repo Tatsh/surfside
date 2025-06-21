@@ -9,7 +9,7 @@ import subprocess as sp
 import click
 import keyring
 
-from .utils import UltraTodo, check_or_x, common_to_cells, generate_markdown_table, setup_logging
+from .utils import UltraTodo, common_to_cells, generate_markdown_table, setup_logging
 
 log = logging.getLogger(__name__)
 
@@ -28,31 +28,15 @@ def main(output_file: Path, *, debug: bool = False) -> None:
     if not (rtd_token := keyring.get_password('readthedocs', getpass.getuser())):
         log.error('No ReadTheDocs token.')
         raise click.Abort
-    python_header = ('Project', 'Modernised', 'QA status', 'Has tags', 'Tests status', 'Coverage',
-                     'Has man page', 'Published docs', 'License', 'Default branch', 'Open issues',
-                     'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')
-    non_python_header = ('Project', 'QA status', 'Has tags', 'Tests status', 'Coverage',
-                         'Has man page', 'Published docs', 'License', 'Default branch',
-                         'Open issues', 'Last updated', 'Size (KiB)', 'Stars', 'Forks', 'Watchers')
-    all_ut_data = list(UltraTodo(gh_token, rtd_token))
-    python_data = ((
-        f'[{project.name}]({project.html_url})',
-        check_or_x(project.modernized),
-        *common_to_cells(project),
-    ) for project in all_ut_data if project.is_python)
-    non_python_data = ((f'[{project.name}]({project.html_url})', *common_to_cells(project))
-                       for project in all_ut_data if not project.is_python)
+    table = generate_markdown_table(
+        (('Project', 'QA status', 'Has tags', 'Tests status', 'Coverage', 'Has man page',
+          'Published docs', 'License', 'Open issues', 'Last updated', 'Forks', 'Stars/Watchers',
+          'Score'), *(common_to_cells(project) for project in UltraTodo(gh_token, rtd_token))))
     output_file.write_text(f"""<!-- markdownlint-disable-file MD013 -->
 
 # Project statuses
 
-## Python projects
-
-{generate_markdown_table((python_header, *python_data))}
-
-## Non-Python projects
-
-{generate_markdown_table((non_python_header, *non_python_data))}
+{table}
 """,
                            encoding='utf-8')
     sp.run(('yarn', 'markdownlint-cli2', '--fix', str(output_file)), check=False)

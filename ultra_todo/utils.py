@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from functools import cache
 from http import HTTPStatus
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 import logging
 import logging.config
 import re
@@ -120,29 +120,46 @@ def generate_markdown_table(rows: Sequence[Iterable[str]]) -> str:
                       *(f'|{"|".join(x)}|' for x in rows[1:])))
 
 
-def common_to_cells(project: Project) -> tuple[str, ...]:
+class RowDisplayedValues(NamedTuple):
+    """Values to display in a row of the table. All values are Markdown strings."""
+    project_name: str
+    qa_badge: str
+    has_tags: str
+    tests_badge: str
+    coverage_badge: str
+    has_man_page: str
+    published_docs: str
+    license: str
+    open_issues: str
+    last_updated: str
+    forks: str
+    stars_watchers: str
+    score: str
+
+
+def common_to_cells(project: Project) -> RowDisplayedValues:
     """Return tuple of cell values."""
-    return (
-        markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
-        'n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
-        'n/a' if project_is_stubs_only(project.name) or project.name in TESTS_EXCEPTIONS else
-        markdown_or_x(project.tests_badge_markdown, project.tests_badge_markdown),
-        'n/a' if project_is_stubs_only(project.name) or project.name in TESTS_EXCEPTIONS else
-        markdown_or_x(project.coverage_badge_markdown, project.coverage_badge_markdown),
-        'n/a' if project_is_stubs_only(project.name) or project.name in MAN_EXCEPTIONS else
-        check_or_x(project.has_man_page),
-        'n/a' if project.name in DOCS_EXCEPTIONS else docs_deployed_markdown(
+    return RowDisplayedValues(
+        coverage_badge=('n/a' if project_is_stubs_only(project.name)
+                        or project.name in TESTS_EXCEPTIONS else markdown_or_x(
+                            project.coverage_badge_markdown, project.coverage_badge_markdown)),
+        forks=str(project.forks),
+        has_man_page=('n/a' if project_is_stubs_only(project.name) or project.name in MAN_EXCEPTIONS
+                      else check_or_x(project.has_man_page)),
+        has_tags='n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
+        last_updated=project.last_updated,
+        license=project.license,
+        open_issues=str(project.open_issues) if project.has_issues else 'n/a',
+        project_name=f'[{project.name}]({project.html_url})',
+        published_docs=('n/a' if project.name in DOCS_EXCEPTIONS else docs_deployed_markdown(
             HAS_DOCS_EXCEPTIONS[project.name]) if project.name in HAS_DOCS_EXCEPTIONS else
-        markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown),
-        project.license,
-        project.default_branch,
-        str(project.open_issues) if project.has_issues else 'n/a',
-        project.last_updated,
-        str(project.size),
-        str(project.stars),
-        str(project.forks),
-        str(project.watchers),
-    )
+                        markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
+        qa_badge=markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
+        score=str(round(project.score)),
+        stars_watchers=str(project.watchers),
+        tests_badge=('n/a' if project_is_stubs_only(project.name)
+                     or project.name in TESTS_EXCEPTIONS else markdown_or_x(
+                         project.tests_badge_markdown, project.tests_badge_markdown)))
 
 
 def docs_deployed_markdown(target: str) -> str:
@@ -290,6 +307,7 @@ class Project:
         total += 4 + (self.covered_percent or 0)
         total += 3 if self.has_man_page else 0
         total += 2 if self.is_python and self.rtd else 0
+        total += 1 if self.license != 'unknown' else 0
         return total
 
     @property
