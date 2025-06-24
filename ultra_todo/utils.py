@@ -152,7 +152,7 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         open_issues=str(project.open_issues) if project.has_issues else 'n/a',
         project_name=f'[{project.name}]({project.html_url})',
         published_docs=('n/a' if project.name in DOCS_EXCEPTIONS else
-                        github_pages_legacy_status_markdown(project) if not project.is_python else
+                        github_pages_status_markdown(project) if not project.is_python else
                         markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
         qa_badge=markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
         score=str(round(project.score)),
@@ -162,14 +162,16 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
                          project.tests_badge_markdown, project.tests_badge_markdown)))
 
 
-def github_pages_legacy_status_markdown(project: Project) -> str:
+def github_pages_status_markdown(project: Project) -> str:
     """Generate a markdown badge for deployed documentation."""
     if project.legacy_pages:
         return GITHUB_PAGES_BADGE_TEMPLATE % {
             'github_username': 'Tatsh',
             'project_name': project.name
         }
-    log.debug('Project %s does not have legacy GitHub Pages.', project.name)
+    if project.pages_in_ci:
+        return (f'[![GitHub Pages](https://github.com/Tatsh/{project.name}/actions/workflows/'
+                f'pages.yml/badge.svg)](https://tatsh.github.io/{project.name}/)')
     return ':x:'
 
 
@@ -194,6 +196,8 @@ class Project:
     """If the project is a Python project."""
     legacy_pages: bool = False
     """If the project has legacy GitHub Pages (used for non-Python projects only)."""
+    pages_in_ci: bool = False
+    """If the project has documentation built in CI (GitHub Pages)."""
     rtd: ReadTheDocsInfo | None = None
     """ReadTheDocs data, if available."""
     stubs_only: bool = False
@@ -426,6 +430,9 @@ class UltraTodo:
                 is_python=is_python,
                 legacy_pages=legacy_pages,
                 name=repo['name'],
+                pages_in_ci=(repo['name'] not in DOCS_EXCEPTIONS
+                             and self.gh_session.get(f'{contents_url}/.github/workflows/pages.yml',
+                                                     timeout=REQUESTS_TIMEOUT).ok),
                 repo=repo,
                 rtd=rtd_data.get(repo['name']),
                 stubs_only=repo['name'].endswith(('-types', '-stubs')),
