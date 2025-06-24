@@ -62,6 +62,7 @@ pycache
 pychoco
 pydbus
 pydocstyle
+pyinstaller
 pylance
 pyproject
 pyright

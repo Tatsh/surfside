@@ -63,3 +63,4 @@
 - [ ] xirvik-tools: add command to download untracked files
 - [ ] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: migrate youtube-dl PRs to yt-dlp
+- [ ] all Python projects: release .exe and other stand-alone binaries made pyinstaller
