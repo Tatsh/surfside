@@ -1,6 +1,6 @@
 # Ultra FOSS to-do list
 
-- [ ] Wakapi: is this working at all? not sending to WakaTime
+- [x] Wakapi: is this working at all? not sending to WakaTime
 - [ ] Tatsh profile on GitHub: clone very old 0-5 starred projects (Sutra, etc) to local,
       tar.zst the dir, then delete project on GitHub
 - [ ] Tatsh profile on GitHub: clone rest of projects as mirrors on GitLab
@@ -11,11 +11,11 @@
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [ ] facetime-clear-badge: is this released on NPM?
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
-- [ ] gmail-archiver: make into proper Python package
+- [x] gmail-archiver: make into proper Python package
 - [ ] itunes-clear-orphaned: is this released on NPM?
 - [ ] jxa-lib: make into a real NPM package
-- [ ] kate-wakatime: change to calling wakatime-cli, remove old code
-- [ ] kate-wakatime: format to 100 columns
+- [x] kate-wakatime: change to calling wakatime-cli, remove old code
+- [x] kate-wakatime: format to 100 columns
 - [x] minchoc: implement search support
 - [ ] open-in-mpv: move extension code to its own repository
 - [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
@@ -26,7 +26,7 @@
 - [x] tatsh: make a readme.md for profile page
 - [ ] tatsh.github.io: show something here. Use React, etc
 - [ ] torbrowser-launcher-mac: rework with SwiftUI
-- [ ] types-portage: finish rest of types (do thsi in the Portage project)
+- [ ] types-portage: finish rest of types (do this in the Portage project)
 - [x] unattend: synchronise with upstream
 - [x] upkeep: make tests pass when run via Portage
 - [ ] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
