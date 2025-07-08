@@ -10,7 +10,7 @@ FORK_EXCEPTIONS = {'phantomjs'}
 MAN_EXCEPTIONS = {
     'Tatsh', 'minchoc', 'ports', 'vscode-pkgcheck', 'jxa-lib', 'kate-wakatime',
     'torbrowser-launcher-mac', 'tatsh.github.io', 'hello-world-efi', 'yt-dlp-utils',
-    'tatsh-overlay', 'tgr-decomp', 'jxa-types'
+    'tatsh-overlay', 'tgr-decomp', 'jxa-types', 'jxa-lib-examples'
 }
 """Projects not required to have a man page."""
 OTHER_EXCEPTIONS = {'unattended'}
