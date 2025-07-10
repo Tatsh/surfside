@@ -27,6 +27,6 @@ COVERAGE_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay'}
 """Projects not required to have coverage."""
 GITHUB_PAGES_BADGE_TEMPLATE = (
     '[![pages-build-deployment](https://github.com/%(github_username)s/%(project_name)s/actions/'
-    'workflows/pages/pages-build-deployment/badge.svg)](https://github.com/'
-    '%(github_username)s/%(project_name)s/actions/workflows/pages/pages-build-deployment)')
+    'workflows/pages/pages-build-deployment/badge.svg)](https://%(lower_github_username)s.github.io/'
+    '/%(project_name)s/)')
 """Markdown badge template for GitHub pages deployment."""

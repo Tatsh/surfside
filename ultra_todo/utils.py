@@ -167,6 +167,7 @@ def github_pages_status_markdown(project: Project) -> str:
     if project.legacy_pages:
         return GITHUB_PAGES_BADGE_TEMPLATE % {
             'github_username': 'Tatsh',
+            'lower_github_username': 'tatsh',
             'project_name': project.name
         }
     if project.pages_in_ci:
