@@ -331,7 +331,7 @@ class Project:
         """Get the coverage badge markdown."""
         if not self.coveralls:
             return ''
-        if self.name in TESTS_EXCEPTIONS:
+        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
             return 'n/a'
         return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
                 f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
@@ -340,10 +340,12 @@ class Project:
     @property
     def rtd_badge_markdown(self) -> str:
         """Get the ReadTheDocs badge markdown."""
-        if not self.is_python:
-            return ''
-        if self.is_python and project_is_stubs_only(self.name):
-            return 'n/a'
+        if not self.is_python or project_is_stubs_only(self.name):
+            return GITHUB_PAGES_BADGE_TEMPLATE % {
+                'github_username': 'Tatsh',
+                'lower_github_username': 'tatsh',
+                'project_name': self.name
+            }
         name = RTD_MAPPING.get(self.name, self.name)
         return (f'[![Documentation Status](https://readthedocs.org/projects/{name}/'
                 f'badge/?version=latest)](https://{name}.readthedocs.org/'
