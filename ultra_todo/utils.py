@@ -331,7 +331,7 @@ class Project:
         """Get the coverage badge markdown."""
         if not self.coveralls:
             return ''
-        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
+        if self.name in TESTS_EXCEPTIONS:
             return 'n/a'
         return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
                 f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
