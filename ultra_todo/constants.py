@@ -3,7 +3,7 @@ from __future__ import annotations
 
 REQUESTS_TIMEOUT = 10
 """Timeout for requests in seconds."""
-DOCS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh.github.io', 'tatsh-overlay'}
+DOCS_EXCEPTIONS = {'Tatsh', 'tatsh.github.io'}
 """Projects not required to have documentation."""
 FORK_EXCEPTIONS = {'phantomjs'}
 """Forks to still include in the table."""
