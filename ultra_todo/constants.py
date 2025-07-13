@@ -13,7 +13,7 @@ MAN_EXCEPTIONS = {
     'tatsh-overlay', 'tgr-decomp', 'jxa-types', 'bpmdetect'
 }
 """Projects not required to have a man page."""
-OTHER_EXCEPTIONS = {'unattended'}
+OTHER_EXCEPTIONS = {'tgr-decomp', 'unattended'}
 """Projects to exclude from the table."""
 TAGS_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay', 'tatsh.github.io'}
 """Projects not required to have tags."""
