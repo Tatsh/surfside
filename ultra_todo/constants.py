@@ -5,7 +5,7 @@ REQUESTS_TIMEOUT = 10
 """Timeout for requests in seconds."""
 DOCS_EXCEPTIONS: set[str] = set()
 """Projects not required to have documentation."""
-FORK_EXCEPTIONS = {'phantomjs'}
+FORK_EXCEPTIONS: set[str] = set()
 """Forks to still include in the table."""
 MAN_EXCEPTIONS = {
     'Tatsh', 'minchoc', 'ports', 'vscode-pkgcheck', 'jxa-lib', 'kate-wakatime',
