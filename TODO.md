@@ -9,11 +9,11 @@
 - [ ] KnockKnock: add ability to disable update check at configure-time
 - [ ] KnockKnock: send PR with above changes
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
-- [ ] facetime-clear-badge: is this released on NPM?
+- [x] facetime-clear-badge: is this released on NPM?
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
 - [x] gmail-archiver: make into proper Python package
-- [ ] itunes-clear-orphaned: is this released on NPM?
-- [ ] jxa-lib: make into a real NPM package
+- [x] itunes-clear-orphaned: is this released on NPM?
+- [x] jxa-lib: make into a real NPM package
 - [x] kate-wakatime: change to calling wakatime-cli, remove old code
 - [x] kate-wakatime: format to 100 columns
 - [x] minchoc: implement search support
@@ -21,12 +21,11 @@
 - [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
 - [x] pychoco: implement `search`
 - [ ] re3-installer: GUI version?
-- [ ] sudo-touchid: revisit, better way to keep updated? abandon?
+- [x] sudo-touchid: archive
 - [ ] tatsh-overlay: add test phases to all relevant ebuilds
-- [x] tatsh: make a readme.md for profile page
+- [ ] tatsh: make a proper readme.md for profile page
 - [ ] tatsh.github.io: show something here. Use React, etc
 - [ ] torbrowser-launcher-mac: rework with SwiftUI
-- [ ] types-portage: finish rest of types (do this in the Portage project)
 - [x] unattend: synchronise with upstream
 - [x] upkeep: make tests pass when run via Portage
 - [ ] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
@@ -58,9 +57,9 @@
 - [ ] winprefs: After 0.3.0: C# tests in CI
 - [ ] winprefs: After 0.3.0: Configurable ignorelist
 - [ ] winprefs: After 0.3.0: Figure out issue with Winegcc for release after 0.3.0. File bug if necessary.
-- [ ] winprefs: After 0.3.0: Fix ASAN issues
-- [ ] xirvik-tools: add commands to install services (user-level, launchd and systemd)
+- [x] winprefs: After 0.3.0: Fix ASAN issues
+- [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [ ] xirvik-tools: add command to download untracked files
-- [ ] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
+- [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: migrate youtube-dl PRs to yt-dlp
 - [ ] all Python projects: release .exe and other stand-alone binaries made pyinstaller
