@@ -179,12 +179,7 @@ extend-select = [
   "YTT",
 ]
 ignore = [
-  "A005",
   "ANN401",
-  "ARG001",
-  "ARG002",
-  "ARG004",
-  "C901",
   "COM812",
   "CPY001",
   "D201",
@@ -192,25 +187,18 @@ ignore = [
   "D204",
   "D212",
   "DOC201",
-  "EM101",
   "N818",
-  "PLR0912",
-  "PLR0913",
-  "PLR0914",
-  "PLR0915",
-  "PLR0917",
-  "PLR1702",
-  "PLR6301",
   "S101",
   "S404",
   "S603",
   "TD002",
-  "TD003",
-  "TD004",
   "UP046",
   "UP047",
 ]
 preview = true
+
+[tool.ruff.lint.flake8-builtins]
+allowed-modules = ["typing", "types"]
 
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"
@@ -223,11 +211,20 @@ from-first = true
 required-imports = ["from __future__ import annotations"]
 section-order = ["future", "standard-library", "third-party", "local-folder"]
 
+[tool.ruff.lint.mccabe]
+max-complexity = 20
+
 [tool.ruff.lint.pep8-naming]
 extend-ignore-names = ["test_*"]
 
+[tool.ruff.lint.per-file-ignores]
+"main.py" = ["PLR0913"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
+
+[tool.ruff.lint.pylint]
+max-branches = 20
 
 [tool.yapf]
 align_closing_bracket_with_visual_indent = true

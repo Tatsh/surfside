@@ -1,4 +1,5 @@
 asan
+asyncio
 audvare
 bincookie
 bpmdetect
@@ -10,8 +11,10 @@ codeowners
 colored
 colorlog
 commitizen
+conftest
 coveragerc
 creds
+dataclasses
 dbeaver
 dbus
 decomp
@@ -19,6 +22,7 @@ devmgmt
 dialog
 djlint
 dkms
+docstrings
 ebuilds
 eeyore
 esbenp
@@ -34,6 +38,7 @@ ifup
 ignorelist
 installkernel
 isort
+itertools
 jinja
 jsonnet
 jsonschema
@@ -49,11 +54,10 @@ minchoc
 modeling
 msys
 mypy
+namedtuples
 ncnn
 netrc
-noassertion
 numpy
-phantomjs
 pipx
 pkgcheck
 pppps
@@ -64,17 +68,16 @@ pydbus
 pydocstyle
 pyinstaller
 pylance
+pylint
 pyproject
 pyright
 pytest
-qsettings
 regen
 rstcheck
 rtorrent
 schemafile
 spawnlp
 tatsh
-thsi
 torbrowser
 touchid
 udvare
