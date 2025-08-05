@@ -29,6 +29,7 @@ esbenp
 esrgan
 facetime
 forcelist
+freeband
 fsrcnn
 furb
 gamemode
