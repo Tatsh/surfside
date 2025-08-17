@@ -10,7 +10,7 @@ FORK_EXCEPTIONS: set[str] = set()
 MAN_EXCEPTIONS = {
     'Tatsh', 'minchoc', 'ports', 'vscode-pkgcheck', 'jxa-lib', 'kate-wakatime',
     'torbrowser-launcher-mac', 'tatsh.github.io', 'hello-world-efi', 'yt-dlp-utils',
-    'tatsh-overlay', 'tgr-decomp', 'jxa-types', 'bpmdetect', 'cz-path'
+    'tatsh-overlay', 'tgr-decomp', 'jxa-types', 'cz-path'
 }
 """Projects not required to have a man page."""
 OTHER_EXCEPTIONS = {'freeband', 'tgr-decomp', 'unattended'}
