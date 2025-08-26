@@ -73,8 +73,8 @@ click = "^8.2.1"
 colorlog = "^6.9.0"
 keyring = "^25.6.0"
 python = ">=3.10,<3.14"
-requests = "^2.32.4"
-typing-extensions = "^4.14.1"
+requests = "^2.32.5"
+typing-extensions = "^4.15.0"
 
 [tool.poetry.group.dev]
 optional = true
@@ -82,8 +82,8 @@ optional = true
 [tool.poetry.group.dev.dependencies]
 commitizen = "^4.8.3"
 djlint = "^1.36.4"
-mypy = "^1.16.1"
-ruff = "^0.12.9"
+mypy = "^1.17.1"
+ruff = "^0.12.10"
 types-requests = "^2.32.4.20250809"
 yapf = "^0.43.0"
 
