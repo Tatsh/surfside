@@ -1,6 +1,7 @@
 asan
 asyncio
 audvare
+bascom
 bincookie
 bpmdetect
 bsky
