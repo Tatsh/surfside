@@ -69,8 +69,8 @@ strict_optional = true
 warn_unreachable = true
 
 [tool.poetry.dependencies]
+bascom = "^0.0.1"
 click = "^8.2.1"
-colorlog = "^6.9.0"
 keyring = "^25.6.0"
 python = ">=3.10,<3.14"
 requests = "^2.32.5"
@@ -81,6 +81,7 @@ optional = true
 
 [tool.poetry.group.dev.dependencies]
 commitizen = "^4.8.3"
+cz-path = "^0.0.1"
 djlint = "^1.36.4"
 mypy = "^1.17.1"
 ruff = "^0.12.10"
@@ -115,7 +116,6 @@ target-version = "py310"
 unsafe-fixes = true
 
 [tool.ruff.lint]
-exclude = ["misc/xirvik-download-untracked.py"]
 extend-select = [
   "A",
   "AIR",

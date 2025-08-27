@@ -6,10 +6,11 @@ import getpass
 import logging
 import subprocess as sp
 
+from bascom import setup_logging
 import click
 import keyring
 
-from .utils import UltraTodo, common_to_cells, generate_markdown_table, setup_logging
+from .utils import UltraTodo, common_to_cells, generate_markdown_table
 
 log = logging.getLogger(__name__)
 
@@ -21,7 +22,19 @@ log = logging.getLogger(__name__)
 @click.option('-d', '--debug', is_flag=True, help='Enable debug logging.')
 def main(output_file: Path, *, debug: bool = False) -> None:
     """Generate the table."""  # noqa: DOC501
-    setup_logging(debug=debug)
+    setup_logging(debug=debug,
+                  loggers={
+                      'urllib3': {
+                          'level': 'DEBUG' if debug else 'INFO',
+                          'handlers': ('console',),
+                          'propagate': False
+                      },
+                      'ultra_todo': {
+                          'level': 'DEBUG' if debug else 'INFO',
+                          'handlers': ('console',),
+                          'propagate': False,
+                      },
+                  })
     if not (gh_token := keyring.get_password('gh-update-table-md', getpass.getuser())):
         log.error('No Github token.')
         raise click.Abort
