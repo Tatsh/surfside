@@ -25,12 +25,10 @@ def main(output_file: Path, *, debug: bool = False) -> None:
     setup_logging(debug=debug,
                   loggers={
                       'urllib3': {
-                          'level': 'DEBUG' if debug else 'INFO',
                           'handlers': ('console',),
                           'propagate': False
                       },
                       'ultra_todo': {
-                          'level': 'DEBUG' if debug else 'INFO',
                           'handlers': ('console',),
                           'propagate': False,
                       },

@@ -1,12 +1,15 @@
 """Typing helpers."""
 from __future__ import annotations
 
-from typing import Any, TypedDict
+from typing import Any, Literal, TypeAlias, TypedDict
 
 
 class RepoOwner(TypedDict):
     """Repository owner."""
     login: str
+
+
+ProjectType: TypeAlias = Literal['python', 'c', 'c++', 'lua', 'typescript', 'swift', 'other']
 
 
 class Repo(TypedDict):
@@ -35,6 +38,8 @@ class Repo(TypedDict):
     """Open issues count."""
     owner: RepoOwner
     """Repository owner information."""
+    project_type: ProjectType
+    """Project type (e.g., 'python', 'node')."""
     pushed_at: str
     """Last pushed date."""
     size: int

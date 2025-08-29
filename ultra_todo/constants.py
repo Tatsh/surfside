@@ -25,6 +25,10 @@ RTD_MAPPING = {'pychoco': 'chocolatey-choco'}
 """Mapping of project names to their readthedocs.io names."""
 COVERAGE_EXCEPTIONS = {'Tatsh', 'ports', 'tatsh-overlay'}
 """Projects not required to have coverage."""
+BADGE_EXCEPTIONS = {'Tatsh'}
+"""Projects not required to have correct README.md badges."""
+NPM_PUBLISH_EXCEPTIONS = {'jxa-lib-examples'}
+"""Packages not published on NPM."""
 GITHUB_PAGES_BADGE_TEMPLATE = (
     '[![pages-build-deployment](https://github.com/%(github_username)s/%(project_name)s/actions/'
     'workflows/pages/pages-build-deployment/badge.svg)](https://%(lower_github_username)s.github.io/'

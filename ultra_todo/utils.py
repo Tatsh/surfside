@@ -1,24 +1,26 @@
 """Utilities."""
 from __future__ import annotations
 
+from base64 import b64decode
 from dataclasses import dataclass
-from functools import cache
 from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 import logging
-import logging.config
 import re
 
 from requests.adapters import HTTPAdapter
+from typing_extensions import override
 from urllib3 import Retry
 import requests
 
 from .constants import (
+    BADGE_EXCEPTIONS,
     DOCS_EXCEPTIONS,
     FORK_EXCEPTIONS,
     GITHUB_PAGES_BADGE_TEMPLATE,
     MAN_EXCEPTIONS,
+    NPM_PUBLISH_EXCEPTIONS,
     OTHER_EXCEPTIONS,
     PYTHON_EXCEPTIONS,
     REQUESTS_TIMEOUT,
@@ -30,7 +32,7 @@ from .constants import (
 if TYPE_CHECKING:
     from collections.abc import Container, Iterable, Iterator, Sequence
 
-    from .typing import ReadTheDocsInfo, Repo
+    from .typing import ProjectType, ReadTheDocsInfo, Repo
 
 log = logging.getLogger(__name__)
 
@@ -64,10 +66,9 @@ def markdown_or_x(x: str, v: Any) -> str:
     return x if v else ':x:'
 
 
-@cache
-def project_is_stubs_only(repo_name: str) -> bool:
+def project_is_stubs_only(repo: Repo, name: str) -> bool:
     """Check if a repository is stubs only."""
-    return repo_name.endswith(('-types', '-stubs'))
+    return repo['project_type'] == 'python' and name.endswith(('-types', '-stubs'))
 
 
 def generate_markdown_table(rows: Sequence[Iterable[str]]) -> str:
@@ -96,12 +97,12 @@ class RowDisplayedValues(NamedTuple):
 def common_to_cells(project: Project) -> RowDisplayedValues:
     """Return tuple of cell values."""
     return RowDisplayedValues(
-        coverage_badge=('n/a' if project_is_stubs_only(project.name)
+        coverage_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
                         or project.name in TESTS_EXCEPTIONS else markdown_or_x(
                             project.coverage_badge_markdown, project.coverage_badge_markdown)),
         forks=str(project.forks),
-        has_man_page=('n/a' if project_is_stubs_only(project.name) or project.name in MAN_EXCEPTIONS
-                      else check_or_x(project.has_man_page)),
+        has_man_page=('n/a' if project_is_stubs_only(project.repo, project.name)
+                      or project.name in MAN_EXCEPTIONS else check_or_x(project.has_man_page)),
         has_tags='n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
         last_updated=project.last_updated,
         license=project.license,
@@ -113,7 +114,7 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         qa_badge=markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
         score=str(round(project.score)),
         stars_watchers=str(project.watchers),
-        tests_badge=('n/a' if project_is_stubs_only(project.name)
+        tests_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
                      or project.name in TESTS_EXCEPTIONS else markdown_or_x(
                          project.tests_badge_markdown, project.tests_badge_markdown)))
 
@@ -256,7 +257,7 @@ class Project:
     @property
     def tests_badge_uri(self) -> str:
         """Get the tests badge URI."""
-        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
+        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.repo, self.name):
             return ''
         return f'https://github.com/Tatsh/{self.name}/actions/workflows/tests.yml/badge.svg'
 
@@ -265,7 +266,7 @@ class Project:
         """Get the tests badge markdown."""
         if not self.tests_in_ci:
             return ''
-        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
+        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.repo, self.name):
             return 'n/a'
         return (f'[![Tests]({self.tests_badge_uri})](https://github.com/Tatsh/{self.name}/'
                 f'actions/workflows/tests.yml)')
@@ -287,7 +288,7 @@ class Project:
         """Get the coverage badge markdown."""
         if not self.coveralls:
             return ''
-        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.name):
+        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.repo, self.name):
             return 'n/a'
         return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
                 f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
@@ -296,7 +297,7 @@ class Project:
     @property
     def rtd_badge_markdown(self) -> str:
         """Get the ReadTheDocs badge markdown."""
-        if not self.is_python or project_is_stubs_only(self.name):
+        if not self.is_python or project_is_stubs_only(self.repo, self.name):
             return GITHUB_PAGES_BADGE_TEMPLATE % {
                 'github_username': 'Tatsh',
                 'lower_github_username': 'tatsh',
@@ -306,6 +307,236 @@ class Project:
         return (f'[![Documentation Status](https://readthedocs.org/projects/{name}/'
                 f'badge/?version=latest)](https://{name}.readthedocs.org/'
                 '?badge=latest)')
+
+    @override
+    def __hash__(self) -> int:
+        return hash(self.repo['html_url'])
+
+
+def get_fixed_badges(project_type: ProjectType,
+                     repo: Repo,
+                     latest_tag: str,
+                     *,
+                     pages_yml: bool = True,
+                     uses_django: bool = False) -> str:
+    """Get the fixed badges markdown."""
+    badges = []
+    name = repo['name']
+    pypi_name = RTD_MAPPING.get(name, name)
+    match project_type:
+        case 'python':
+            badges += [
+                (f'[![Python versions](https://img.shields.io/pypi/pyversions/{pypi_name}.svg?'
+                 f'color=blue&logo=python&logoColor=white)](https://www.python.org/)'),
+                (f'[![PyPI - Version](https://img.shields.io/pypi/v/{pypi_name})]'
+                 f'(https://pypi.org/project/{pypi_name}/)'),
+            ]
+        case 'lua':
+            badges.append(f'[![LuaRocks](https://img.shields.io/luarocks/v/Tatsh/{name})]'
+                          f'(https://luarocks.org/modules/tatsh/{name})')
+        case 'typescript':
+            badges.append(f'[![NPM Version](https://img.shields.io/npm/v/{name})]'
+                          f'(https://www.npmjs.com/package/{name})')
+    if name not in TAGS_EXCEPTIONS:
+        badges.append(
+            f'[![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/{name})]'
+            f'(https://github.com/Tatsh/{name}/tags)')
+    badges.append(f'[![License](https://img.shields.io/github/license/Tatsh/{name})]'
+                  f'(https://github.com/Tatsh/{name}/blob/master/LICENSE.txt)')
+    if name not in TAGS_EXCEPTIONS:
+        badges.append(
+            '[![GitHub commits since latest release (by SemVer including pre-releases)](https://'
+            f'img.shields.io/github/commits-since/Tatsh/{name}/{latest_tag}/master)]('
+            f'https://github.com/Tatsh/{name}/compare/{latest_tag}...master)')
+    badges += [
+        (f'[![CodeQL](https://github.com/Tatsh/{name}/actions/workflows/codeql.yml/badge.svg)]'
+         f'(https://github.com/Tatsh/{name}/actions/workflows/codeql.yml)'),
+        (f'[![QA](https://github.com/Tatsh/{name}/actions/workflows/qa.yml/badge.svg)]'
+         f'(https://github.com/Tatsh/{name}/actions/workflows/qa.yml)')
+    ]
+    if name not in TESTS_EXCEPTIONS and not project_is_stubs_only(repo, name):
+        badges += [
+            (f'[![Tests](https://github.com/Tatsh/{name}/actions/workflows/tests.yml/badge.svg)]'
+             f'(https://github.com/Tatsh/{name}/actions/workflows/tests.yml)'),
+            (f'[![Coverage Status](https://coveralls.io/repos/github/Tatsh/{name}/badge.svg'
+             f'?branch=master)](https://coveralls.io/github/Tatsh/{name}?branch=master)')
+        ]
+    if project_type != 'python':
+        badges.append((
+            f'[![GitHub Pages](https://github.com/Tatsh/{name}/actions/workflows/pages.yml/'
+            f'badge.svg)](https://tatsh.github.io/{name}/)'
+        ) if pages_yml else (
+            f'[![GitHub Pages](https://github.com/Tatsh/{name}/actions/workflows/pages/pages-build'
+            f'-deployment/badge.svg)](https://tatsh.github.io/{name}/)'))
+    else:
+        if not project_is_stubs_only(repo, name):
+            badges.append(
+                f'[![Documentation Status](https://readthedocs.org/projects/{pypi_name}/'
+                f'badge/?version=latest)](https://{pypi_name}.readthedocs.org/?badge=latest)')
+        else:
+            badges.append(
+                f'[![GitHub Pages](https://github.com/Tatsh/{name}/actions/workflows/pages/pages-'
+                f'build-deployment/badge.svg)](https://tatsh.github.io/{name}/)')
+        if uses_django:
+            badges.append('[![Django](https://img.shields.io/badge/Django-092E20?logo=django'
+                          '&logoColor=green)](https://www.djangoproject.com/)')
+        badges.append(
+            '[![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org/)')
+    badges.append(
+        '[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo='
+        'pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)')
+    if project_type == 'python':
+        if not project_is_stubs_only(repo, name):
+            badges += [
+                ('[![pydocstyle](https://img.shields.io/badge/pydocstyle-enabled-AD4CD3)](http://'
+                 'www.pydocstyle.org/en/stable/)'),
+                ('[![pytest](https://img.shields.io/badge/pytest-zz?logo=Pytest&labelColor=black&'
+                 'color=black)](https://docs.pytest.org/en/stable/)')
+            ]
+        badges += [
+            ('[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral'
+             '-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)'),
+            (f'[![Downloads](https://static.pepy.tech/badge/{name}/month)]'
+             f'(https://pepy.tech/project/{name})'),
+        ]
+    elif project_type == 'typescript':
+        badges.append(f'[![NPM Downloads](https://img.shields.io/npm/dm/{name})]'
+                      f'(https://www.npmjs.com/package/{name})')
+    badges += [
+        (f'[![Stargazers](https://img.shields.io/github/stars/Tatsh/{name}?logo=github&style=flat)]'
+         f'(https://github.com/Tatsh/{name}/stargazers)\n'),
+        # cspell: disable  # noqa: ERA001
+        ('[![@Tatsh](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpublic.api.bsky.ap'
+         'p%2Fxrpc%2Fapp.bsky.actor.getProfile%2F%3Factor%3Ddid%3Aplc%3Auq42idtvuccnmtl57nsucz72%2'
+         '6query%3D%24.followersCount%26style%3Dsocial%26logo%3Dbluesky%26label%3DFollow%2520%40Ta'
+         'tsh&query=%24.followersCount&style=social&logo=bluesky&label=Follow%20%40Tatsh)](https:/'
+         '/bsky.app/profile/Tatsh.bsky.social)'),
+        # cspell: enable  # noqa: ERA001
+        ('[![Mastodon Follow](https://img.shields.io/mastodon/follow/109370961877277568?domain=host'
+         'ux.social&style=social)](https://hostux.social/@Tatsh)')
+    ]
+    return '\n'.join(badges)
+
+
+def check_correct_readme_badges(  # noqa: PLR0913
+        readme_data: str,
+        project_type: ProjectType,
+        repo: Repo,
+        latest_tag: str,
+        *,
+        pages_yml: bool = True,
+        uses_django: bool = False) -> bool:
+    """Check if the README.md has the correct badges."""
+    lines = [x for x in readme_data.splitlines()[2:] if x.strip()]
+    required_badges: list[str] = []
+    name = repo['name']
+    is_python_stubs = project_is_stubs_only(repo, name)
+    pypi_name = RTD_MAPPING.get(name, name)
+    match project_type:
+        case 'python':
+            required_badges += [
+                r'\[!\[Python versions\]\(https://img\.shields\.io/pypi/pyversions/' +
+                re.escape(pypi_name) + r'\.svg[^)]+\)\]\(https://www\.python\.org/\)',
+                r'\[!\[PyPI - Version\]\(https://img\.shields\.io/pypi/v/[^)]+\)\]',
+            ]
+        case 'lua':
+            required_badges.append(
+                r'\[!\[LuaRocks\]\(https://img\.shields\.io/luarocks/v/[^)]+\)\]')
+        case 'typescript':
+            if name not in NPM_PUBLISH_EXCEPTIONS:
+                required_badges.append(
+                    r'\[!\[NPM Version\]\(https://img\.shields\.io/npm/v/[^)]+\)\]')
+    if name not in TAGS_EXCEPTIONS:
+        required_badges.append(
+            r'\[!\[GitHub tag \(with filter\)\]\(https://img\.shields\.io/github/v/tag/[^)]+\)\]')
+    required_badges.append(r'\[!\[License\]\(https://img\.shields\.io/github/license/[^)]+\)\]')
+    if name not in TAGS_EXCEPTIONS:
+        required_badges.append(
+            r'\[!\[GitHub commits since latest release[^\]]+\]\(https://img\.shields\.io/github/'
+            r'commits-since/[^)]+\)\]')
+    required_badges += [
+        (r'\[!\[CodeQL\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/codeql\.yml/badge\.svg'
+         r'\)\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/codeql\.yml\)'),
+        r'\[!\[QA\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/qa\.yml/badge\.svg\)\]'
+    ]
+    if name not in TESTS_EXCEPTIONS and not is_python_stubs:
+        required_badges += [
+            (r'\[!\[Tests\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/tests\.yml/'
+             r'badge\.svg\)\]'),
+            r'\[!\[Coverage Status\]\(https://coveralls\.io/repos/github/Tatsh/[^)]+\)\]',
+        ]
+    if project_type != 'python' or is_python_stubs:
+        required_badges.append((
+            r'\[!\[GitHub Pages\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/pages\.yml/'
+            r'badge\.svg\)\]') if pages_yml else (
+                r'\[!\[GitHub Pages\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/pages/'
+                r'pages-build-deployment/badge\.svg\)\]'))
+        if is_python_stubs:
+            required_badges.append(
+                r'\[!\[mypy\]\(https://www\.mypy-lang\.org/static/mypy_badge\.svg\)\]'
+                r'\(http://mypy-lang\.org/\)')
+    else:
+        required_badges.append(
+            r'\[!\[Documentation Status\]\(https://readthedocs\.org/projects/[^)]+/badge/\?'
+            r'version=latest\)\]')
+        if uses_django:
+            required_badges.append(
+                r'\[!\[Django\]\(https://img.shields.io/badge/Django-092E20\?logo=django&logoColor='
+                r'green\)\]')
+        required_badges.append(
+            r'\[!\[mypy\]\(https://www\.mypy-lang\.org/static/mypy_badge\.svg\)\]'
+            r'\(http://mypy-lang\.org/\)')
+    required_badges.append(
+        r'\[!\[pre-commit\]\(https://img\.shields\.io/badge/pre--commit-enabled-brightgreen\?'
+        r'logo=pre-commit&logoColor=white\)\]\(https://github\.com/pre-commit/pre-commit\)')
+    if project_type == 'python':
+        if not is_python_stubs:
+            required_badges += [
+                (r'\[!\[pydocstyle\]\(https://img\.shields\.io/badge/pydocstyle-enabled-[^)]+\)\]'
+                 r'\(http://www\.pydocstyle\.org/en/stable/\)'),
+                (r'\[!\[pytest\]\(https://img\.shields\.io/badge/pytest-[^)]+\)\]\(https://docs'
+                 r'\.pytest\.org/en/stable/\)')
+            ]
+        required_badges += [
+            (r'\[!\[Ruff\]\(https://img\.shields\.io/endpoint\?url=https://raw\.githubusercontent'
+             r'\.com/astral-sh/ruff/main/assets/badge/v2\.json\)\]\(https://github\.com/astral-sh/'
+             r'ruff\)'),
+            r'\[!\[Downloads\]\(https://static\.pepy\.tech/badge/' + re.escape(name) +
+            r'/month\)\]\(https://pepy\.tech/project/[^)]+\)',
+        ]
+    elif project_type == 'typescript' and name not in NPM_PUBLISH_EXCEPTIONS:
+        required_badges.append(r'\[!\[NPM Downloads\]\(https://img\.shields\.io/npm/dm/[^)]+\)\]'
+                               r'\(https://www\.npmjs\.com/package/[^)]+\)')
+    required_badges += [
+        (r'\[!\[Stargazers\]\(https://img\.shields\.io/github/stars/Tatsh/[^)]+\)\]\(https://github'
+         r'\.com/Tatsh/[^)]+/stargazers\)'),
+        # cspell: disable  # noqa: ERA001
+        (r'\[!\[@Tatsh\]\(https://img\.shields\.io/badge/dynamic/json\?url=https%3A%2F%2Fpublic\.'
+         r'api\.bsky\.app%2Fxrpc%2Fapp\.bsky\.actor\.getProfile%2F%3Factor%3Ddid%3Aplc%3Auq42idtvuc'
+         r'cnmtl57nsucz72%26query%3D%24\.followersCount%26style%3Dsocial%26logo%3Dbluesky%26label%3'
+         r'DFollow%2520%40Tatsh&query=%24\.followersCount&style=social&logo=bluesky&label=Follow%20'
+         r'%40Tatsh\)\]\(https://bsky\.app/profile/Tatsh\.bsky\.social\)'),
+        # cspell: enable  # noqa: ERA001
+        (r'\[!\[Mastodon Follow\]\(https://img\.shields\.io/mastodon/follow/109370961877277568\?'
+         r'domain=hostux\.social&style=social\)\]\(https://hostux\.social/@Tatsh\)')
+    ]
+    debug_log = log.isEnabledFor(logging.DEBUG)
+    for i, (badge_re, line) in enumerate(zip(required_badges, lines, strict=False), start=3):
+        if not re.search(badge_re, line):
+            log.warning('%s: Badge not found or incorrect on line %d: "%s". Should match re:"%s".',
+                        name, i, line, badge_re)
+            if debug_log:
+                print(  # noqa: T201
+                    f'Project: {name}\nCorrected badges markdown:\n')
+                print(  # noqa: T201
+                    get_fixed_badges(project_type,
+                                     repo,
+                                     latest_tag,
+                                     pages_yml=pages_yml,
+                                     uses_django=uses_django))
+                print()  # noqa: T201
+            break
+    return True
 
 
 class UltraTodo:
@@ -415,7 +646,108 @@ class UltraTodo:
             r.raise_for_status()
             has_next_page = 'link' in r.headers and 'rel="next"' in r.headers['link']
             page_number += 1
-            yield from (x for x in r.json() if not self.should_skip_repo(x))
+            repos_data = r.json()
+            for repo in repos_data:
+                if self.should_skip_repo(repo):
+                    continue
+                contents_url = repo['contents_url'].replace('/{+path}', '')
+                r = self.gh_session.get(f'{contents_url}/.wiswa.jsonnet', timeout=REQUESTS_TIMEOUT)
+                wiswa_data = ''
+                if r.ok:
+                    wiswa_json = r.json()
+                    assert wiswa_json['encoding'] == 'base64'
+                    wiswa_data = b64decode(wiswa_json['content']).decode()
+                    if (m := re.search((r"project_type: '(?P<type>python|c\+\+|c|lua|typescript|"
+                                        r"swift|other)',?$"),
+                                       wiswa_data,
+                                       flags=re.MULTILINE)):
+                        repo['project_type'] = m.group('type')
+                    else:
+                        repo['project_type'] = 'python'
+                else:
+                    repo['project_type'] = 'other'
+                login = repo['owner']['login']
+                name = repo['name']
+                log.info('Repo %s/%s is of type "%s".', login, name, repo['project_type'])
+                r = self.gh_session.get(f'https://api.github.com/repos/{login}/{name}/readme',
+                                        timeout=REQUESTS_TIMEOUT)
+                r.raise_for_status()
+                readme_json = r.json()
+                assert readme_json['encoding'] == 'base64'
+                readme_data = b64decode(readme_json['content']).decode()
+                tags_url = repo['tags_url']
+                r = self.gh_session.get(f'{tags_url}',
+                                        params={'per_page': '100'},
+                                        timeout=REQUESTS_TIMEOUT)
+                latest_tag = ''
+                if r.ok:
+                    tags_data = r.json()
+                    latest_tag = tags_data[0]['name'] if tags_data else ''
+                self._check_correct_changelog_links(contents_url, latest_tag, login, name)
+                if repo['project_type'] == 'python' and not project_is_stubs_only(repo, name):
+                    self._check_uses_bascom(contents_url, login, name)
+                r = self.gh_session.get(f'{contents_url}/.github/workflows/pages.yml',
+                                        timeout=REQUESTS_TIMEOUT)
+                if name not in BADGE_EXCEPTIONS:
+                    check_correct_readme_badges(readme_data,
+                                                repo['project_type'],
+                                                repo,
+                                                latest_tag,
+                                                pages_yml=r.ok,
+                                                uses_django=" django: '^" in wiswa_data)
+                yield repo
+
+    def _check_uses_bascom(self, contents_url: str, login: str, name: str) -> None:
+        if name == 'bascom':
+            return
+        r = self.gh_session.get(f'https://api.github.com/repos/{login}/{name}/git/trees/master',
+                                params={'recursive': 'true'},
+                                timeout=REQUESTS_TIMEOUT)
+        r.raise_for_status()
+        tree_data = r.json()
+        try:
+            utils_py = next(x for x in tree_data['tree'] if x['path'].endswith('/utils.py'))
+        except StopIteration:
+            return
+        try:
+            next(x for x in tree_data['tree']
+                 if x['path'].endswith('/__main__.py') or x['path'].endswith('/main.py'))
+        except StopIteration:
+            return
+        r = self.gh_session.get(f'{contents_url}/{utils_py["path"]}', timeout=REQUESTS_TIMEOUT)
+        r.raise_for_status()
+        utils_json = r.json()
+        assert utils_json['encoding'] == 'base64'
+        utils_data = b64decode(utils_json['content']).decode()
+        if 'def setup_logging(' in utils_data:
+            log.warning('%s/%s does not use bascom for logging setup (file: %s).', login, name,
+                        utils_py['path'])
+        r = self.gh_session.get(f'{contents_url}/pyproject.toml', timeout=REQUESTS_TIMEOUT)
+        r.raise_for_status()
+        pyproject_json = r.json()
+        assert pyproject_json['encoding'] == 'base64'
+        pyproject_data = b64decode(pyproject_json['content']).decode()
+        if 'bascom = "' not in pyproject_data:
+            log.warning('%s/%s does not depend on Bascom.', login, name)
+
+    def _check_correct_changelog_links(self, contents_url: str, latest_tag: str, login: str,
+                                       name: str) -> None:
+        if not latest_tag:
+            return
+        r = self.gh_session.get(f'{contents_url}/CHANGELOG.md', timeout=REQUESTS_TIMEOUT)
+        changelog_data = ''
+        if r.ok:
+            changelog_json = r.json()
+            assert changelog_json['encoding'] == 'base64'
+            changelog_data = b64decode(changelog_json['content']).decode()
+        if (changelog_data
+                and not re.match(r'^\[unreleased\]: https://github.com/Tatsh/' + re.escape(name) +
+                                 r'/compare/' + re.escape(latest_tag) + r'\.\.\.HEAD$',
+                                 changelog_data.strip().splitlines()[-1],
+                                 flags=re.MULTILINE)):
+            log.warning('Corrected unreleased line in CHANGELOG.md for %s/%s: [unreleased]: %s',
+                        login, name,
+                        f'https://github.com/{login}/{name}/compare/{latest_tag}...HEAD')
 
     def _gather_rtd_data(self) -> dict[str, Any]:
         rtd_data: dict[str, Any] = {}

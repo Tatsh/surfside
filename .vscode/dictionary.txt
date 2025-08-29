@@ -35,6 +35,7 @@ fsrcnn
 furb
 gamemode
 gendisc
+hostux
 htmlcov
 ifup
 ignorelist
