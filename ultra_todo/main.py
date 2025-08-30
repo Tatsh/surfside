@@ -41,8 +41,9 @@ def main(output_file: Path, *, debug: bool = False) -> None:
         raise click.Abort
     table = generate_markdown_table(
         (('Project', 'QA status', 'Has tags', 'Tests status', 'Coverage', 'Has man page',
-          'Published docs', 'License', 'Open issues', 'Last updated', 'Forks', 'Stars/Watchers',
-          'Score'), *(common_to_cells(project) for project in UltraTodo(gh_token, rtd_token))))
+          'Published docs', 'Type', 'License', 'Open issues', 'Last updated', 'Forks',
+          'Stars/Watchers', 'Score'), *(common_to_cells(project)
+                                        for project in UltraTodo(gh_token, rtd_token))))
     output_file.write_text(f"""<!-- markdownlint-disable-file MD013 -->
 
 # Project statuses
