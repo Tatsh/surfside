@@ -819,22 +819,21 @@ class UltraTodo:
                 r = self.gh_session.get(f'{tags_url}',
                                         params={'per_page': '100'},
                                         timeout=REQUESTS_TIMEOUT)
-                latest_tag = ''
                 tags_data = []
                 if r.ok:
                     tags_data = r.json()
-                    latest_tag = tags_data[0]['name'] if tags_data else ''
+                    tags_data[0]['name'] if tags_data else ''
                 if do_extra_checks:
                     check_correct_changelog_links(tags_data, login, name)
                     if repo['project_type'] == 'python' and not project_is_stubs_only(repo, name):
                         self._check_uses_bascom(contents_url, login, name)
                     r = self.gh_session.get(f'{contents_url}/.github/workflows/pages.yml',
                                             timeout=REQUESTS_TIMEOUT)
-                    if name not in BADGE_EXCEPTIONS:
+                    if name not in BADGE_EXCEPTIONS and tags_data:
                         check_correct_readme_badges(readme_data,
                                                     repo['project_type'],
                                                     repo,
-                                                    latest_tag,
+                                                    tags_data[0]['name'],
                                                     pages_yml=r.ok,
                                                     uses_django=" django: '^" in wiswa_data)
                         if repo['project_type'] == 'python':
@@ -842,7 +841,7 @@ class UltraTodo:
                                 'Corrected reST badges for %s/%s:\n\n%s\n', login, name,
                                 get_fixed_badges_rest(repo['project_type'],
                                                       repo,
-                                                      latest_tag,
+                                                      tags_data[0]['name'],
                                                       uses_django=" django: '^" in wiswa_data))
                 yield repo
 
