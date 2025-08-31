@@ -109,6 +109,7 @@ useLibraryCodeForTypes = false
 
 [tool.ruff]
 cache-dir = "~/.cache/ruff"
+extend-exclude = ['misc']
 force-exclude = true
 line-length = 100
 namespace-packages = ["docs", "tests"]
