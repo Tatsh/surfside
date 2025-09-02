@@ -17,7 +17,6 @@
 - [x] kate-wakatime: change to calling wakatime-cli, remove old code
 - [x] kate-wakatime: format to 100 columns
 - [x] minchoc: implement search support
-- [ ] open-in-mpv: move extension code to its own repository
 - [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
 - [x] pychoco: implement `search`
 - [ ] re3-installer: GUI version?
