@@ -24,7 +24,6 @@
 - [ ] tatsh-overlay: add test phases to all relevant ebuilds
 - [ ] tatsh: make a proper readme.md for profile page
 - [ ] tatsh.github.io: show something here. Use React, etc
-- [ ] torbrowser-launcher-mac: rework with SwiftUI
 - [x] unattend: synchronise with upstream
 - [x] upkeep: make tests pass when run via Portage
 - [ ] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
@@ -52,10 +51,10 @@
 - [ ] winprefs: Add native EXEs to [MSYS-2 packages](https://www.msys2.org/wiki/Creating-Packages/#send-pr),
       [Chocolatey](https://github.com/chocolatey-community/chocolatey-packages/blob/master/CONTRIBUTING.md#conventions--guidelines)?
       [WinGet](https://github.com/microsoft/winget-pkgs?tab=readme-ov-file#submitting-a-package)?
+      Scoop extras?
 - [x] winprefs: After 0.3.0: C# tests
 - [ ] winprefs: After 0.3.0: C# tests in CI
 - [ ] winprefs: After 0.3.0: Configurable ignorelist
-- [ ] winprefs: After 0.3.0: Figure out issue with Winegcc for release after 0.3.0. File bug if necessary.
 - [x] winprefs: After 0.3.0: Fix ASAN issues
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [ ] xirvik-tools: add command to download untracked files
