@@ -31,7 +31,7 @@
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: update readme
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: build in CI for all platforms, upload releases
 - [ ] vapoursynth-fsrcnn-ncnn-vulkan: open PR
-- [ ] winpbcopy: add to MSYS-2 packages, Chocolatey? WinGet?
+- [ ] winpbcopy: add to MSYS-2 packages, Chocolatey? WinGet? Scoop?
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
 - [x] winprefs: Build C# side in CI
 - [x] winprefs: C output
