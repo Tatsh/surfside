@@ -26,11 +26,11 @@
 - [ ] tatsh.github.io: show something here. Use React, etc
 - [x] unattend: synchronise with upstream
 - [x] upkeep: make tests pass when run via Portage
-- [ ] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
-- [ ] vapoursynth-fsrcnn-ncnn-vulkan: fix setting include path for both system and non-system libs
+- [x] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
+- [x] vapoursynth-fsrcnn-ncnn-vulkan: fix setting include path for both system and non-system libs
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: update readme
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: build in CI for all platforms, upload releases
-- [ ] vapoursynth-fsrcnn-ncnn-vulkan: open PR
+- [x] vapoursynth-fsrcnn-ncnn-vulkan: open PR
 - [ ] winpbcopy: add to MSYS-2 packages, Chocolatey? WinGet? Scoop?
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
 - [x] winprefs: Build C# side in CI
