@@ -53,7 +53,7 @@
       [WinGet](https://github.com/microsoft/winget-pkgs?tab=readme-ov-file#submitting-a-package)?
       Scoop extras?
 - [x] winprefs: After 0.3.0: C# tests
-- [ ] winprefs: After 0.3.0: C# tests in CI
+- [x] winprefs: After 0.3.0: C# tests in CI
 - [ ] winprefs: After 0.3.0: Configurable ignorelist
 - [x] winprefs: After 0.3.0: Fix ASAN issues
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
@@ -61,3 +61,4 @@
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: migrate youtube-dl PRs to yt-dlp
 - [ ] all Python projects: release .exe and other stand-alone binaries made pyinstaller
+- [ ] all projects: add `CONTRIBUTING.md`
