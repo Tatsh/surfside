@@ -31,7 +31,11 @@
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: update readme
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: build in CI for all platforms, upload releases
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: open PR
-- [ ] winpbcopy: add to MSYS-2 packages, Chocolatey? WinGet? Scoop?
+- [ ] winpbcopy: add to MSYS2 packages, Chocolatey? WinGet? Scoop?
+  - [x] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25475)
+  - [ ] Chocolatey:
+  - [ ] WinGet:
+  - [ ] Scoop extras:
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
 - [x] winprefs: Build C# side in CI
 - [x] winprefs: C output
@@ -52,9 +56,13 @@
       [Chocolatey](https://github.com/chocolatey-community/chocolatey-packages/blob/master/CONTRIBUTING.md#conventions--guidelines)?
       [WinGet](https://github.com/microsoft/winget-pkgs?tab=readme-ov-file#submitting-a-package)?
       Scoop extras?
+  - [x] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25482)
+  - [ ] Chocolatey:
+  - [ ] WinGet:
+  - [ ] Scoop extras:
 - [x] winprefs: After 0.3.0: C# tests
 - [x] winprefs: After 0.3.0: C# tests in CI
-- [ ] winprefs: After 0.3.0: Configurable ignorelist
+- [ ] winprefs: After 0.3.3: Configurable ignorelist
 - [x] winprefs: After 0.3.0: Fix ASAN issues
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [ ] xirvik-tools: add command to download untracked files
