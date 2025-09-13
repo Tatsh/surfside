@@ -8,7 +8,7 @@
   - [ ] [Automate updating local mirrors](https://github.com/Tatsh/me/issues/19)
 - [ ] ports: remove KnockKnock
 - [ ] bpmdetect: Stores
-  - [ ] Flathub: in progress
+  - [x] [Flathub](https://flathub.org/en-GB/apps/sh.tat.bpmdetect)
   - [ ] Snap
   - [ ] Apple
   - [ ] Microsoft
@@ -75,7 +75,9 @@
 - [ ] xirvik-tools: add command to download untracked files
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: [migrate youtube-dl PRs to yt-dlp](https://github.com/Tatsh/me/issues/14)
-- [ ] all Python projects: release .exe and other stand-alone binaries made pyinstaller
+- [ ] all Python projects that have entry points
+  - [ ] release .exe and other stand-alone binaries made using pyinstaller
+  - [ ] create snaps
 - [ ] all projects: add `CONTRIBUTING.md`
 - [ ] all projects: automate publish release when new tag is made
   - [ ] Python projects: submit new package to PyPI
