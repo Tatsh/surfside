@@ -5,37 +5,47 @@
       tar.zst the dir, then delete project on GitHub
 - [ ] Tatsh profile on GitHub: clone rest of projects as mirrors on GitLab
 - [ ] Tatsh profile on GitHub: clone projects to local git.tat.sh
-  - [ ] Automate updating local mirrors
-- [ ] KnockKnock: add ability to disable update check at configure-time
-- [ ] KnockKnock: send PR with above changes
+  - [ ] [Automate updating local mirrors](https://github.com/Tatsh/me/issues/19)
+- [ ] ports: remove KnockKnock
+- [ ] bpmdetect: Stores
+  - [ ] Flathub: in progress
+  - [ ] Snap
+  - [ ] Apple
+  - [ ] Microsoft
+  - [ ] Winget
+  - [x] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25489)
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
 - [x] gmail-archiver: make into proper Python package
 - [x] itunes-clear-orphaned: is this released on NPM?
 - [x] jxa-lib: make into a real NPM package
+- [ ] vacuum-mail-app: NPM package, etc just like itunes-clear-orphaned
+- [ ] ports: add macOS-specific JXA tools
 - [x] kate-wakatime: change to calling wakatime-cli, remove old code
 - [x] kate-wakatime: format to 100 columns
+- [ ] kate-wakatime: build .dylib for macOS, [.dll for Windows](https://github.com/Tatsh/kate-wakatime/issues/49)
+- [ ] instagram-archiver: [known issues](https://github.com/Tatsh/instagram-archiver/issues/3)
 - [x] minchoc: implement search support
 - [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
-- [x] pychoco: implement `search`
 - [ ] re3-installer: GUI version?
+- [x] pychoco: implement `search`
+- [ ] pychoco: [implement pagination](https://github.com/Tatsh/pychoco/issues/288)
 - [x] sudo-touchid: archive
 - [ ] tatsh-overlay: add test phases to all relevant ebuilds
 - [ ] tatsh: make a proper readme.md for profile page
 - [ ] tatsh.github.io: show something here. Use React, etc
 - [x] unattend: synchronise with upstream
+  - [ ] cron GH actions to automate it
 - [x] upkeep: make tests pass when run via Portage
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: fix setting include path for both system and non-system libs
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: update readme
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: build in CI for all platforms, upload releases
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: open PR
-- [ ] winpbcopy: add to MSYS2 packages, Chocolatey? WinGet? Scoop?
-  - [x] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25475)
-  - [ ] Chocolatey:
-  - [ ] WinGet:
-  - [ ] Scoop extras:
+- [ ] winpbcopy: add to MSYS2 packages, WinGet
+  - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25475)
+  - [ ] WinGet
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
 - [x] winprefs: Build C# side in CI
 - [x] winprefs: C output
@@ -53,13 +63,10 @@
 - [x] winprefs: Publish 0.3.0 on gallery that uses native version
 - [x] winprefs: Replace all `_spawnlp` and similar with `CreateProcess(..., CREATE_NO_WINDOW, ...)`
 - [ ] winprefs: Add native EXEs to [MSYS-2 packages](https://www.msys2.org/wiki/Creating-Packages/#send-pr),
-      [Chocolatey](https://github.com/chocolatey-community/chocolatey-packages/blob/master/CONTRIBUTING.md#conventions--guidelines)?
       [WinGet](https://github.com/microsoft/winget-pkgs?tab=readme-ov-file#submitting-a-package)?
       Scoop extras?
-  - [x] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25482)
-  - [ ] Chocolatey:
-  - [ ] WinGet:
-  - [ ] Scoop extras:
+  - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25482)
+  - [ ] WinGet
 - [x] winprefs: After 0.3.0: C# tests
 - [x] winprefs: After 0.3.0: C# tests in CI
 - [ ] winprefs: After 0.3.3: Configurable ignorelist
@@ -67,6 +74,33 @@
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [ ] xirvik-tools: add command to download untracked files
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
-- [ ] yt-dlp: migrate youtube-dl PRs to yt-dlp
+- [ ] yt-dlp: [migrate youtube-dl PRs to yt-dlp](https://github.com/Tatsh/me/issues/14)
 - [ ] all Python projects: release .exe and other stand-alone binaries made pyinstaller
 - [ ] all projects: add `CONTRIBUTING.md`
+- [ ] all projects: automate publish release when new tag is made
+  - [ ] Python projects: submit new package to PyPI
+  - [ ] Lua: submit new package to LuaRocks
+  - [ ] winprefs: submit new package to PowerShell gallery
+- [ ] livecheck [TODOs](https://github.com/Tatsh/livecheck/issues/347)
+- [ ] livecheck: [new feature ideas](https://github.com/Tatsh/livecheck/issues/249)
+- [ ] livecheck: [new automations](https://github.com/Tatsh/livecheck/issues/374)
+- [ ] livecheck: fix all current issues in tatsh-overlay (packages passed to -e)
+- [ ] tatsh-overlay: [libretro packages](https://github.com/Tatsh/tatsh-overlay/issues/514)
+- [ ] tatsh-overlay: [fix scripts/metadata.py to use Portage API](https://github.com/Tatsh/me/issues/16)
+- [ ] tatsh-overlay: bring over Home Assistant packages
+- [ ] tatsh-overlay: [update Pi-hole to version 6](https://github.com/Tatsh/tatsh-overlay/issues/513)
+- [ ] tatsh-overlay: [high priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahigh-priority)
+- [ ] tatsh-overlay: [low priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahelp-wanted%20label%3Alow-priority)
+- [ ] tatsh-overlay: [other todos](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20sort%3Acreated-asc%20-label%3Aupstream-issue%20-label%3Alow-priority%20author%3A%40me)
+- [ ] wiswa: first public release
+- [ ] ultra-todo: first public release
+- [ ] gd: create scraper, scrape, unregister
+- [ ] mdd: register, update scraper, scrape, unregister
+- [ ] scrape [HS yearbook](https://www.classmates.com/siteui/yearbooks/4182905036)
+- [ ] tat.sh: set up automatic gmail archiving
+- [ ] deltona: separate packages
+  - [ ] [flacted](https://github.com/Tatsh/me/issues/1)
+  - [ ] [ripcd](https://github.com/Tatsh/me/issues/3)
+  - [ ] [mkwineprefix](https://github.com/Tatsh/me/issues/4)
+- [ ] Home devops
+  - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)

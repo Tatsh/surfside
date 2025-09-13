@@ -24,11 +24,14 @@ dialog
 djlint
 dkms
 docstrings
+dylib
 ebuilds
 eeyore
 esbenp
 esrgan
 facetime
+flacted
+flathub
 forcelist
 freeband
 fsrcnn
@@ -48,12 +51,14 @@ jsonschema
 levelname
 lextudio
 libjsonnet
+libretro
 libu
 linters
 livecheck
 macprefs
 makemkv
 minchoc
+mkwineprefix
 modeling
 msys
 mypy
@@ -76,6 +81,7 @@ pyproject
 pyright
 pytest
 regen
+ripcd
 rstcheck
 rtorrent
 schemafile
@@ -93,6 +99,7 @@ virtualfs
 wakapi
 wakatime
 winegcc
+winget
 winpbcopy
 winprefs
 wiswa
