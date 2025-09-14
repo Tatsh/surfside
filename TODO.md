@@ -7,13 +7,14 @@
 - [ ] Tatsh profile on GitHub: clone projects to local git.tat.sh
   - [ ] [Automate updating local mirrors](https://github.com/Tatsh/me/issues/19)
 - [ ] ports: remove KnockKnock
+- [ ] ports: add macOS-specific JXA tools
 - [ ] bpmdetect: Stores
   - [x] [Flathub](https://flathub.org/en-GB/apps/sh.tat.bpmdetect)
-  - [ ] Snap
+  - [x] [MSYS2](https://packages.msys2.org/base/mingw-w64-bpmdetect)
   - [ ] Apple
   - [ ] Microsoft
+  - [ ] Snap
   - [ ] Winget
-  - [x] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25489)
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
@@ -21,10 +22,9 @@
 - [x] itunes-clear-orphaned: is this released on NPM?
 - [x] jxa-lib: make into a real NPM package
 - [ ] vacuum-mail-app: NPM package, etc just like itunes-clear-orphaned
-- [ ] ports: add macOS-specific JXA tools
 - [x] kate-wakatime: change to calling wakatime-cli, remove old code
 - [x] kate-wakatime: format to 100 columns
-- [ ] kate-wakatime: build .dylib for macOS, [.dll for Windows](https://github.com/Tatsh/kate-wakatime/issues/49)
+- [x] kate-wakatime: [.dll for Windows](https://github.com/Tatsh/kate-wakatime/issues/49)
 - [ ] instagram-archiver: [known issues](https://github.com/Tatsh/instagram-archiver/issues/3)
 - [x] minchoc: implement search support
 - [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
@@ -62,9 +62,7 @@
 - [x] winprefs: Fix CodeQL
 - [x] winprefs: Publish 0.3.0 on gallery that uses native version
 - [x] winprefs: Replace all `_spawnlp` and similar with `CreateProcess(..., CREATE_NO_WINDOW, ...)`
-- [ ] winprefs: Add native EXEs to [MSYS-2 packages](https://www.msys2.org/wiki/Creating-Packages/#send-pr),
-      [WinGet](https://github.com/microsoft/winget-pkgs?tab=readme-ov-file#submitting-a-package)?
-      Scoop extras?
+- [ ] winprefs: Add native EXEs to managers
   - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25482)
   - [ ] WinGet
 - [x] winprefs: After 0.3.0: C# tests
@@ -96,6 +94,7 @@
 - [ ] tatsh-overlay: [other todos](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20sort%3Acreated-asc%20-label%3Aupstream-issue%20-label%3Alow-priority%20author%3A%40me)
 - [ ] wiswa: first public release
 - [ ] ultra-todo: first public release
+- [ ] big 3: create scraper, scrape, unregister
 - [ ] gd: create scraper, scrape, unregister
 - [ ] mdd: register, update scraper, scrape, unregister
 - [ ] scrape [HS yearbook](https://www.classmates.com/siteui/yearbooks/4182905036)
@@ -106,3 +105,27 @@
   - [ ] [mkwineprefix](https://github.com/Tatsh/me/issues/4)
 - [ ] Home devops
   - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)
+  - [ ] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
+
+## Projects to possibly revisit
+
+- [ ] battery_stat - finish and package
+- [ ] cssq - finalise
+- [ ] dvdxchap
+- [ ] imessage-remote - convert to JXA, release on npm
+- [ ] itunesnp - convert to JXA, release on npm
+- [ ] kate-templatess & kdevelop-templates - convert to VS Code extension containing snippets
+- [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
+- [ ] landesk-cleaner - remove dependency on lunchy, use launchctl directly
+- [ ] leveldb-py - make more useful, finish and package, get into stores
+- [ ] libipa - finalise
+- [ ] mkisofs-md5 - figure out difference between this and mkisofs
+- [ ] mpris-tweeter - redo in C++, post to other social networks
+- [ ] quassel-itunes-np - convert to TypeScript, release on npm
+- [ ] quickpvr - finish and package
+- [ ] scenechange - maintenance
+- [ ] setpermsdaemon - redo in C++
+- [ ] sims3-tools - extract Sims3Pack files so the .net app s3pi is not required
+- [ ] tccx - reverse engineer with IDA
+- [ ] tnfoview - update to Qt 6, clean up, render lines properly, get into stores
+- [ ] winelocale
