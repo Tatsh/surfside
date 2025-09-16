@@ -10,6 +10,8 @@
 - [ ] ports: add macOS-specific JXA tools
 - [ ] bpmdetect: Stores
   - [x] [Flathub](https://flathub.org/en-GB/apps/sh.tat.bpmdetect)
+    - [ ] [Pass quality checks](https://flathub.org/en-GB/apps/sh.tat.bpmdetect) (click Details)
+    - [ ] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
   - [x] [MSYS2](https://packages.msys2.org/base/mingw-w64-bpmdetect)
   - [ ] Apple
   - [ ] Microsoft
@@ -67,7 +69,7 @@
   - [ ] WinGet
 - [x] winprefs: After 0.3.0: C# tests
 - [x] winprefs: After 0.3.0: C# tests in CI
-- [ ] winprefs: After 0.3.3: Configurable ignorelist
+- [x] winprefs: After 0.3.3: Configurable ignorelist
 - [x] winprefs: After 0.3.0: Fix ASAN issues
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [ ] xirvik-tools: add command to download untracked files
