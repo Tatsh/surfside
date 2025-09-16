@@ -65,6 +65,7 @@ mypy
 namedtuples
 ncnn
 netrc
+nsis
 numpy
 pipx
 pkgcheck

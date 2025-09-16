@@ -11,12 +11,14 @@
 - [ ] bpmdetect: Stores
   - [x] [Flathub](https://flathub.org/en-GB/apps/sh.tat.bpmdetect)
     - [ ] [Pass quality checks](https://flathub.org/en-GB/apps/sh.tat.bpmdetect) (click Details)
-    - [ ] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
+    - [x] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
   - [x] [MSYS2](https://packages.msys2.org/base/mingw-w64-bpmdetect)
+  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293990)
   - [ ] Apple
   - [ ] Microsoft
   - [ ] Snap
-  - [ ] Winget
+  - [ ] MacPorts?
+- [ ] bpmdetect: NSIS: ability to install as a normal user
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
@@ -47,7 +49,9 @@
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: open PR
 - [ ] winpbcopy: add to MSYS2 packages, WinGet
   - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25475)
-  - [ ] WinGet
+  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293992)
+- [ ] winpbcopy: NSIS: ability to install as a normal user
+- [ ] winpbcopy: NSIS: fix install paths and naming
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
 - [x] winprefs: Build C# side in CI
 - [x] winprefs: C output
@@ -66,11 +70,13 @@
 - [x] winprefs: Replace all `_spawnlp` and similar with `CreateProcess(..., CREATE_NO_WINDOW, ...)`
 - [ ] winprefs: Add native EXEs to managers
   - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25482)
-  - [ ] WinGet
+  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293987)
 - [x] winprefs: After 0.3.0: C# tests
 - [x] winprefs: After 0.3.0: C# tests in CI
 - [x] winprefs: After 0.3.3: Configurable ignorelist
 - [x] winprefs: After 0.3.0: Fix ASAN issues
+- [ ] winprefs: NSIS: ability to install as normal user
+- [ ] winprefs: NSIS: fix install paths and naming
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [ ] xirvik-tools: add command to download untracked files
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
@@ -112,19 +118,19 @@
 ## Projects to possibly revisit
 
 - [ ] battery_stat - finish and package
-- [ ] cssq - finalise
+- [ ] cssq - move into deltona
 - [ ] dvdxchap
 - [ ] imessage-remote - convert to JXA, release on npm
 - [ ] itunesnp - convert to JXA, release on npm
 - [ ] kate-templatess & kdevelop-templates - convert to VS Code extension containing snippets
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
-- [ ] landesk-cleaner - remove dependency on lunchy, use launchctl directly
-- [ ] leveldb-py - make more useful, finish and package, get into stores
+- [ ] landesk-cleaner - remove dependency on lunchy, use launchctl directly, put into ports
+- [ ] leveldb-py - make more useful, finish and package, get into stores, put into ports
 - [ ] libipa - finalise
 - [ ] mkisofs-md5 - figure out difference between this and mkisofs
-- [ ] mpris-tweeter - redo in C++, post to other social networks
+- [ ] mpris-tweeter - redo in C++, post to other social networks, package, etc
 - [ ] quassel-itunes-np - convert to TypeScript, release on npm
-- [ ] quickpvr - finish and package
+- [ ] quickpvr - finish and package, put into ports
 - [ ] scenechange - maintenance
 - [ ] setpermsdaemon - redo in C++
 - [ ] sims3-tools - extract Sims3Pack files so the .net app s3pi is not required
