@@ -6,7 +6,7 @@
 - [ ] Tatsh profile on GitHub: clone rest of projects as mirrors on GitLab
 - [ ] Tatsh profile on GitHub: clone projects to local git.tat.sh
   - [ ] [Automate updating local mirrors](https://github.com/Tatsh/me/issues/19)
-- [ ] ports: remove KnockKnock
+- [x] ports: remove KnockKnock
 - [ ] ports: add macOS-specific JXA tools
 - [ ] bpmdetect: Stores
   - [x] [Flathub](https://flathub.org/en-GB/apps/sh.tat.bpmdetect)
@@ -122,7 +122,7 @@
 - [ ] dvdxchap
 - [ ] imessage-remote - convert to JXA, release on npm
 - [ ] itunesnp - convert to JXA, release on npm
-- [ ] kate-templatess & kdevelop-templates - convert to VS Code extension containing snippets
+- [ ] kate-templates & kdevelop-templates - convert to VS Code extension containing snippets
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
 - [ ] landesk-cleaner - remove dependency on lunchy, use launchctl directly, put into ports
 - [ ] leveldb-py - make more useful, finish and package, get into stores, put into ports
