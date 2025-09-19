@@ -78,7 +78,7 @@
 - [ ] winprefs: NSIS: ability to install as normal user
 - [ ] winprefs: NSIS: fix install paths and naming
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
-- [ ] xirvik-tools: add command to download untracked files
+- [x] xirvik-tools: add command to download untracked files
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: [migrate youtube-dl PRs to yt-dlp](https://github.com/Tatsh/me/issues/14)
 - [ ] all Python projects that have entry points
