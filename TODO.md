@@ -13,11 +13,11 @@
     - [ ] [Pass quality checks](https://flathub.org/en-GB/apps/sh.tat.bpmdetect) (click Details)
     - [x] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
   - [x] [MSYS2](https://packages.msys2.org/base/mingw-w64-bpmdetect)
-  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293990)
-  - [ ] Apple
+  - [x] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293990)
+  - [ ] MacPorts?
   - [ ] Microsoft
   - [ ] Snap
-  - [ ] MacPorts?
+  - [ ] Apple
 - [ ] bpmdetect: NSIS: ability to install as a normal user
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
@@ -49,7 +49,7 @@
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: open PR
 - [ ] winpbcopy: add to MSYS2 packages, WinGet
   - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25475)
-  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293992)
+  - [x] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293992)
 - [ ] winpbcopy: NSIS: ability to install as a normal user
 - [ ] winpbcopy: NSIS: fix install paths and naming
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
@@ -88,7 +88,7 @@
 - [ ] all projects: automate publish release when new tag is made
   - [ ] Python projects: submit new package to PyPI
   - [ ] Lua: submit new package to LuaRocks
-  - [ ] winprefs: submit new package to PowerShell gallery
+  - [x] winprefs: submit new package to PowerShell gallery
 - [ ] livecheck [TODOs](https://github.com/Tatsh/livecheck/issues/347)
 - [ ] livecheck: [new feature ideas](https://github.com/Tatsh/livecheck/issues/249)
 - [ ] livecheck: [new automations](https://github.com/Tatsh/livecheck/issues/374)
@@ -118,7 +118,7 @@
 ## Projects to possibly revisit
 
 - [ ] battery_stat - finish and package
-- [ ] cssq - move into deltona
+- [x] cssq - move into deltona
 - [ ] dvdxchap
 - [ ] imessage-remote - convert to JXA, release on npm
 - [ ] itunesnp - convert to JXA, release on npm
