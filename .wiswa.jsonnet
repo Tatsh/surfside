@@ -5,8 +5,8 @@
   project_name: 'ultra-todo',
   version: '0.0.0',
   want_codeql: false,  // until it is public
-  want_main: true,
   want_docs: false,
+  want_main: true,
   want_tests: false,
   pyproject+: {
     project+: {
@@ -30,23 +30,5 @@
   },
   copilot: {
     intro: 'ultra-todo is a command line tool to generate a table of project statuses.',
-  },
-  // Common
-  authors: [
-    {
-      'family-names': 'Udvare',
-      'given-names': 'Andrew',
-      email: 'audvare@gmail.com',
-      name: '%s %s' % [self['given-names'], self['family-names']],
-    },
-  ],
-  local funding_name = '%s2' % std.asciiLower(self.github_username),
-  github_username: 'Tatsh',
-  github+: {
-    funding+: {
-      ko_fi: funding_name,
-      liberapay: funding_name,
-      patreon: funding_name,
-    },
   },
 }
