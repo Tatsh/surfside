@@ -1,6 +1,6 @@
 # Copilot Instructions
 
-(Not set.)
+ultra-todo is a command line tool to generate table of project statuses.
 
 ## General
 

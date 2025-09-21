@@ -20,7 +20,6 @@ dialog
 djlint
 docstrings
 dvdxchap
-dylib
 ebuilds
 eeyore
 esbenp
@@ -77,6 +76,7 @@ pydocstyle
 pyinstaller
 pylance
 pylint
+pypi
 pyproject
 pyright
 pytest
@@ -92,7 +92,6 @@ setpermsdaemon
 spawnlp
 tatsh
 tccx
-templatess
 tnfoview
 torbrowser
 touchid
@@ -103,7 +102,6 @@ vcrtool
 wakapi
 wakatime
 winelocale
-winget
 winpbcopy
 winprefs
 wiswa

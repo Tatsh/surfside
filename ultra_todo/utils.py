@@ -136,7 +136,7 @@ def github_pages_status_markdown(project: Project) -> str:
     return ':x:'
 
 
-@dataclass  # noqa: PLR0904
+@dataclass
 class Project:
     """Project data class."""
     name: str
@@ -542,14 +542,13 @@ def get_fixed_badges_rest(project_type: ProjectType,
     return '.. only:: html\n\n' + '\n\n'.join('   ' + x.replace('\n', '\n   ') for x in badges)
 
 
-def check_correct_readme_badges(  # noqa: PLR0913
-        readme_data: str,
-        project_type: ProjectType,
-        repo: Repo,
-        latest_tag: str,
-        *,
-        pages_yml: bool = True,
-        uses_django: bool = False) -> bool:
+def check_correct_readme_badges(readme_data: str,
+                                project_type: ProjectType,
+                                repo: Repo,
+                                latest_tag: str,
+                                *,
+                                pages_yml: bool = True,
+                                uses_django: bool = False) -> bool:
     """Check if the README.md has the correct badges."""
     lines = [x for x in readme_data.splitlines()[2:] if x.strip()]
     required_badges: list[str] = []
