@@ -1,4 +1,6 @@
-(import 'defaults.libjsonnet') + {
+local utils = import 'utils.libjsonnet';
+
+{
   // Project-specific
   description: 'Command line tool to generate a table of project statuses.',
   keywords: ['command line', 'project management', 'productivity', 'todo', 'task'],
@@ -15,13 +17,13 @@
     tool+: {
       poetry+: {
         dependencies+: {
-          keyring: '^' + std.native('latestPypiPackageVersion')('keyring'),
-          requests: '^' + std.native('latestPypiPackageVersion')('requests'),
+          keyring: utils.latestPypiPackageVersionCaret('keyring'),
+          requests: utils.latestPypiPackageVersionCaret('requests'),
         },
         group+: {
           dev+: {
             dependencies+: {
-              'types-requests': '^' + std.native('latestPypiPackageVersion')('types-requests'),
+              'types-requests': utils.latestPypiPackageVersionCaret('types-requests'),
             },
           },
         },
