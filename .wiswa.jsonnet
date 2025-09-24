@@ -30,7 +30,7 @@ local utils = import 'utils.libjsonnet';
       },
     },
   },
-  copilot: {
+  copilot+: {
     intro: 'ultra-todo is a command line tool to generate a table of project statuses.',
   },
 }
