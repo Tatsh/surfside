@@ -67,6 +67,7 @@ netrc
 nsis
 numpy
 pipx
+pkgbuild
 pkgcheck
 pppps
 pycache

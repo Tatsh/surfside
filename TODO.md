@@ -84,11 +84,13 @@
 - [ ] all Python projects that have entry points
   - [ ] release .exe and other stand-alone binaries made using pyinstaller
   - [ ] create snaps
-- [ ] all projects: add `CONTRIBUTING.md`
+- [x] all projects: add `CONTRIBUTING.md`
 - [ ] all projects: automate publish release when new tag is made
   - [ ] Python projects: submit new package to PyPI
   - [ ] Lua: submit new package to LuaRocks
-  - [x] winprefs: submit new package to PowerShell gallery
+  - [ ] MSYS: update PKGBUILD and submit new PR
+  - [ ] WinGet: auto-create new manifest and PR
+  - [ ] winprefs: submit new package to PowerShell gallery
 - [ ] livecheck [TODOs](https://github.com/Tatsh/livecheck/issues/347)
 - [ ] livecheck: [new feature ideas](https://github.com/Tatsh/livecheck/issues/249)
 - [ ] livecheck: [new automations](https://github.com/Tatsh/livecheck/issues/374)
