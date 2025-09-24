@@ -33,7 +33,7 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                           'propagate': False,
                       },
                   })
-    if not (gh_token := keyring.get_password('gh-update-table-md', getpass.getuser())):
+    if not (gh_token := keyring.get_password('tmu-github-api', getpass.getuser())):
         log.error('No Github token.')
         raise click.Abort
     if not (rtd_token := keyring.get_password('readthedocs', getpass.getuser())):
