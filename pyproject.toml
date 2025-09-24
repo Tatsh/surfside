@@ -36,7 +36,7 @@ repository = "https://github.com/Tatsh/ultra-todo"
 
 [tool.commitizen]
 name = "cz_path"
-remove_path_prefixes = ["include", "src", "ultra-todo"]
+remove_path_prefixes = ["include", "src", "ultra_todo"]
 tag_format = "v$version"
 version_files = [
   ".wiswa.jsonnet",
