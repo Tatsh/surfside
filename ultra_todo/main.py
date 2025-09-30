@@ -22,17 +22,7 @@ log = logging.getLogger(__name__)
 @click.option('-d', '--debug', is_flag=True, help='Enable debug logging.')
 def main(output_file: Path, *, debug: bool = False) -> None:
     """Generate the table."""  # noqa: DOC501
-    setup_logging(debug=debug,
-                  loggers={
-                      'ultra_todo': {
-                          'handlers': ('console',),
-                          'propagate': False,
-                      },
-                      'urllib3': {
-                          'handlers': ('console',),
-                          'propagate': False
-                      }
-                  })
+    setup_logging(debug=debug, loggers={'ultra_todo': {}, 'urllib3': {}})
     if not (gh_token := keyring.get_password('tmu-github-api', getpass.getuser())):
         log.error('No Github token.')
         raise click.Abort
