@@ -81,9 +81,59 @@
 - [x] xirvik-tools: add command to download untracked files
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: [migrate youtube-dl PRs to yt-dlp](https://github.com/Tatsh/me/issues/14)
+- [ ] bincookie: submit to vcpkg
 - [ ] all Python projects that have entry points
-  - [ ] release .exe and other stand-alone binaries made using pyinstaller
+  - [ ] release .exe and other stand-alone binaries made using PyInstaller/AppImage (PyInstaller
+        binaries and AppImage on release page, submit AppImage to hub)
+    - [ ] baldwin (zip)
+    - [ ] clem2itunes
+    - [ ] dbeaver-creds
+    - [ ] deltona (zip)
+    - [ ] ffmpeg-progress
+    - [ ] gendisc
+    - [ ] gmail-archiver
+    - [ ] instagram-archiver
+    - [ ] installkernel-wsl
+    - [ ] ipv6-config-update
+    - [ ] livecheck
+    - [ ] macprefs
+    - [ ] mutt-oauth2
+    - [ ] open-in-mpv
+    - [ ] patreon-archiver
+    - [ ] pppps2pc
+    - [ ] pychoco
+    - [ ] re3-installer
+    - [ ] usps-track
+    - [ ] vcrtool
+    - [ ] winpbcopy
+    - [ ] winprefs
+    - [ ] xirvik
+    - [ ] youtube-unofficial
   - [ ] create snaps
+    - [ ] baldwin (zip)
+    - [ ] clem2itunes
+    - [ ] dbeaver-creds
+    - [ ] deltona (zip)
+    - [ ] ffmpeg-progress
+    - [ ] gendisc
+    - [ ] gmail-archiver
+    - [ ] instagram-archiver
+    - [ ] installkernel-wsl
+    - [ ] ipv6-config-update
+    - [ ] livecheck
+    - [ ] macprefs
+    - [ ] mutt-oauth2
+    - [ ] open-in-mpv
+    - [ ] patreon-archiver
+    - [ ] pppps2pc
+    - [ ] pychoco
+    - [ ] re3-installer
+    - [ ] usps-track
+    - [ ] vcrtool
+    - [ ] winpbcopy
+    - [ ] winprefs
+    - [ ] xirvik
+    - [ ] youtube-unofficial
 - [x] all projects: add `CONTRIBUTING.md`
 - [ ] all projects: automate publish release when new tag is made
   - [ ] Python projects: submit new package to PyPI
