@@ -33,6 +33,7 @@ forcelist
 freeband
 fsrcnn
 furb
+gamemode
 gendisc
 hostux
 htmlcov

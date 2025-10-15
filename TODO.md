@@ -152,6 +152,9 @@
 - [ ] tatsh-overlay: [high priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahigh-priority)
 - [ ] tatsh-overlay: [low priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahelp-wanted%20label%3Alow-priority)
 - [ ] tatsh-overlay: [other todos](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20sort%3Acreated-asc%20-label%3Aupstream-issue%20-label%3Alow-priority%20author%3A%40me)
+- [ ] tatsh-overlay: package AnythingLLM
+- [ ] tatsh-overlay: package ComfyUI?
+- [ ] tatsh-overlay: package tabbyAPI
 - [ ] wiswa: first public release
 - [ ] ultra-todo: first public release
 - [ ] big 3: create scraper, scrape, unregister
@@ -166,6 +169,8 @@
 - [ ] Home devops
   - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)
   - [ ] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
+  - [ ] limelight: launch tabbyAPI on boot, gamemode needs to shut it off and turn it back on
+  - [ ] limelight: launch comfyUI on boot
 
 ## Projects to possibly revisit
 
