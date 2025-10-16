@@ -169,7 +169,7 @@
 - [ ] Home devops
   - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)
   - [ ] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
-  - [ ] limelight: launch tabbyAPI on boot, gamemode needs to shut it off and turn it back on
+  - [ ] limelight: launch tabbyAPI on boot, without a pre-loaded model
   - [ ] limelight: launch comfyUI on boot
 
 ## Projects to possibly revisit
