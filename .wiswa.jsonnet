@@ -18,6 +18,7 @@ local utils = import 'utils.libjsonnet';
       poetry+: {
         dependencies+: {
           keyring: utils.latestPypiPackageVersionCaret('keyring'),
+          platformdirs: utils.latestPypiPackageVersionCaret('platformdirs'),
           requests: utils.latestPypiPackageVersionCaret('requests'),
         },
         group+: {

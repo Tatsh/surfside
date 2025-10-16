@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
+import dataclasses
 import getpass
 import logging
 import subprocess as sp
@@ -9,8 +11,10 @@ import subprocess as sp
 from bascom import setup_logging
 import click
 import keyring
+import platformdirs
+import tomlkit
 
-from .utils import UltraTodo, common_to_cells, generate_markdown_table
+from .utils import UltraTodo, UltraTodoConfig, common_to_cells, generate_markdown_table
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +27,28 @@ log = logging.getLogger(__name__)
 def main(output_file: Path, *, debug: bool = False) -> None:
     """Generate the table."""  # noqa: DOC501
     setup_logging(debug=debug, loggers={'ultra_todo': {}, 'urllib3': {}})
+    config_file = (
+        platformdirs.user_config_path(appauthor='', appname='ultra-todo', ensure_exists=True) /
+        'config.toml')
+    if not config_file.exists():
+        default_config: dict[str, Any] = {
+            'tool': {
+                'ultra-todo': {{
+                    k: [] if field.type.startswith('set[') else {}
+                    for k, field in UltraTodoConfig.__dataclass_fields__.items()
+                    if field.default == dataclasses.MISSING
+                }}
+            }
+        }
+        with config_file.open('w+') as f:
+            tomlkit.dump(default_config, f, sort_keys=True)
+    with config_file.open() as f:
+        config_dict: dict[str, Any] = {
+            k: set(v) if UltraTodoConfig.__dataclass_fields__[k].type.startswith('set[') else v
+            for k, v in tomlkit.load(f).unwrap()['tool']['ultra-todo'].items()
+            if k in UltraTodoConfig.__dataclass_fields__
+        }
+        config = UltraTodoConfig(**config_dict)
     if not (gh_token := keyring.get_password('tmu-github-api', getpass.getuser())):
         log.error('No Github token.')
         raise click.Abort
@@ -33,7 +59,7 @@ def main(output_file: Path, *, debug: bool = False) -> None:
         (('Project', 'QA status', 'Has tags', 'Tests status', 'Coverage', 'Has man page',
           'Published docs', 'Type', 'License', 'Open issues', 'Last updated', 'Forks',
           'Stars/Watchers', 'Score'), *(common_to_cells(project)
-                                        for project in UltraTodo(gh_token, rtd_token))))
+                                        for project in UltraTodo(gh_token, rtd_token, config))))
     output_file.write_text(f"""<!-- markdownlint-disable-file MD013 -->
 
 # Project statuses

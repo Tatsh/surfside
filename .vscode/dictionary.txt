@@ -1,10 +1,11 @@
+appauthor
+appname
 asan
 asyncio
 bascom
 bincookie
 bpmdetect
 bsky
-choco
 clem
 codeowners
 colorlog
@@ -15,7 +16,6 @@ creds
 cssq
 dataclasses
 dbeaver
-decomp
 devmgmt
 dialog
 djlint
@@ -30,10 +30,8 @@ filevers
 flacted
 flathub
 forcelist
-freeband
 fsrcnn
 furb
-gamemode
 gendisc
 hostux
 htmlcov
@@ -72,7 +70,7 @@ numpy
 onefile
 pipx
 pkgbuild
-pkgcheck
+platformdirs
 pppps
 prodvers
 pycache

@@ -15,21 +15,6 @@ from typing_extensions import override
 from urllib3 import Retry
 import requests
 
-from .constants import (
-    BADGE_EXCEPTIONS,
-    DOCS_EXCEPTIONS,
-    FORK_EXCEPTIONS,
-    GITHUB_PAGES_BADGE_TEMPLATE,
-    MAN_EXCEPTIONS,
-    NPM_PUBLISH_EXCEPTIONS,
-    OTHER_EXCEPTIONS,
-    PYTHON_EXCEPTIONS,
-    REQUESTS_TIMEOUT,
-    RTD_MAPPING,
-    TAGS_EXCEPTIONS,
-    TESTS_EXCEPTIONS,
-)
-
 if TYPE_CHECKING:
     from collections.abc import Container, Iterable, Iterator, Sequence
 
@@ -100,24 +85,25 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
     """Return tuple of cell values."""
     return RowDisplayedValues(
         coverage_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
-                        or project.name in TESTS_EXCEPTIONS else markdown_or_x(
+                        or project.name in project.config.tests_exceptions else markdown_or_x(
                             project.coverage_badge_markdown, project.coverage_badge_markdown)),
         forks=str(project.forks),
-        has_man_page=('n/a' if project_is_stubs_only(project.repo, project.name)
-                      or project.name in MAN_EXCEPTIONS else check_or_x(project.has_man_page)),
-        has_tags='n/a' if project.name in TAGS_EXCEPTIONS else check_or_x(project.has_tags),
+        has_man_page=('n/a' if project_is_stubs_only(project.repo, project.name) or project.name
+                      in project.config.man_exceptions else check_or_x(project.has_man_page)),
+        has_tags='n/a'
+        if project.name in project.config.tags_exceptions else check_or_x(project.has_tags),
         last_updated=project.last_updated,
         license=project.license,
         open_issues=str(project.open_issues) if project.has_issues else 'n/a',
         project_name=f'[{project.name}]({project.html_url})',
-        published_docs=('n/a' if project.name in DOCS_EXCEPTIONS else
+        published_docs=('n/a' if project.name in project.config.docs_exceptions else
                         github_pages_status_markdown(project) if not project.is_python else
                         markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
         qa_badge=markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
         score=str(round(project.score)),
         stars_watchers=str(project.watchers),
         tests_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
-                     or project.name in TESTS_EXCEPTIONS else markdown_or_x(
+                     or project.name in project.config.tests_exceptions else markdown_or_x(
                          project.tests_badge_markdown, project.tests_badge_markdown)),
         type=project.type)
 
@@ -125,7 +111,7 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
 def github_pages_status_markdown(project: Project) -> str:
     """Generate a markdown badge for deployed documentation."""
     if project.legacy_pages:
-        return GITHUB_PAGES_BADGE_TEMPLATE % {
+        return project.config.github_pages_badge_template % {
             'github_username': 'Tatsh',
             'lower_github_username': 'tatsh',
             'project_name': project.name
@@ -139,6 +125,8 @@ def github_pages_status_markdown(project: Project) -> str:
 @dataclass
 class Project:
     """Project data class."""
+    config: UltraTodoConfig
+    """``UltraTodoConfig`` instance."""
     name: str
     """Project name."""
     repo: Repo
@@ -260,7 +248,7 @@ class Project:
     @property
     def tests_badge_uri(self) -> str:
         """Get the tests badge URI."""
-        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.repo, self.name):
+        if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return ''
         return f'https://github.com/Tatsh/{self.name}/actions/workflows/tests.yml/badge.svg'
 
@@ -269,7 +257,7 @@ class Project:
         """Get the tests badge markdown."""
         if not self.tests_in_ci:
             return ''
-        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.repo, self.name):
+        if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return 'n/a'
         return (f'[![Tests]({self.tests_badge_uri})](https://github.com/Tatsh/{self.name}/'
                 f'actions/workflows/tests.yml)')
@@ -291,7 +279,7 @@ class Project:
         """Get the coverage badge markdown."""
         if not self.coveralls:
             return ''
-        if self.name in TESTS_EXCEPTIONS or project_is_stubs_only(self.repo, self.name):
+        if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return 'n/a'
         return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
                 f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
@@ -301,12 +289,12 @@ class Project:
     def rtd_badge_markdown(self) -> str:
         """Get the ReadTheDocs badge markdown."""
         if not self.is_python or project_is_stubs_only(self.repo, self.name):
-            return GITHUB_PAGES_BADGE_TEMPLATE % {
+            return self.config.github_pages_badge_template % {
                 'github_username': 'Tatsh',
                 'lower_github_username': 'tatsh',
                 'project_name': self.name
             }
-        name = RTD_MAPPING.get(self.name, self.name)
+        name = self.config.rtd_mapping.get(self.name, self.name)
         return (f'[![Documentation Status](https://readthedocs.org/projects/{name}/'
                 f'badge/?version=latest)](https://{name}.readthedocs.org/'
                 '?badge=latest)')
@@ -324,13 +312,14 @@ class Project:
 def get_fixed_badges_markdown(project_type: ProjectType,
                               repo: Repo,
                               latest_tag: str,
+                              config: UltraTodoConfig,
                               *,
                               pages_yml: bool = True,
                               uses_django: bool = False) -> str:
     """Get the fixed badges Markdown code."""
     badges = []
     name = repo['name']
-    pypi_name = RTD_MAPPING.get(name, name)
+    pypi_name = config.rtd_mapping.get(name, name)
     match project_type:
         case 'python':
             badges += [
@@ -345,13 +334,13 @@ def get_fixed_badges_markdown(project_type: ProjectType,
         case 'typescript':
             badges.append(f'[![NPM Version](https://img.shields.io/npm/v/{name})]'
                           f'(https://www.npmjs.com/package/{name})')
-    if name not in TAGS_EXCEPTIONS:
+    if name not in config.tags_exceptions:
         badges.append(
             f'[![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/{name})]'
             f'(https://github.com/Tatsh/{name}/tags)')
     badges.append(f'[![License](https://img.shields.io/github/license/Tatsh/{name})]'
                   f'(https://github.com/Tatsh/{name}/blob/master/LICENSE.txt)')
-    if name not in TAGS_EXCEPTIONS:
+    if name not in config.tags_exceptions:
         badges.append(
             '[![GitHub commits since latest release (by SemVer including pre-releases)](https://'
             f'img.shields.io/github/commits-since/Tatsh/{name}/{latest_tag}/master)]('
@@ -362,7 +351,7 @@ def get_fixed_badges_markdown(project_type: ProjectType,
         (f'[![QA](https://github.com/Tatsh/{name}/actions/workflows/qa.yml/badge.svg)]'
          f'(https://github.com/Tatsh/{name}/actions/workflows/qa.yml)')
     ]
-    if name not in TESTS_EXCEPTIONS and not project_is_stubs_only(repo, name):
+    if name not in config.tests_exceptions and not project_is_stubs_only(repo, name):
         badges += [
             (f'[![Tests](https://github.com/Tatsh/{name}/actions/workflows/tests.yml/badge.svg)]'
              f'(https://github.com/Tatsh/{name}/actions/workflows/tests.yml)'),
@@ -429,12 +418,13 @@ def get_fixed_badges_markdown(project_type: ProjectType,
 def get_fixed_badges_rest(project_type: ProjectType,
                           repo: Repo,
                           latest_tag: str,
+                          config: UltraTodoConfig,
                           *,
                           uses_django: bool = False) -> str:
     """Get the fixed badges reST code."""
     badges = []
     name = repo['name']
-    pypi_name = RTD_MAPPING.get(name, name)
+    pypi_name = config.rtd_mapping.get(name, name)
     match project_type:
         case 'python':
             badges += [
@@ -454,14 +444,14 @@ def get_fixed_badges_rest(project_type: ProjectType,
             badges.append(f'.. image:: https://img.shields.io/npm/v/{name}\n'
                           f'   :target: https://www.npmjs.com/package/{name}\n'
                           '   :alt: NPM Version')
-    if name not in TAGS_EXCEPTIONS:
+    if name not in config.tags_exceptions:
         badges.append(f'.. image:: https://img.shields.io/github/v/tag/Tatsh/{name}\n'
                       f'   :target: https://github.com/Tatsh/{name}/tags\n'
                       '   :alt: GitHub tag (with filter)')
     badges.append(f'.. image:: https://img.shields.io/github/license/Tatsh/{name}\n'
                   f'   :target: https://github.com/Tatsh/{name}/blob/master/LICENSE.txt\n'
                   '   :alt: License')
-    if name not in TAGS_EXCEPTIONS:
+    if name not in config.tags_exceptions:
         badges.append(
             f'.. image:: https://img.shields.io/github/commits-since/Tatsh/{name}/{latest_tag}'
             f'/master\n   :target: https://github.com/Tatsh/{name}/compare/{latest_tag}...master\n'
@@ -474,7 +464,7 @@ def get_fixed_badges_rest(project_type: ProjectType,
          f'   :target: https://github.com/Tatsh/{name}/actions/workflows/qa.yml\n'
          '   :alt: QA'),
     ]
-    if name not in TESTS_EXCEPTIONS and not project_is_stubs_only(repo, name):
+    if name not in config.tests_exceptions and not project_is_stubs_only(repo, name):
         badges += [
             (f'.. image:: https://github.com/Tatsh/{name}/actions/workflows/tests.yml/badge.svg\n'
              f'   :target: https://github.com/Tatsh/{name}/actions/workflows/tests.yml\n'
@@ -545,6 +535,7 @@ def get_fixed_badges_rest(project_type: ProjectType,
 def check_correct_readme_badges(readme_data: str,
                                 project_type: ProjectType,
                                 repo: Repo,
+                                config: UltraTodoConfig,
                                 latest_tag: str,
                                 *,
                                 pages_yml: bool = True,
@@ -554,7 +545,7 @@ def check_correct_readme_badges(readme_data: str,
     required_badges: list[str] = []
     name = repo['name']
     is_python_stubs = project_is_stubs_only(repo, name)
-    pypi_name = RTD_MAPPING.get(name, name)
+    pypi_name = config.rtd_mapping.get(name, name)
     match project_type:
         case 'python':
             required_badges += [
@@ -566,14 +557,14 @@ def check_correct_readme_badges(readme_data: str,
             required_badges.append(
                 r'\[!\[LuaRocks\]\(https://img\.shields\.io/luarocks/v/[^)]+\)\]')
         case 'typescript':
-            if name not in NPM_PUBLISH_EXCEPTIONS:
+            if name not in config.npm_publish_exceptions:
                 required_badges.append(
                     r'\[!\[NPM Version\]\(https://img\.shields\.io/npm/v/[^)]+\)\]')
-    if name not in TAGS_EXCEPTIONS:
+    if name not in config.tags_exceptions:
         required_badges.append(
             r'\[!\[GitHub tag \(with filter\)\]\(https://img\.shields\.io/github/v/tag/[^)]+\)\]')
     required_badges.append(r'\[!\[License\]\(https://img\.shields\.io/github/license/[^)]+\)\]')
-    if name not in TAGS_EXCEPTIONS:
+    if name not in config.tags_exceptions:
         required_badges.append(
             r'\[!\[GitHub commits since latest release[^\]]+\]\(https://img\.shields\.io/github/'
             r'commits-since/[^)]+\)\]')
@@ -582,7 +573,7 @@ def check_correct_readme_badges(readme_data: str,
          r'\)\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/codeql\.yml\)'),
         r'\[!\[QA\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/qa\.yml/badge\.svg\)\]'
     ]
-    if name not in TESTS_EXCEPTIONS and not is_python_stubs:
+    if name not in config.tests_exceptions and not is_python_stubs:
         required_badges += [
             (r'\[!\[Tests\]\(https://github\.com/Tatsh/[^)]+/actions/workflows/tests\.yml/'
              r'badge\.svg\)\]'),
@@ -627,7 +618,7 @@ def check_correct_readme_badges(readme_data: str,
             r'\[!\[Downloads\]\(https://static\.pepy\.tech/badge/' + re.escape(name) +
             r'/month\)\]\(https://pepy\.tech/project/[^)]+\)',
         ]
-    elif project_type == 'typescript' and name not in NPM_PUBLISH_EXCEPTIONS:
+    elif project_type == 'typescript' and name not in config.npm_publish_exceptions:
         required_badges.append(r'\[!\[NPM Downloads\]\(https://img\.shields\.io/npm/dm/[^)]+\)\]'
                                r'\(https://www\.npmjs\.com/package/[^)]+\)')
     required_badges += [
@@ -652,6 +643,7 @@ def check_correct_readme_badges(readme_data: str,
                 get_fixed_badges_markdown(project_type,
                                           repo,
                                           latest_tag,
+                                          config,
                                           pages_yml=pages_yml,
                                           uses_django=uses_django))
             break
@@ -677,15 +669,65 @@ def check_correct_changelog_links(tags_data: list[dict[str, Any]], login: str, n
     log.info('Corrected tag markdown links for %s/%s:\n\n%s\n', login, name, '\n'.join(links))
 
 
+@dataclass
+class UltraTodoConfig:
+    """Configuration for ``UltraTodo``."""
+    badge_exceptions: set[str]
+    """Projects not required to have correct ``README.md`` badges."""
+    coverage_exceptions: set[str]
+    """Projects not required to have coverage."""
+    docs_exceptions: set[str]
+    """Projects not required to have documentation."""
+    exclusions: set[str]
+    """Projects to exclude from the table."""
+    fork_exceptions: set[str]
+    """Forks to still include in the table."""
+    man_exceptions: set[str]
+    """Projects that not required to have a manual page."""
+    npm_publish_exceptions: set[str]
+    """TypeScript or other Node-based projects not published on NPM."""
+    python_exceptions: set[str]
+    """Projects that may look like Python projects but are not."""
+    rtd_mapping: dict[str, str]
+    """Mapping of Github project names to ReadTheDocs/PyPI names."""
+    tags_exceptions: set[str]
+    """Projects not required to have tags."""
+    tests_exceptions: set[str]
+    """Projects not required to have tests."""
+    github_pages_badge_template: str = (
+        '[![pages-build-deployment](https://github.com/%(github_username)s/%(project_name)s/actions/'
+        'workflows/pages/pages-build-deployment/badge.svg)](https://%(lower_github_username)s.github.io/'
+        '/%(project_name)s/)')
+    """
+    Markdown badge template for GitHub pages deployment.
+
+    Must have references to ``github_username``, ``project_name``, and ``lower_github_username``.
+    """
+    requests_timeout: int = 10
+    """Timeout for HTTP requests."""
+
+
 class UltraTodo:
     """Gather data for the ultra todo table."""
-    def __init__(self, gh_token: str, rtd_token: str) -> None:
+    def __init__(self, gh_token: str, rtd_token: str, config: UltraTodoConfig) -> None:
+        """Initialise the UltraTodo class.
+
+        Parameters
+        ----------
+        gh_token : str
+            Github token.
+        rtd_token : str
+            ReadTheDocs.org token.
+        config : UltraTodoConfig
+            Configuration.
+        """
         self.gh_session = mount_retry(requests.Session())
         self.gh_session.headers.update({
             'Accept': 'application/vnd.github.object+json',
             'Authorization': f'token {gh_token}',
             'X-GitHub-Api-Version': '2022-11-28'
         })
+        self._config = config
         self.rtd_session = mount_retry(requests.Session())
         self.rtd_session.headers.update({'Authorization': f'token {rtd_token}'})
         self._coveralls_data: dict[str, dict[str, Any]] = {}
@@ -703,10 +745,10 @@ class UltraTodo:
         if repo['archived']:
             log.debug('Skipping %s: archived.', repo['name'])
             return True
-        if repo['fork'] and repo['name'] not in FORK_EXCEPTIONS:
+        if repo['fork'] and repo['name'] not in self._config.fork_exceptions:
             log.debug('Skipping %s: fork but not in exceptions.', repo['name'])
             return True
-        if repo['name'] in OTHER_EXCEPTIONS:
+        if repo['name'] in self._config.exclusions:
             log.debug('Skipping %s: in other exceptions.', repo['name'])
             return True
         if not self._can_get_tags_url(repo['tags_url']):
@@ -727,19 +769,20 @@ class UltraTodo:
 
     def _can_get_tags_url(self, tags_url: str) -> bool:
         """Check that the request to ``tags_url`` is possible and not blocked by a 451 error."""
-        r = self.gh_session.get(tags_url, timeout=REQUESTS_TIMEOUT)
+        r = self.gh_session.get(tags_url, timeout=self._config.requests_timeout)
         return r.status_code != HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS
 
     def _gather_data(self) -> Iterator[Project]:
         rtd_data = self._gather_rtd_data()
         for repo in self._gather_github_data():
             contents_url = repo['contents_url'].replace('/{+path}', '')
-            is_python = (
-                repo['name'] not in PYTHON_EXCEPTIONS and
-                (self.gh_session.get(f'{contents_url}/pyproject.toml', timeout=REQUESTS_TIMEOUT).ok
-                 or self.gh_session.get(f'{contents_url}/setup.py', timeout=REQUESTS_TIMEOUT).ok))
+            is_python = (repo['name'] not in self._config.python_exceptions
+                         and (self.gh_session.get(f'{contents_url}/pyproject.toml',
+                                                  timeout=self._config.requests_timeout).ok
+                              or self.gh_session.get(f'{contents_url}/setup.py',
+                                                     timeout=self._config.requests_timeout).ok))
             cov_r = self.gh_session.get(f'https://coveralls.io/github/Tatsh/{repo["name"]}.json',
-                                        timeout=REQUESTS_TIMEOUT)
+                                        timeout=self._config.requests_timeout)
             legacy_pages = False
             if not is_python and repo['has_pages']:
                 pages_info_r = self.gh_session.get(
@@ -748,25 +791,26 @@ class UltraTodo:
                 pages_info = pages_info_r.json()
                 legacy_pages = pages_info['build_type'] == 'legacy'
             yield Project(
+                config=self._config,
                 coveralls=cov_r.json() if cov_r.ok else None,
-                has_man_page=(repo['name'] not in MAN_EXCEPTIONS
+                has_man_page=(repo['name'] not in self._config.man_exceptions
                               and self.gh_session.get(f'{contents_url}/man',
-                                                      timeout=REQUESTS_TIMEOUT).ok),
+                                                      timeout=self._config.requests_timeout).ok),
                 has_qa_yml=self.gh_session.get(f'{contents_url}/.github/workflows/qa.yml',
-                                               timeout=REQUESTS_TIMEOUT).ok,
+                                               timeout=self._config.requests_timeout).ok,
                 has_tags=self._project_has_tags(repo['tags_url'], repo['name']),
                 is_python=is_python,
                 legacy_pages=legacy_pages,
                 name=repo['name'],
-                pages_in_ci=(repo['name'] not in DOCS_EXCEPTIONS
+                pages_in_ci=(repo['name'] not in self._config.docs_exceptions
                              and self.gh_session.get(f'{contents_url}/.github/workflows/pages.yml',
-                                                     timeout=REQUESTS_TIMEOUT).ok),
+                                                     timeout=self._config.requests_timeout).ok),
                 repo=repo,
                 rtd=rtd_data.get(repo['name']),
                 stubs_only=repo['name'].endswith(('-types', '-stubs')),
-                tests_in_ci=(repo['name'] not in TESTS_EXCEPTIONS
+                tests_in_ci=(repo['name'] not in self._config.tests_exceptions
                              and self.gh_session.get(f'{contents_url}/.github/workflows/tests.yml',
-                                                     timeout=REQUESTS_TIMEOUT).ok))
+                                                     timeout=self._config.requests_timeout).ok))
 
     def _gather_github_data(self) -> Iterator[Repo]:
         has_next_page = True
@@ -781,7 +825,7 @@ class UltraTodo:
                                         'sort': 'pushed',
                                         'type': 'public'
                                     },
-                                    timeout=REQUESTS_TIMEOUT)
+                                    timeout=self._config.requests_timeout)
             r.raise_for_status()
             has_next_page = 'link' in r.headers and 'rel="next"' in r.headers['link']
             page_number += 1
@@ -790,7 +834,8 @@ class UltraTodo:
                 if self.should_skip_repo(repo):
                     continue
                 contents_url = repo['contents_url'].replace('/{+path}', '')
-                r = self.gh_session.get(f'{contents_url}/.wiswa.jsonnet', timeout=REQUESTS_TIMEOUT)
+                r = self.gh_session.get(f'{contents_url}/.wiswa.jsonnet',
+                                        timeout=self._config.requests_timeout)
                 wiswa_data = ''
                 if r.ok:
                     wiswa_json = r.json()
@@ -809,7 +854,7 @@ class UltraTodo:
                 name = repo['name']
                 log.info('Repo %s/%s is of type "%s".', login, name, repo['project_type'])
                 r = self.gh_session.get(f'https://api.github.com/repos/{login}/{name}/readme',
-                                        timeout=REQUESTS_TIMEOUT)
+                                        timeout=self._config.requests_timeout)
                 r.raise_for_status()
                 readme_json = r.json()
                 assert readme_json['encoding'] == 'base64'
@@ -817,7 +862,7 @@ class UltraTodo:
                 tags_url = repo['tags_url']
                 r = self.gh_session.get(f'{tags_url}',
                                         params={'per_page': '100'},
-                                        timeout=REQUESTS_TIMEOUT)
+                                        timeout=self._config.requests_timeout)
                 tags_data = []
                 if r.ok:
                     tags_data = r.json()
@@ -827,11 +872,12 @@ class UltraTodo:
                     if repo['project_type'] == 'python' and not project_is_stubs_only(repo, name):
                         self._check_uses_bascom(contents_url, login, name)
                     r = self.gh_session.get(f'{contents_url}/.github/workflows/pages.yml',
-                                            timeout=REQUESTS_TIMEOUT)
-                    if name not in BADGE_EXCEPTIONS and tags_data:
+                                            timeout=self._config.requests_timeout)
+                    if name not in self._config.badge_exceptions and tags_data:
                         check_correct_readme_badges(readme_data,
                                                     repo['project_type'],
                                                     repo,
+                                                    self._config,
                                                     tags_data[0]['name'],
                                                     pages_yml=r.ok,
                                                     uses_django=" django: '^" in wiswa_data)
@@ -841,6 +887,7 @@ class UltraTodo:
                                 get_fixed_badges_rest(repo['project_type'],
                                                       repo,
                                                       tags_data[0]['name'],
+                                                      self._config,
                                                       uses_django=" django: '^" in wiswa_data))
                 yield repo
 
@@ -849,7 +896,7 @@ class UltraTodo:
             return
         r = self.gh_session.get(f'https://api.github.com/repos/{login}/{name}/git/trees/master',
                                 params={'recursive': 'true'},
-                                timeout=REQUESTS_TIMEOUT)
+                                timeout=self._config.requests_timeout)
         r.raise_for_status()
         tree_data = r.json()
         try:
@@ -861,7 +908,8 @@ class UltraTodo:
                  if x['path'].endswith('/__main__.py') or x['path'].endswith('/main.py'))
         except StopIteration:
             return
-        r = self.gh_session.get(f'{contents_url}/{utils_py["path"]}', timeout=REQUESTS_TIMEOUT)
+        r = self.gh_session.get(f'{contents_url}/{utils_py["path"]}',
+                                timeout=self._config.requests_timeout)
         r.raise_for_status()
         utils_json = r.json()
         assert utils_json['encoding'] == 'base64'
@@ -869,7 +917,8 @@ class UltraTodo:
         if 'def setup_logging(' in utils_data:
             log.warning('%s/%s does not use bascom for logging setup (file: %s).', login, name,
                         utils_py['path'])
-        r = self.gh_session.get(f'{contents_url}/pyproject.toml', timeout=REQUESTS_TIMEOUT)
+        r = self.gh_session.get(f'{contents_url}/pyproject.toml',
+                                timeout=self._config.requests_timeout)
         r.raise_for_status()
         pyproject_json = r.json()
         assert pyproject_json['encoding'] == 'base64'
@@ -887,7 +936,8 @@ class UltraTodo:
             for val in rtd_data_orig['results']:
                 url = val['repository']['url'].rstrip('.git')
                 name = Path(url).name
-                r = self.rtd_session.get(val['_links']['builds'], timeout=REQUESTS_TIMEOUT)
+                r = self.rtd_session.get(val['_links']['builds'],
+                                         timeout=self._config.requests_timeout)
                 r.raise_for_status()
                 try:
                     last_build = r.json()['results'][0]
@@ -898,8 +948,8 @@ class UltraTodo:
         return rtd_data
 
     def _project_has_tags(self, tags_url: str, repo_name: str) -> bool:
-        if repo_name in TAGS_EXCEPTIONS:
+        if repo_name in self._config.tags_exceptions:
             return False
-        r = self.gh_session.get(tags_url, timeout=REQUESTS_TIMEOUT)
+        r = self.gh_session.get(tags_url, timeout=self._config.requests_timeout)
         r.raise_for_status()
         return any(re.match(r'^v[0-9]', x['name']) for x in r.json())
