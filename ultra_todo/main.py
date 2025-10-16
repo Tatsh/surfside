@@ -14,7 +14,9 @@ import keyring
 import platformdirs
 import tomlkit
 
-from .utils import UltraTodo, UltraTodoConfig, common_to_cells, generate_markdown_table
+from .dataclasses import UltraTodoConfig
+from .markdown import generate_markdown_table
+from .utils import UltraTodo, common_to_cells
 
 log = logging.getLogger(__name__)
 
@@ -43,12 +45,12 @@ def main(output_file: Path, *, debug: bool = False) -> None:
         with config_file.open('w+') as f:
             tomlkit.dump(default_config, f, sort_keys=True)
     with config_file.open() as f:
-        config_dict: dict[str, Any] = {
-            k: set(v) if UltraTodoConfig.__dataclass_fields__[k].type.startswith('set[') else v
-            for k, v in tomlkit.load(f).unwrap()['tool']['ultra-todo'].items()
-            if k in UltraTodoConfig.__dataclass_fields__
-        }
-        config = UltraTodoConfig(**config_dict)
+        config = UltraTodoConfig(
+            **{  # type: ignore[arg-type]
+                k: set(v) if UltraTodoConfig.__dataclass_fields__[k].type.startswith('set[') else v
+                for k, v in tomlkit.load(f).unwrap()['tool']['ultra-todo'].items()
+                if k in UltraTodoConfig.__dataclass_fields__
+            })
     if not (gh_token := keyring.get_password('tmu-github-api', getpass.getuser())):
         log.error('No Github token.')
         raise click.Abort

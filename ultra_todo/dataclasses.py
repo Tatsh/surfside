@@ -1,0 +1,238 @@
+"""Utilities."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import override
+
+from .project import project_is_stubs_only
+
+if TYPE_CHECKING:
+
+    from .typing import ReadTheDocsInfo, Repo
+
+
+@dataclass
+class UltraTodoConfig:
+    """Configuration for ``UltraTodo``."""
+    badge_exceptions: set[str]
+    """Projects not required to have correct ``README.md`` badges."""
+    coverage_exceptions: set[str]
+    """Projects not required to have coverage."""
+    docs_exceptions: set[str]
+    """Projects not required to have documentation."""
+    exclusions: set[str]
+    """Projects to exclude from the table."""
+    fork_exceptions: set[str]
+    """Forks to still include in the table."""
+    man_exceptions: set[str]
+    """Projects that not required to have a manual page."""
+    npm_publish_exceptions: set[str]
+    """TypeScript or other Node-based projects not published on NPM."""
+    python_exceptions: set[str]
+    """Projects that may look like Python projects but are not."""
+    rtd_mapping: dict[str, str]
+    """Mapping of Github project names to ReadTheDocs/PyPI names."""
+    tags_exceptions: set[str]
+    """Projects not required to have tags."""
+    tests_exceptions: set[str]
+    """Projects not required to have tests."""
+    github_pages_badge_template: str = (
+        '[![pages-build-deployment](https://github.com/%(github_username)s/%(project_name)s/actions/'
+        'workflows/pages/pages-build-deployment/badge.svg)](https://%(lower_github_username)s.github.io/'
+        '/%(project_name)s/)')
+    """
+    Markdown badge template for GitHub pages deployment.
+
+    Must have references to ``github_username``, ``project_name``, and ``lower_github_username``.
+    """
+    requests_timeout: int = 10
+    """Timeout for HTTP requests."""
+
+
+@dataclass
+class Project:
+    """Project data class."""
+    config: UltraTodoConfig
+    """``UltraTodoConfig`` instance."""
+    name: str
+    """Project name."""
+    repo: Repo
+    """Repository data."""
+    can_get_tags: bool = True
+    """Whether the tags URL can be accessed."""
+    coveralls: dict[str, Any] | None = None
+    """Coveralls data, if available."""
+    has_man_page: bool = False
+    """If the project has a man page."""
+    has_qa_yml: bool = False
+    """If the project has a ``qa.yml`` file."""
+    has_tags: bool = False
+    """If the project has tags."""
+    is_python: bool = False
+    """If the project is a Python project."""
+    legacy_pages: bool = False
+    """If the project has legacy GitHub Pages (used for non-Python projects only)."""
+    pages_in_ci: bool = False
+    """If the project has documentation built in CI (GitHub Pages)."""
+    rtd: ReadTheDocsInfo | None = None
+    """ReadTheDocs data, if available."""
+    stubs_only: bool = False
+    """If the project is a stubs-only project."""
+    tests_in_ci: bool = False
+    """If the project has tests in CI."""
+    @property
+    def last_updated(self) -> str:
+        """Get the last updated date."""
+        return self.repo['pushed_at']
+
+    @property
+    def default_branch(self) -> str:
+        """Get the default branch."""
+        return self.repo['default_branch']
+
+    @property
+    def open_issues(self) -> int:
+        """Get the number of open issues."""
+        return self.repo['open_issues_count'] if self.repo['has_issues'] else 0
+
+    @property
+    def has_pages(self) -> bool:
+        """Check if the repository has GitHub Pages enabled."""
+        return self.repo['has_pages']
+
+    @property
+    def has_issues(self) -> bool:
+        """Check if the repository has issues."""
+        return self.repo['has_issues']
+
+    @property
+    def size(self) -> int:
+        """Get the size of the repository."""
+        return self.repo['size']
+
+    @property
+    def stars(self) -> int:
+        """Get the number of stars."""
+        return self.repo['stargazers_count']
+
+    @property
+    def forks(self) -> int:
+        """Get the number of forks."""
+        return self.repo['forks_count']
+
+    @property
+    def watchers(self) -> int:
+        """Get the number of watchers."""
+        return self.repo['watchers_count']
+
+    @property
+    def license(self) -> str:
+        """Get the license."""
+        return (self.repo['license'] or {}).get('spdx_id', 'unknown')
+
+    @property
+    def tags_url(self) -> str:
+        """Get the tags URL."""
+        return self.repo['tags_url']
+
+    @property
+    def contents_url(self) -> str:
+        """Get the contents URL."""
+        return self.repo['contents_url'].replace('/{+path}', '')
+
+    @property
+    def html_url(self) -> str:
+        """Get the HTML URL."""
+        return self.repo['html_url']
+
+    @property
+    def owner_login(self) -> str:
+        """Get the owner name."""
+        return self.repo['owner']['login']
+
+    @property
+    def covered_percent(self) -> int | None:
+        """Get the covered percent from coveralls data."""
+        if self.coveralls:
+            return self.coveralls.get('covered_percent')
+        return None
+
+    @property
+    def qa_badge_uri(self) -> str:
+        """Get the QA badge URI."""
+        if not self.has_qa_yml:
+            return ''
+        return f'https://github.com/Tatsh/{self.name}/actions/workflows/qa.yml/badge.svg'
+
+    @property
+    def qa_badge_markdown(self) -> str:
+        """Get the QA badge markdown."""
+        if not self.has_qa_yml:
+            return ''
+        return (f'[![QA]({self.qa_badge_uri})](https://github.com/Tatsh/{self.name}/'
+                f'actions/workflows/qa.yml)')
+
+    @property
+    def tests_badge_uri(self) -> str:
+        """Get the tests badge URI."""
+        if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
+            return ''
+        return f'https://github.com/Tatsh/{self.name}/actions/workflows/tests.yml/badge.svg'
+
+    @property
+    def tests_badge_markdown(self) -> str:
+        """Get the tests badge markdown."""
+        if not self.tests_in_ci:
+            return ''
+        if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
+            return 'n/a'
+        return (f'[![Tests]({self.tests_badge_uri})](https://github.com/Tatsh/{self.name}/'
+                f'actions/workflows/tests.yml)')
+
+    @property
+    def score(self) -> int:
+        """Calculate the score based on the project data."""
+        total = 7 if self.has_qa_yml else 0
+        total += 6 if self.has_tags else 0
+        total += 5 if self.tests_in_ci else 0
+        total += 4 + (self.covered_percent or 0)
+        total += 3 if self.has_man_page else 0
+        total += 2 if self.is_python and self.rtd else 0
+        total += 1 if self.license != 'unknown' else 0
+        return total
+
+    @property
+    def coverage_badge_markdown(self) -> str:
+        """Get the coverage badge markdown."""
+        if not self.coveralls:
+            return ''
+        if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
+            return 'n/a'
+        return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
+                f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
+                f'{self.name}?branch={self.default_branch})')
+
+    @property
+    def rtd_badge_markdown(self) -> str:
+        """Get the ReadTheDocs badge markdown."""
+        if not self.is_python or project_is_stubs_only(self.repo, self.name):
+            return self.config.github_pages_badge_template % {
+                'github_username': 'Tatsh',
+                'lower_github_username': 'tatsh',
+                'project_name': self.name
+            }
+        name = self.config.rtd_mapping.get(self.name, self.name)
+        return (f'[![Documentation Status](https://readthedocs.org/projects/{name}/'
+                f'badge/?version=latest)](https://{name}.readthedocs.org/'
+                '?badge=latest)')
+
+    @property
+    def type(self) -> str:
+        """Project type."""
+        return self.repo['project_type']
+
+    @override
+    def __hash__(self) -> int:
+        return hash(self.repo['html_url'])
