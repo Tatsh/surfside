@@ -98,6 +98,7 @@ spawnlp
 tatsh
 tccx
 tnfoview
+tomlkit
 tomlq
 tonumber
 torbrowser
