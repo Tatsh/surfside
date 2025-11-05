@@ -1,4 +1,7 @@
 appauthor
+appdir
+appimage
+appinfo
 appname
 asan
 asyncio
@@ -30,8 +33,8 @@ filevers
 flacted
 flathub
 forcelist
+foxundermoon
 fsrcnn
-furb
 gendisc
 hostux
 htmlcov
@@ -47,6 +50,7 @@ jsonschema
 kdevelop
 kwin
 landesk
+launchable
 leveldb
 lextudio
 libipa
@@ -78,11 +82,9 @@ pychoco
 pydbus
 pydocstyle
 pyinstaller
-pylance
 pylint
 pypi
 pyproject
-pyright
 pytest
 quassel
 quickpvr
@@ -93,6 +95,7 @@ rtorrent
 scenechange
 schemafile
 setpermsdaemon
+shellformat
 softprops
 spawnlp
 tatsh
@@ -106,8 +109,8 @@ touchid
 udvare
 unattend
 vapoursynth
-vcpkg
 vcrtool
+venv
 vers
 wakapi
 wakatime
