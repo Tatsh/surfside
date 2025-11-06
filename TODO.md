@@ -154,7 +154,7 @@
 - [ ] tatsh-overlay: [other todos](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20sort%3Acreated-asc%20-label%3Aupstream-issue%20-label%3Alow-priority%20author%3A%40me)
 - [ ] tatsh-overlay: package [AnythingLLM server version](https://github.com/Mintplex-Labs/anything-llm/blob/master/BARE_METAL.md)
 - [ ] tatsh-overlay: package ComfyUI?
-- [ ] tatsh-overlay: package tabbyAPI
+- [x] tatsh-overlay: package tabbyAPI
 - [ ] wiswa: first public release
 - [ ] ultra-todo: first public release
 - [ ] big 3: create scraper, scrape, unregister
@@ -169,7 +169,7 @@
 - [ ] Home devops
   - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)
   - [ ] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
-  - [ ] limelight: launch tabbyAPI on boot, without a pre-loaded model
+  - [x] limelight: launch tabbyAPI on boot, without a pre-loaded model
   - [ ] limelight: launch comfyUI on boot
 
 ## Projects to possibly revisit
