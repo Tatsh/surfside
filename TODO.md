@@ -82,58 +82,97 @@
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: [migrate youtube-dl PRs to yt-dlp](https://github.com/Tatsh/me/issues/14)
 - [ ] bincookie: submit to vcpkg
-- [ ] all Python projects that have entry points
-  - [ ] release .exe and other stand-alone binaries made using PyInstaller/AppImage (PyInstaller
-        binaries and AppImage on release page, submit AppImage to hub)
-    - [ ] baldwin (zip)
-    - [ ] clem2itunes
-    - [ ] dbeaver-creds
-    - [ ] deltona (zip)
-    - [ ] ffmpeg-progress
-    - [ ] gendisc
-    - [ ] gmail-archiver
-    - [ ] instagram-archiver
-    - [ ] installkernel-wsl
-    - [ ] ipv6-config-update
-    - [ ] livecheck
-    - [ ] macprefs
-    - [ ] mutt-oauth2
-    - [ ] open-in-mpv
-    - [ ] patreon-archiver
-    - [ ] pppps2pc
-    - [ ] pychoco
-    - [ ] re3-installer
-    - [ ] usps-track
-    - [ ] vcrtool
-    - [ ] winpbcopy
-    - [ ] winprefs
-    - [ ] xirvik
-    - [ ] youtube-unofficial
-  - [ ] create snaps
-    - [ ] baldwin (zip)
-    - [ ] clem2itunes
-    - [ ] dbeaver-creds
-    - [ ] deltona (zip)
-    - [ ] ffmpeg-progress
-    - [ ] gendisc
-    - [ ] gmail-archiver
-    - [ ] instagram-archiver
-    - [ ] installkernel-wsl
-    - [ ] ipv6-config-update
-    - [ ] livecheck
-    - [ ] macprefs
-    - [ ] mutt-oauth2
-    - [ ] open-in-mpv
-    - [ ] patreon-archiver
-    - [ ] pppps2pc
-    - [ ] pychoco
-    - [ ] re3-installer
-    - [ ] usps-track
-    - [ ] vcrtool
-    - [ ] winpbcopy
-    - [ ] winprefs
-    - [ ] xirvik
-    - [ ] youtube-unofficial
+- [ ] AppImage (must be on releases page)
+  - [ ] baldwin (zip)
+  - [ ] clem2itunes
+  - [ ] dbeaver-creds
+  - [ ] deltona (zip)
+  - [ ] ffmpeg-progress
+  - [ ] gendisc
+  - [ ] gmail-archiver
+  - [ ] instagram-archiver
+  - [ ] installkernel-wsl
+  - [ ] livecheck
+  - [ ] mutt-oauth2
+  - [ ] open-in-mpv
+  - [ ] patreon-archiver
+  - [ ] pppps2pc
+  - [ ] pychoco
+  - [ ] usps-track
+  - [ ] vcrtool
+  - [ ] winpbcopy
+  - [ ] xirvik
+  - [ ] youtube-unofficial
+- [ ] Submit to AppImage hub
+  - [ ] baldwin (zip)
+  - [ ] clem2itunes
+  - [ ] dbeaver-creds
+  - [ ] deltona (zip)
+  - [ ] ffmpeg-progress
+  - [ ] gendisc
+  - [ ] gmail-archiver
+  - [ ] instagram-archiver
+  - [ ] installkernel-wsl
+  - [ ] ipv6-config-update
+  - [ ] livecheck
+  - [ ] mutt-oauth2
+  - [ ] open-in-mpv
+  - [ ] patreon-archiver
+  - [ ] pppps2pc
+  - [ ] pychoco
+  - [ ] re3-installer
+  - [ ] usps-track
+  - [ ] vcrtool
+  - [ ] winpbcopy
+  - [ ] xirvik
+  - [ ] youtube-unofficial
+- [ ] PyInstaller (must be on releases page)
+  - [ ] baldwin (zip)
+  - [ ] clem2itunes
+  - [ ] dbeaver-creds
+  - [ ] deltona (zip)
+  - [ ] ffmpeg-progress
+  - [ ] gendisc
+  - [ ] gmail-archiver
+  - [ ] instagram-archiver
+  - [ ] installkernel-wsl
+  - [ ] livecheck
+  - [ ] macprefs
+  - [ ] mutt-oauth2
+  - [ ] open-in-mpv
+  - [ ] patreon-archiver
+  - [ ] pppps2pc
+  - [ ] pychoco
+  - [ ] re3-installer
+  - [ ] usps-track
+  - [ ] vcrtool
+  - [ ] winpbcopy
+  - [ ] xirvik
+  - [ ] youtube-unofficial
+- [ ] create snaps
+  - [ ] baldwin (multi-binary)
+  - [ ] clem2itunes
+  - [ ] dbeaver-creds
+  - [ ] deltona (multi-binary)
+  - [ ] ffmpeg-progress
+  - [ ] gendisc
+  - [ ] gmail-archiver
+  - [ ] instagram-archiver
+  - [ ] installkernel-wsl
+  - [ ] ipv6-config-update
+  - [ ] livecheck
+  - [ ] mutt-oauth2
+  - [ ] open-in-mpv
+  - [ ] patreon-archiver
+  - [ ] pppps2pc
+  - [ ] pychoco
+  - [ ] re3-installer
+  - [ ] usps-track
+  - [ ] vcrtool
+  - [ ] winpbcopy
+  - [ ] winprefs
+  - [ ] xirvik
+  - [ ] youtube-unofficial
 - [x] all projects: add `CONTRIBUTING.md`
 - [ ] all projects: automate publish release when new tag is made
   - [ ] Python projects: submit new package to PyPI
@@ -141,6 +180,7 @@
   - [ ] MSYS: update PKGBUILD and submit new PR
   - [ ] WinGet: auto-create new manifest and PR
   - [ ] winprefs: submit new package to PowerShell gallery
+  - [ ] portage: submit new PR for update
 - [ ] livecheck [TODOs](https://github.com/Tatsh/livecheck/issues/347)
 - [ ] livecheck: [new feature ideas](https://github.com/Tatsh/livecheck/issues/249)
 - [ ] livecheck: [new automations](https://github.com/Tatsh/livecheck/issues/374)
