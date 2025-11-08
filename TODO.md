@@ -174,13 +174,14 @@
   - [ ] xirvik
   - [ ] youtube-unofficial
 - [x] all projects: add `CONTRIBUTING.md`
-- [ ] all projects: automate publish release when new tag is made
-  - [ ] Python projects: submit new package to PyPI
-  - [ ] Lua: submit new package to LuaRocks
-  - [ ] MSYS: update PKGBUILD and submit new PR
-  - [ ] WinGet: auto-create new manifest and PR
-  - [ ] winprefs: submit new package to PowerShell gallery
-  - [ ] portage: submit new PR for update
+- [x] all projects: automate publish release when new tag is made
+  - [x] Python projects: submit new package to PyPI
+  - [x] Node-based: submit new package to NPM
+  - [x] Lua: submit new package to LuaRocks
+  - [x] MSYS: update PKGBUILD and submit new PR
+  - [x] WinGet: auto-create new manifest and PR
+  - [x] winprefs: submit new package to PowerShell gallery
+  - [x] portage: submit new PR for update
 - [ ] livecheck [TODOs](https://github.com/Tatsh/livecheck/issues/347)
 - [ ] livecheck: [new feature ideas](https://github.com/Tatsh/livecheck/issues/249)
 - [ ] livecheck: [new automations](https://github.com/Tatsh/livecheck/issues/374)
