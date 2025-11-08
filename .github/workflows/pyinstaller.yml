@@ -65,7 +65,8 @@ jobs:
               fi
               echo "Building executable for '${script_name}'..."
               poetry run -- pyinstaller --log-level ERROR --onefile -n "${script_name}" --optimize 1 \
-                --hidden-import colorlog -y --version-file version-info.txt temp_script.py
+                --hidden-import colorlog -y --version-file version-info.txt \
+                temp_script.py
               if [[ "${ACTIONS_RUNNER_DEBUG}" == 'true' ]]; then
                   cat "${script_name}.spec"
               fi
@@ -125,6 +126,9 @@ jobs:
           - os: 'windows-latest'
             dist_path: 'dist/*.exe'
             suffix: 'win-x86_64'
+          - os: 'windows-11-arm'
+            dist_path: 'dist/*.exe'
+            suffix: 'win-arm64'
 name: 'PyInstaller'
 'on':
   pull_request:
