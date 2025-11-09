@@ -82,31 +82,10 @@
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
 - [ ] yt-dlp: [migrate youtube-dl PRs to yt-dlp](https://github.com/Tatsh/me/issues/14)
 - [ ] bincookie: submit to vcpkg
+  - [ ] automate the updating
 - [ ] AppImage (must be on releases page)
   - [ ] baldwin (zip)
   - [ ] clem2itunes
-  - [ ] dbeaver-creds
-  - [ ] deltona (zip)
-  - [ ] ffmpeg-progress
-  - [ ] gendisc
-  - [ ] gmail-archiver
-  - [ ] instagram-archiver
-  - [ ] installkernel-wsl
-  - [ ] livecheck
-  - [ ] mutt-oauth2
-  - [ ] open-in-mpv
-  - [ ] patreon-archiver
-  - [ ] pppps2pc
-  - [ ] pychoco
-  - [ ] usps-track
-  - [ ] vcrtool
-  - [ ] winpbcopy
-  - [ ] xirvik
-  - [ ] youtube-unofficial
-- [ ] Submit to AppImage hub
-  - [ ] baldwin (zip)
-  - [ ] clem2itunes
-  - [ ] dbeaver-creds
   - [ ] deltona (zip)
   - [ ] ffmpeg-progress
   - [ ] gendisc
@@ -114,7 +93,6 @@
   - [ ] instagram-archiver
   - [ ] installkernel-wsl
   - [ ] ipv6-config-update
-  - [ ] livecheck
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
   - [ ] patreon-archiver
@@ -123,20 +101,36 @@
   - [ ] re3-installer
   - [ ] usps-track
   - [ ] vcrtool
-  - [ ] winpbcopy
+  - [ ] xirvik
+  - [ ] youtube-unofficial
+- [ ] Submit to AppImage hub
+  - [ ] baldwin (bw command only)
+  - [ ] bpmdetect
+  - [ ] clem2itunes
+  - [ ] gendisc
+  - [ ] gmail-archiver
+  - [ ] instagram-archiver
+  - [ ] installkernel-wsl
+  - [ ] ipv6-config-update
+  - [ ] mutt-oauth2
+  - [ ] open-in-mpv
+  - [ ] patreon-archiver
+  - [ ] pppps2pc
+  - [ ] pychoco
+  - [ ] re3-installer
+  - [ ] usps-track
+  - [ ] vcrtool
   - [ ] xirvik
   - [ ] youtube-unofficial
 - [ ] PyInstaller (must be on releases page)
   - [ ] baldwin (zip)
   - [ ] clem2itunes
-  - [ ] dbeaver-creds
   - [ ] deltona (zip)
   - [ ] ffmpeg-progress
   - [ ] gendisc
   - [ ] gmail-archiver
   - [ ] instagram-archiver
   - [ ] installkernel-wsl
-  - [ ] livecheck
   - [ ] macprefs
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
@@ -146,7 +140,6 @@
   - [ ] re3-installer
   - [ ] usps-track
   - [ ] vcrtool
-  - [ ] winpbcopy
   - [ ] xirvik
   - [ ] youtube-unofficial
 - [ ] create snaps
@@ -169,8 +162,6 @@
   - [ ] re3-installer
   - [ ] usps-track
   - [ ] vcrtool
-  - [ ] winpbcopy
-  - [ ] winprefs
   - [ ] xirvik
   - [ ] youtube-unofficial
 - [x] all projects: add `CONTRIBUTING.md`
