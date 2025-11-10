@@ -34,7 +34,7 @@
 - [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
 - [ ] re3-installer: GUI version?
 - [x] pychoco: implement `search`
-- [ ] pychoco: [implement pagination](https://github.com/Tatsh/pychoco/issues/288)
+- [x] pychoco: [implement pagination](https://github.com/Tatsh/pychoco/issues/288)
 - [x] sudo-touchid: archive
 - [ ] tatsh-overlay: add test phases to all relevant ebuilds
 - [ ] tatsh: make a proper readme.md for profile page
