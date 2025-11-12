@@ -84,10 +84,10 @@
 - [ ] bincookie: submit to vcpkg
   - [ ] automate the updating
 - [ ] AppImage (must be on releases page)
-  - [ ] baldwin (zip)
+  - [x] baldwin
   - [ ] clem2itunes
+    - [ ] Also create crx file and publish it to release
   - [ ] deltona (zip)
-  - [ ] ffmpeg-progress
   - [ ] gendisc
   - [ ] gmail-archiver
   - [ ] instagram-archiver
@@ -123,10 +123,9 @@
   - [ ] xirvik
   - [ ] youtube-unofficial
 - [ ] PyInstaller (must be on releases page)
-  - [ ] baldwin (zip)
+  - [x] baldwin (zip)
   - [ ] clem2itunes
   - [ ] deltona (zip)
-  - [ ] ffmpeg-progress
   - [ ] gendisc
   - [ ] gmail-archiver
   - [ ] instagram-archiver
@@ -147,7 +146,6 @@
   - [ ] clem2itunes
   - [ ] dbeaver-creds
   - [ ] deltona (multi-binary)
-  - [ ] ffmpeg-progress
   - [ ] gendisc
   - [ ] gmail-archiver
   - [ ] instagram-archiver
