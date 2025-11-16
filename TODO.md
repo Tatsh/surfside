@@ -70,7 +70,7 @@
 - [x] winprefs: Replace all `_spawnlp` and similar with `CreateProcess(..., CREATE_NO_WINDOW, ...)`
 - [ ] winprefs: Add native EXEs to managers
   - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25482)
-  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293987)
+  - [x] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293987)
 - [x] winprefs: After 0.3.0: C# tests
 - [x] winprefs: After 0.3.0: C# tests in CI
 - [x] winprefs: After 0.3.3: Configurable ignorelist
