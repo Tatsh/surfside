@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/github/license/Tatsh/ultra-todo)](https://github.com/Tatsh/ultra-todo/blob/master/LICENSE.txt)
 [![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/ultra-todo/v0.0.0/master)](https://github.com/Tatsh/ultra-todo/compare/v0.0.0...master)
 [![QA](https://github.com/Tatsh/ultra-todo/actions/workflows/qa.yml/badge.svg)](https://github.com/Tatsh/ultra-todo/actions/workflows/qa.yml)
-[![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org/)
+[![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Downloads](https://static.pepy.tech/badge/ultra-todo/month)](https://pepy.tech/project/ultra-todo)
