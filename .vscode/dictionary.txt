@@ -53,6 +53,7 @@ landesk
 launchable
 leveldb
 lextudio
+libera
 libipa
 libjsonnet
 libretro
