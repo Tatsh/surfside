@@ -72,7 +72,7 @@ strict_optional = true
 warn_unreachable = true
 
 [tool.poetry.dependencies]
-bascom = "^0.0.4"
+bascom = "^0.1.0"
 click = "^8.3.1"
 keyring = "^25.7.0"
 platformdirs = "^4.5.0"
@@ -88,8 +88,8 @@ optional = true
 commitizen = "^4.10.0"
 cz-path = "^0.0.4"
 djlint = "^1.36.4"
-mypy = "^1.18.2"
-ruff = "^0.14.6"
+mypy = "^1.19.0"
+ruff = "^0.14.7"
 types-requests = "^2.32.4.20250913"
 yapf = "^0.43.0"
 
