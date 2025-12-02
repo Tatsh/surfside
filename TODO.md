@@ -162,6 +162,27 @@
   - [ ] vcrtool
   - [ ] xirvik
   - [ ] youtube-unofficial
+- [ ] Post tools to Terminal Trove (need videos)
+  - [ ] baldwin (multi-binary)
+  - [ ] clem2itunes
+  - [ ] dbeaver-creds
+  - [ ] deltona (multi-binary)
+  - [ ] gendisc
+  - [ ] gmail-archiver
+  - [ ] instagram-archiver
+  - [ ] installkernel-wsl
+  - [ ] ipv6-config-update
+  - [ ] livecheck
+  - [ ] mutt-oauth2
+  - [ ] open-in-mpv
+  - [ ] patreon-archiver
+  - [ ] pppps2pc
+  - [ ] pychoco
+  - [ ] re3-installer
+  - [ ] usps-track
+  - [ ] vcrtool
+  - [ ] xirvik
+  - [ ] youtube-unofficial
 - [x] all projects: add `CONTRIBUTING.md`
 - [x] all projects: automate publish release when new tag is made
   - [x] Python projects: submit new package to PyPI
