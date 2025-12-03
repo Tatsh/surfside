@@ -1,5 +1,9 @@
 # Ultra FOSS to-do list
 
+- [ ] all JS/TS projects: enable 'javascript-typescript' language in CodeQL workflow
+- [ ] all projects producing binaries: code signing
+  - [ ] Microsoft
+  - [ ] Apple?
 - [x] Wakapi: is this working at all? not sending to WakaTime
 - [ ] Tatsh profile on GitHub: clone very old 0-5 starred projects (Sutra, etc) to local,
       tar.zst the dir, then delete project on GitHub
