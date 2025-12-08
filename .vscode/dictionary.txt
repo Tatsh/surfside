@@ -37,6 +37,7 @@ foxundermoon
 fsrcnn
 gendisc
 hostux
+hoverxref
 htmlcov
 ifup
 ignorelist

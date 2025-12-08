@@ -1,6 +1,7 @@
 # Ultra FOSS to-do list
 
 - [ ] all JS/TS projects: enable 'javascript-typescript' language in CodeQL workflow
+- [ ] all Python projects: remove hoverxref from docs/conf.py
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
   - [ ] Apple?
