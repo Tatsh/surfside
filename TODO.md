@@ -90,8 +90,7 @@
   - [ ] automate the updating
 - [ ] AppImage (must be on releases page)
   - [x] baldwin
-  - [ ] clem2itunes
-    - [ ] Also create crx file and publish it to release
+  - [x] clem2itunes
   - [ ] deltona (zip)
   - [ ] gendisc
   - [ ] gmail-archiver
@@ -100,6 +99,7 @@
   - [ ] ipv6-config-update
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
+    - [ ] Also create crx file and publish it to release
   - [ ] patreon-archiver
   - [ ] pppps2pc
   - [ ] pychoco
@@ -129,7 +129,7 @@
   - [ ] youtube-unofficial
 - [ ] PyInstaller (must be on releases page)
   - [x] baldwin (zip)
-  - [ ] clem2itunes
+  - [x] clem2itunes
   - [ ] deltona (zip)
   - [ ] gendisc
   - [ ] gmail-archiver
