@@ -93,9 +93,9 @@
   - [x] clem2itunes
   - [ ] deltona (zip)
   - [x] gendisc
-  - [ ] gmail-archiver
-  - [ ] instagram-archiver
-  - [ ] installkernel-wsl
+  - [x] gmail-archiver
+  - [x] instagram-archiver
+  - [x] installkernel-wsl
   - [ ] ipv6-config-update
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
@@ -132,9 +132,8 @@
   - [x] clem2itunes
   - [ ] deltona (zip)
   - [x] gendisc
-  - [ ] gmail-archiver
-  - [ ] instagram-archiver
-  - [ ] installkernel-wsl
+  - [x] gmail-archiver
+  - [x] instagram-archiver
   - [ ] macprefs
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
