@@ -92,7 +92,7 @@
   - [x] baldwin
   - [x] clem2itunes
   - [ ] deltona (zip)
-  - [ ] gendisc
+  - [x] gendisc
   - [ ] gmail-archiver
   - [ ] instagram-archiver
   - [ ] installkernel-wsl
@@ -131,7 +131,7 @@
   - [x] baldwin (zip)
   - [x] clem2itunes
   - [ ] deltona (zip)
-  - [ ] gendisc
+  - [x] gendisc
   - [ ] gmail-archiver
   - [ ] instagram-archiver
   - [ ] installkernel-wsl
