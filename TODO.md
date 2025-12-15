@@ -37,7 +37,7 @@
 - [ ] instagram-archiver: [known issues](https://github.com/Tatsh/instagram-archiver/issues/3)
 - [x] minchoc: implement search support
 - [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
-- [ ] re3-installer: GUI version?
+- [x] re3-installer: GUI version?
 - [x] pychoco: implement `search`
 - [x] pychoco: [implement pagination](https://github.com/Tatsh/pychoco/issues/288)
 - [x] sudo-touchid: archive
@@ -55,8 +55,8 @@
 - [ ] winpbcopy: add to MSYS2 packages, WinGet
   - [ ] [MSYS2](https://github.com/msys2/MINGW-packages/pull/25475)
   - [x] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293992)
-- [ ] winpbcopy: NSIS: ability to install as a normal user
-- [ ] winpbcopy: NSIS: fix install paths and naming
+- [x] winpbcopy: NSIS: ability to install as a normal user
+- [x] winpbcopy: NSIS: fix install paths and naming
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
 - [x] winprefs: Build C# side in CI
 - [x] winprefs: C output
@@ -80,8 +80,8 @@
 - [x] winprefs: After 0.3.0: C# tests in CI
 - [x] winprefs: After 0.3.3: Configurable ignorelist
 - [x] winprefs: After 0.3.0: Fix ASAN issues
-- [ ] winprefs: NSIS: ability to install as normal user
-- [ ] winprefs: NSIS: fix install paths and naming
+- [x] winprefs: NSIS: ability to install as normal user
+- [x] winprefs: NSIS: fix install paths and naming
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [x] xirvik-tools: add command to download untracked files
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
@@ -134,7 +134,7 @@
   - [x] gendisc
   - [x] gmail-archiver
   - [x] instagram-archiver
-  - [ ] macprefs
+  - [x] macprefs
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
   - [ ] patreon-archiver
