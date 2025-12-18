@@ -1,7 +1,7 @@
 # Ultra FOSS to-do list
 
 - [ ] all JS/TS projects: enable 'javascript-typescript' language in CodeQL workflow
-- [ ] all Python projects: remove hoverxref from docs/conf.py
+- [x] all Python projects: remove hoverxref from docs/conf.py
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
   - [ ] Apple?
@@ -23,7 +23,9 @@
   - [ ] Microsoft
   - [ ] Snap
   - [ ] Apple
-- [ ] bpmdetect: NSIS: ability to install as a normal user
+- [x] bpmdetect: NSIS: ability to install as a normal user
+- [ ] NSIS installers: ensure version info keys are set
+  - See <https://github.com/Tatsh/open-in-mpv/pull/409/changes#diff-4221cc49ddab293c0ac3b67e0ff54f69274dab9a7e79cba199cfaaf972c8c742R48>
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
@@ -36,7 +38,8 @@
 - [x] kate-wakatime: [.dll for Windows](https://github.com/Tatsh/kate-wakatime/issues/49)
 - [ ] instagram-archiver: [known issues](https://github.com/Tatsh/instagram-archiver/issues/3)
 - [x] minchoc: implement search support
-- [ ] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
+- [x] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
+  - [ ] Figure out why it does not work on Windows from the browser
 - [x] re3-installer: GUI version?
 - [x] pychoco: implement `search`
 - [x] pychoco: [implement pagination](https://github.com/Tatsh/pychoco/issues/288)
@@ -99,7 +102,7 @@
   - [ ] ipv6-config-update
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
-    - [ ] Also create crx file and publish it to release
+    - [ ] Also create crx file and publish it to release <https://github.com/puzzlers-labs/chrome-webstore-publish>
   - [ ] patreon-archiver
   - [ ] pppps2pc
   - [ ] pychoco
