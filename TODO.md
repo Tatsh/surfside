@@ -100,17 +100,17 @@
   - [x] instagram-archiver
   - [x] installkernel-wsl
   - [ ] ipv6-config-update
-  - [ ] mutt-oauth2
+  - [x] mutt-oauth2
   - [ ] open-in-mpv
     - [ ] Also create crx file and publish it to release <https://github.com/puzzlers-labs/chrome-webstore-publish>
-  - [ ] patreon-archiver
-  - [ ] pppps2pc
-  - [ ] pychoco
+  - [x] patreon-archiver
+  - [x] pppps2pc
+  - [x] pychoco
   - [ ] re3-installer
-  - [ ] usps-track
-  - [ ] vcrtool
-  - [ ] xirvik
-  - [ ] youtube-unofficial
+  - [x] usps-track
+  - [x] vcrtool
+  - [x] xirvik
+  - [x] youtube-unofficial
 - [ ] Submit to AppImage hub
   - [ ] baldwin (bw command only)
   - [ ] bpmdetect
@@ -138,16 +138,15 @@
   - [x] gmail-archiver
   - [x] instagram-archiver
   - [x] macprefs
-  - [ ] mutt-oauth2
+  - [x] mutt-oauth2
   - [ ] open-in-mpv
-  - [ ] patreon-archiver
-  - [ ] pppps2pc
-  - [ ] pychoco
-  - [ ] re3-installer
-  - [ ] usps-track
-  - [ ] vcrtool
-  - [ ] xirvik
-  - [ ] youtube-unofficial
+  - [x] patreon-archiver
+  - [x] pppps2pc
+  - [x] pychoco
+  - [x] usps-track
+  - [x] vcrtool
+  - [x] xirvik
+  - [x] youtube-unofficial
 - [ ] create snaps
   - [ ] baldwin (multi-binary)
   - [ ] clem2itunes
