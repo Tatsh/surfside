@@ -205,7 +205,7 @@
 - [ ] tatsh-overlay: [fix scripts/metadata.py to use Portage API](https://github.com/Tatsh/me/issues/16)
 - [ ] tatsh-overlay: bring over Home Assistant packages
 - [ ] tatsh-overlay: [update Pi-hole to version 6](https://github.com/Tatsh/tatsh-overlay/issues/513)
-- [ ] tatsh-overlay: [high priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahigh-priority)
+- [x] tatsh-overlay: [high priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahigh-priority)
 - [ ] tatsh-overlay: [low priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahelp-wanted%20label%3Alow-priority)
 - [ ] tatsh-overlay: [other todos](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20sort%3Acreated-asc%20-label%3Aupstream-issue%20-label%3Alow-priority%20author%3A%40me)
 - [ ] tatsh-overlay: package [AnythingLLM server version](https://github.com/Mintplex-Labs/anything-llm/blob/master/BARE_METAL.md)
