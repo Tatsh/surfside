@@ -1,6 +1,6 @@
 # Ultra FOSS to-do list
 
-- [ ] all JS/TS projects: enable 'javascript-typescript' language in CodeQL workflow
+- [x] all JS/TS projects: enable 'javascript-typescript' language in CodeQL workflow
 - [x] all Python projects: remove hoverxref from docs/conf.py
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
@@ -24,8 +24,7 @@
   - [ ] Snap
   - [ ] Apple
 - [x] bpmdetect: NSIS: ability to install as a normal user
-- [ ] NSIS installers: ensure version info keys are set
-  - See <https://github.com/Tatsh/open-in-mpv/pull/409/changes#diff-4221cc49ddab293c0ac3b67e0ff54f69274dab9a7e79cba199cfaaf972c8c742R48>
+- [x] NSIS installers: ensure version info keys are set
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
@@ -250,4 +249,3 @@
 - [ ] sims3-tools - extract Sims3Pack files so the .net app s3pi is not required
 - [ ] tccx - reverse engineer with IDA
 - [ ] tnfoview - update to Qt 6, clean up, render lines properly, get into stores
-- [ ] winelocale
