@@ -92,20 +92,22 @@
   - [ ] automate the updating
 - [ ] AppImage (must be on releases page)
   - [x] baldwin
+  - [ ] bpmdetect - does not start?
   - [x] clem2itunes
   - [ ] deltona (zip)
   - [x] gendisc
   - [x] gmail-archiver
   - [x] instagram-archiver
   - [x] installkernel-wsl
-  - [ ] ipv6-config-update
+  - [x] ifup-systemd-resolved
+  - [x] ipv6-config-update
   - [x] mutt-oauth2
   - [ ] open-in-mpv
     - [ ] Also create crx file and publish it to release <https://github.com/puzzlers-labs/chrome-webstore-publish>
   - [x] patreon-archiver
   - [x] pppps2pc
   - [x] pychoco
-  - [ ] re3-installer
+  - [x] re3-installer
   - [x] usps-track
   - [x] vcrtool
   - [x] xirvik
