@@ -72,7 +72,7 @@ strict_optional = true
 warn_unreachable = true
 
 [tool.poetry.dependencies]
-bascom = "^0.1.0"
+bascom = "^0.1.2"
 click = "^8.3.1"
 keyring = "^25.7.0"
 platformdirs = "^4.5.1"
