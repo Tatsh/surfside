@@ -62,6 +62,7 @@ linters
 livecheck
 lunchy
 macprefs
+manylinux
 minchoc
 mkisofs
 mkwineprefix
@@ -117,7 +118,6 @@ venv
 vers
 wakapi
 wakatime
-winelocale
 winpbcopy
 winprefs
 wiswa
