@@ -23,10 +23,23 @@
   - [ ] Microsoft
   - [ ] Snap
   - [ ] Apple
+- [ ] deltona and other projects with multiple entry points: generic way provided by wiswa to
+      generate a single PyInstaller/AppImage binary that takes the actual command as argv[1] and
+      executes it
+  - [ ] vcrtool
+- [ ] baldwin: do not create hgit AppImage or pyinstaller
+- [ ] hello-world-efi: assets added to release should have version number in file name
 - [x] bpmdetect: NSIS: ability to install as a normal user
 - [x] NSIS installers: ensure version info keys are set
 - [ ] devmgmt: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
+- [ ] facetime-clear-badge: copy dist/index.js to release as asset with intended name
+- [ ] itunes-clear-orphaned: copy dist/index.js to release as asset with intended name
+- [ ] freeband
+  - [ ] Build AppImages
+  - [ ] Build macOS versions
+  - [ ] Build windows versions
+    - [ ] Manually get required the dependencies in CMake due to bug
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
 - [x] gmail-archiver: make into proper Python package
 - [x] itunes-clear-orphaned: is this released on NPM?
@@ -112,6 +125,29 @@
   - [x] vcrtool
   - [x] xirvik
   - [x] youtube-unofficial
+- [ ] Missing aarch64 AppImage:
+  - [ ] re3-installer
+  - [ ] pychoco
+  - [ ] livecheck
+  - [ ] gendisc
+  - [ ] gmail-archiver
+  - [ ] clem2itunes
+  - [ ] xirvik-tools
+  - [ ] vcrtool
+  - [ ] ifup-systemd-resolved
+  - [ ] youtube-unofficial
+  - [ ] instagram-archiver
+  - [ ] mutt-oauth2
+  - [ ] installkernel-wsl
+  - [ ] ipv6-config-update
+  - [ ] usps-track
+  - [ ] pppps2pc
+  - [ ] bpmdetect
+- [ ] dbeaver-creds: add executables (scripts) as assets to releases
+- [ ] winpbcopy: 32-bit binaries with support level set to XP
+- [ ] winpbcopy: aarch64 binaries
+- [ ] winprefs: aarch64 binaries
+- [ ] winprefs: 32-bit binaries with support level set to XP
 - [ ] Submit to AppImage hub
   - [ ] baldwin (bw command only)
   - [ ] bpmdetect

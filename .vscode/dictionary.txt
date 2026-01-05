@@ -34,8 +34,10 @@ flacted
 flathub
 forcelist
 foxundermoon
+freeband
 fsrcnn
 gendisc
+hgit
 hostux
 hoverxref
 htmlcov
