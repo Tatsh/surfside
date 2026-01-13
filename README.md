@@ -1,7 +1,5 @@
 # ultra-todo
 
-[![Python versions](https://img.shields.io/pypi/pyversions/ultra-todo.svg?color=blue&logo=python&logoColor=white)](https://www.python.org/)
-[![PyPI - Version](https://img.shields.io/pypi/v/ultra-todo)](https://pypi.org/project/ultra-todo/)
 [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/ultra-todo)](https://github.com/Tatsh/ultra-todo/tags)
 [![License](https://img.shields.io/github/license/Tatsh/ultra-todo)](https://github.com/Tatsh/ultra-todo/blob/master/LICENSE.txt)
 [![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/ultra-todo/v0.0.0/master)](https://github.com/Tatsh/ultra-todo/compare/v0.0.0...master)
@@ -11,7 +9,6 @@
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://pre-commit.com/)
 [![Poetry](https://img.shields.io/badge/Poetry-242d3e?logo=poetry)](https://python-poetry.org)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Downloads](https://static.pepy.tech/badge/ultra-todo/month)](https://pepy.tech/project/ultra-todo)
 [![Stargazers](https://img.shields.io/github/stars/Tatsh/ultra-todo?logo=github&style=flat)](https://github.com/Tatsh/ultra-todo/stargazers)
 [![Prettier](https://img.shields.io/badge/Prettier-enabled-black?logo=prettier)](https://prettier.io/)
 

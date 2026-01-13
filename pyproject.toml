@@ -78,19 +78,19 @@ keyring = "^25.7.0"
 platformdirs = "^4.5.1"
 python = ">=3.10,<4.0"
 requests = "^2.32.5"
-tomlkit = "^0.13.3"
+tomlkit = "^0.14.0"
 typing-extensions = "^4.15.0"
 
 [tool.poetry.group.dev]
 optional = true
 
 [tool.poetry.group.dev.dependencies]
-commitizen = "^4.11.0"
+commitizen = "^4.11.2"
 cz-path = "^0.0.4"
 djlint = "^1.36.4"
 mypy = "^1.19.1"
-ruff = "^0.14.10"
-types-requests = "^2.32.4.20250913"
+ruff = "^0.14.11"
+types-requests = "^2.32.4.20260107"
 yapf = "^0.43.0"
 
 [[tool.poetry.packages]]

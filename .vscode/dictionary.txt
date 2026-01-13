@@ -10,7 +10,6 @@ bincookie
 bpmdetect
 bsky
 clem
-codeowners
 colorlog
 commitizen
 conftest
