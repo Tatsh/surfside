@@ -101,10 +101,6 @@ jobs:
           name: ultra-todo-binaries-${{ matrix.suffix }}
           path: |
             ${{ matrix.dist_path }}
-      - name: 'Attest'
-        uses: 'actions/attest-build-provenance@v3'
-        with:
-          subject-path: '${{ matrix.dist_path }}'
       - if: (matrix.os == 'macos-latest' || matrix.os == 'macos-15-intel') && github.ref_type == 'tag'
         name: 'Zip files'
         run: |
@@ -118,11 +114,6 @@ jobs:
           New-Item -ItemType Directory -Name _out
           Compress-Archive -Path ${{ matrix.dist_path }} -DestinationPath _out/ultra-todo-${{ github.ref_name }}-${{ matrix.suffix }}.zip
         shell: pwsh
-      - if: github.ref_type == 'tag'
-        name: 'Attest'
-        uses: 'actions/attest-build-provenance@v3'
-        with:
-          subject-path: '_out/*.zip'
       - if: github.ref_type == 'tag'
         name: Upload package
         uses: softprops/action-gh-release@v2

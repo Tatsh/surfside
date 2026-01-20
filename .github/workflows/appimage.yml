@@ -103,10 +103,6 @@ jobs:
           name: ultra-todo-binaries-linux-${{ matrix.system.arch }}
           path: |
             dist/*
-      - name: 'Attest'
-        uses: 'actions/attest-build-provenance@v3'
-        with:
-          subject-path: 'dist/*.AppImage'
       - if: github.ref_type == 'tag'
         name: Upload package
         uses: softprops/action-gh-release@v2
