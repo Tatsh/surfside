@@ -8,6 +8,7 @@ asyncio
 bascom
 bincookie
 bpmdetect
+browserchooser
 bsky
 clem
 colorlog
@@ -40,6 +41,7 @@ hgit
 hostux
 hoverxref
 htmlcov
+hwview
 ifup
 ignorelist
 installkernel
