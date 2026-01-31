@@ -23,6 +23,26 @@
   - [ ] Microsoft
   - [ ] Snap
   - [ ] Apple
+- [ ] hwview: Stores
+  - [ ] [Flathub](https://flathub.org/en-GB/apps/sh.tat.hwview)
+    - [ ] [Pass quality checks](https://flathub.org/en-GB/apps/sh.tat.hwview) (click Details)
+    - [ ] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
+  - [ ] [MSYS2](https://packages.msys2.org/base/mingw-w64-)
+  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/)
+  - [ ] MacPorts?
+  - [ ] Microsoft
+  - [ ] Snap
+  - [ ] Apple
+- [ ] browserchooser: Stores
+  - [ ] [Flathub](https://flathub.org/en-GB/apps/sh.tat.hwview)
+    - [ ] [Pass quality checks](https://flathub.org/en-GB/apps/sh.tat.hwview) (click Details)
+    - [ ] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
+  - [ ] [MSYS2](https://packages.msys2.org/base/mingw-w64-)
+  - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/)
+  - [ ] MacPorts?
+  - [ ] Microsoft
+  - [ ] Snap
+  - [ ] Apple
 - [ ] deltona and other projects with multiple entry points: generic way provided by wiswa to
       generate a single PyInstaller/AppImage binary that takes the actual command as argv[1] and
       executes it
@@ -31,7 +51,7 @@
 - [ ] hello-world-efi: assets added to release should have version number in file name
 - [x] bpmdetect: NSIS: ability to install as a normal user
 - [x] NSIS installers: ensure version info keys are set
-- [ ] devmgmt: finish device tree and dialog functionality, release first version
+- [x] hwview: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
 - [ ] facetime-clear-badge: copy dist/index.js to release as asset with intended name
 - [ ] itunes-clear-orphaned: copy dist/index.js to release as asset with intended name
