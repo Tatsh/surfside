@@ -19,7 +19,6 @@ creds
 cssq
 dataclasses
 dbeaver
-devmgmt
 dialog
 djlint
 docstrings
