@@ -64,6 +64,7 @@ linters
 livecheck
 lunchy
 macprefs
+makemkv
 manylinux
 minchoc
 mkisofs
