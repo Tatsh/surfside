@@ -60,6 +60,7 @@ libera
 libipa
 libjsonnet
 libretro
+libsonnet
 linters
 livecheck
 lunchy
@@ -127,3 +128,4 @@ wiswa
 xirvik
 yapf
 yapfignore
+yarnrc
