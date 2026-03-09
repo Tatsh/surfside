@@ -75,7 +75,7 @@ warn_unreachable = true
 bascom = "^0.1.2"
 click = "^8.3.1"
 keyring = "^25.7.0"
-platformdirs = "^4.9.2"
+platformdirs = "^4.9.4"
 python = ">=3.10,<4.0"
 requests = "^2.32.5"
 tomlkit = "^0.14.0"
