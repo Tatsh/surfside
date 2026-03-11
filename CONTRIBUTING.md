@@ -15,12 +15,12 @@ maintain code quality and consistency.
 
 ## Development Environment
 
-- Use [Poetry](https://python-poetry.org/) to manage Python dependencies:
-  - Install dependencies: `poetry install`
-  - Add a dependency: `poetry add <package>`
-  - Add a dev dependency: `poetry add --group dev <package>`
-  - Add a test dependency: `poetry add --group tests <package>`
-  - Add a docs dependency (rarely needed): `poetry add --group docs <package>`
+- Use [uv](https://docs.astral.sh/uv/) to manage Python dependencies:
+  - Install dependencies: `uv sync`
+  - Add a dependency: `uv add <package>`
+  - Add a dev dependency: `uv add --group dev <package>`
+  - Add a test dependency: `uv add --group tests <package>`
+  - Add a docs dependency (rarely needed): `uv add --group docs <package>`
 - Use [Yarn](https://yarnpkg.com/) to install Node.js based dependencies:
   - Install Node.js dependencies: `yarn`
 - Install [pre-commit](https://pre-commit.com/) and make sure it is enabled by running

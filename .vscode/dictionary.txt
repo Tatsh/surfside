@@ -79,7 +79,6 @@ netrc
 nsis
 numpy
 onefile
-pipx
 pkgbuild
 platformdirs
 pppps

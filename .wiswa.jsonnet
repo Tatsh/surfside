@@ -2,6 +2,7 @@ local utils = import 'utils.libjsonnet';
 
 {
   // Project-specific
+  package_manager: 'uv',
   private: true,
   description: 'Command line tool to generate a table of project statuses.',
   keywords: ['command line', 'project management', 'productivity', 'todo', 'task'],
