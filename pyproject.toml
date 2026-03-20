@@ -5,10 +5,9 @@ requires = ["hatchling"]
 [dependency-groups]
 dev = [
   "commitizen>=4.13.9",
-  "cz-path>=0.0.4",
-  "djlint>=1.36.4",
+  "cz-path>=0.0.5",
   "mypy>=1.19.1",
-  "ruff>=0.15.5",
+  "ruff>=0.15.7",
   "types-requests>=2.32.4.20260107",
   "yapf>=0.43.0",
 ]
@@ -63,20 +62,13 @@ version_files = [
   ".wiswa.jsonnet",
   "CITATION.cff",
   "README.md",
+  "docs/badges.rst",
   "docs/index.rst",
   "man/ultra_todo.1",
   "package.json",
   "ultra_todo/__init__.py",
 ]
 version_provider = "pep621"
-
-[tool.djlint]
-max_line_length = 100
-no_line_after_yaml = true
-preserve_blank_lines = true
-preserve_leading_space = true
-profile = "jinja"
-use_gitignore = true
 
 [tool.doc8]
 max-line-length = 100
