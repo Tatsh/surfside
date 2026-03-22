@@ -15,6 +15,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
   `test_project`, `test_utils`)
 - `requests-mock` test dependency
+- `github_username` required field to `UltraTodoConfig` for configuring the GitHub username instead
+  of relying on a hardcoded value
+
+### Changed
+
+- Replaced all hardcoded `Tatsh`/`tatsh` references in `dataclasses.py`, `markdown.py`, and
+  `utils.py` with the configurable `github_username` field from `UltraTodoConfig`
+- Default config generation in `main.py` now produces an empty string placeholder for `str` fields
 
 ### Removed
 

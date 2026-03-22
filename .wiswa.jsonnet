@@ -15,6 +15,10 @@ local utils = import 'utils.libjsonnet';
       scripts: { 'gen-table': 'ultra_todo.main:main' },
     },
     tool+: {
+      coverage+: {
+        report+: { omit+: ['typing.py'] },
+        run+: { omit+: ['typing.py'] },
+      },
       poetry+: {
         dependencies+: {
           keyring: utils.latestPypiPackageVersionCaret('keyring'),

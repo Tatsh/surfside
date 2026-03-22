@@ -38,7 +38,7 @@ def main(output_file: Path, *, debug: bool = False) -> None:
         default_config: dict[str, Any] = {
             'tool': {
                 'ultra-todo': {
-                    k: [] if field.type.startswith('set[') else {}
+                    k: ([] if field.type.startswith('set[') else '' if field.type == 'str' else {})
                     for k, field in UltraTodoConfig.__dataclass_fields__.items()
                     if field.default == dataclasses.MISSING
                 }

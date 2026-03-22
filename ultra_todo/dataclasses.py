@@ -36,6 +36,8 @@ def project_is_stubs_only(repo: Repo, name: str) -> bool:
 @dataclass
 class UltraTodoConfig:
     """Configuration for ``UltraTodo``."""
+    github_username: str
+    """GitHub username whose repositories are tracked."""
     coverage_exceptions: set[str]
     """Projects not required to have coverage."""
     docs_exceptions: set[str]
@@ -47,7 +49,7 @@ class UltraTodoConfig:
     man_exceptions: set[str]
     """Projects not required to have a manual page."""
     npm_publish_exceptions: set[str]
-    """TypeScript or other Node-based projects not published on NPM."""
+    """TypeScript or other Node-based projects not published on npm."""
     python_exceptions: set[str]
     """Projects that may look like Python projects but are not."""
     rtd_mapping: dict[str, str]
@@ -182,14 +184,16 @@ class Project:
         """Get the QA badge URI."""
         if not self.has_qa_yml:
             return ''
-        return f'https://github.com/Tatsh/{self.name}/actions/workflows/qa.yml/badge.svg'
+        u = self.config.github_username
+        return f'https://github.com/{u}/{self.name}/actions/workflows/qa.yml/badge.svg'
 
     @property
     def qa_badge_markdown(self) -> str:
         """Get the QA badge markdown."""
         if not self.has_qa_yml:
             return ''
-        return (f'[![QA]({self.qa_badge_uri})](https://github.com/Tatsh/{self.name}/'
+        u = self.config.github_username
+        return (f'[![QA]({self.qa_badge_uri})](https://github.com/{u}/{self.name}/'
                 f'actions/workflows/qa.yml)')
 
     @property
@@ -197,7 +201,8 @@ class Project:
         """Get the tests badge URI."""
         if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return ''
-        return f'https://github.com/Tatsh/{self.name}/actions/workflows/tests.yml/badge.svg'
+        u = self.config.github_username
+        return f'https://github.com/{u}/{self.name}/actions/workflows/tests.yml/badge.svg'
 
     @property
     def tests_badge_markdown(self) -> str:
@@ -206,7 +211,8 @@ class Project:
             return ''
         if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return 'n/a'
-        return (f'[![Tests]({self.tests_badge_uri})](https://github.com/Tatsh/{self.name}/'
+        u = self.config.github_username
+        return (f'[![Tests]({self.tests_badge_uri})](https://github.com/{u}/{self.name}/'
                 f'actions/workflows/tests.yml)')
 
     @property
@@ -230,8 +236,9 @@ class Project:
                 or self.name in self.config.coverage_exceptions
                 or project_is_stubs_only(self.repo, self.name)):
             return 'n/a'
-        return ('[![Coverage Status](https://coveralls.io/repos/github/Tatsh/'
-                f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/'
+        u = self.config.github_username
+        return (f'[![Coverage Status](https://coveralls.io/repos/github/{u}/'
+                f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/{u}/'
                 f'{self.name}?branch={self.default_branch})')
 
     @property
@@ -239,8 +246,8 @@ class Project:
         """Get the ReadTheDocs badge markdown."""
         if not self.is_python or project_is_stubs_only(self.repo, self.name):
             return self.config.github_pages_badge_template % {
-                'github_username': 'Tatsh',
-                'lower_github_username': 'tatsh',
+                'github_username': self.config.github_username,
+                'lower_github_username': self.config.github_username.lower(),
                 'project_name': self.name
             }
         name = self.config.rtd_mapping.get(self.name, self.name)

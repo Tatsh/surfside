@@ -24,6 +24,7 @@ def _setup_mocks(mocker: MockerFixture,
     config_file = config_dir / 'config.toml'
     config_file.write_text(
         '[tool.ultra-todo]\n'
+        'github_username = "Tatsh"\n'
         'coverage_exceptions = []\n'
         'docs_exceptions = []\n'
         'exclusions = []\n'

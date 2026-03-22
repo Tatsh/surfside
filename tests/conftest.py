@@ -31,6 +31,7 @@ def runner() -> CliRunner:
 @pytest.fixture
 def config() -> UltraTodoConfig:
     return UltraTodoConfig(
+        github_username='Tatsh',
         coverage_exceptions=set(),
         docs_exceptions=set(),
         exclusions=set(),

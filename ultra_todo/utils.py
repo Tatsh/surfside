@@ -168,8 +168,8 @@ class UltraTodo:
         bool
             ``True`` if the repository should be excluded from the table.
         """
-        if repo['owner']['login'] != 'Tatsh':
-            log.debug('Skipping %s: not owned by Tatsh.', repo['name'])
+        if repo['owner']['login'] != self._config.github_username:
+            log.debug('Skipping %s: not owned by %s.', repo['name'], self._config.github_username)
             return True
         if repo['archived']:
             log.debug('Skipping %s: archived.', repo['name'])
@@ -209,12 +209,13 @@ class UltraTodo:
                                                   timeout=self._config.requests_timeout).ok
                               or self.gh_session.get(f'{contents_url}/setup.py',
                                                      timeout=self._config.requests_timeout).ok))
-            cov_r = self.gh_session.get(f'https://coveralls.io/github/Tatsh/{repo["name"]}.json',
+            u = self._config.github_username
+            cov_r = self.gh_session.get(f'https://coveralls.io/github/{u}/{repo["name"]}.json',
                                         timeout=self._config.requests_timeout)
             legacy_pages = False
             if not is_python and repo['has_pages']:
                 pages_info_r = self.gh_session.get(
-                    f'https://api.github.com/repos/Tatsh/{repo["name"]}/pages')
+                    f'https://api.github.com/repos/{u}/{repo["name"]}/pages')
                 pages_info_r.raise_for_status()
                 pages_info = pages_info_r.json()
                 legacy_pages = pages_info['build_type'] == 'legacy'
