@@ -3,11 +3,12 @@ jobs:
     runs-on: ${{ matrix.system.image }}
     steps:
       - uses: 'actions/checkout@v6'
-      - name: 'Delete old caches'
+      - name: 'Delete old caches and artifacts'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh cache list --json id,createdAt -q '.[] | select((now - (.createdAt | sub("\\.[0-9]+"; "") | fromdateiso8601)) > 43200) | .id' | xargs -r -L1 gh cache delete
+          gh cache list --json id,createdAt -q '.[] | select((now - (.createdAt | sub("\\.[0-9]+"; "") | fromdateiso8601)) > 43200) | .key' | xargs -r -L1 gh cache delete
+          gh api repos/${{ github.repository }}/actions/artifacts --paginate -q '.artifacts[] | select((now - (.created_at | sub("\\.[0-9]+"; "") | fromdateiso8601)) > 43200) | .id' | xargs -r -I{} gh api -X DELETE repos/${{ github.repository }}/actions/artifacts/{}
       - name: 'Install yq'
         run: 'pipx install yq'
       - name: 'Install uv'
