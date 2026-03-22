@@ -19,6 +19,9 @@ local utils = import 'utils.libjsonnet';
         report+: { omit+: ['typing.py'] },
         run+: { omit+: ['typing.py'] },
       },
+      mypy: {
+        mypy_path: ['tests'],
+      },
       poetry+: {
         dependencies+: {
           keyring: utils.latestPypiPackageVersionCaret('keyring'),
