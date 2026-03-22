@@ -62,7 +62,8 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
     """Return tuple of cell values."""
     return RowDisplayedValues(
         coverage_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
-                        or project.name in project.config.tests_exceptions else markdown_or_x(
+                        or project.name in project.config.tests_exceptions
+                        or project.name in project.config.coverage_exceptions else markdown_or_x(
                             project.coverage_badge_markdown, project.coverage_badge_markdown)),
         forks=str(project.forks),
         has_man_page=('n/a' if project_is_stubs_only(project.repo, project.name) or project.name
