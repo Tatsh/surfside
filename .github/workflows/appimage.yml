@@ -1,8 +1,43 @@
 jobs:
+  check:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: 'ubuntu-latest'
+    outputs:
+      ready: ${{ steps.result.outputs.ready }}
+    steps:
+      - uses: 'actions/checkout@v6'
+      - continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        id: 'qa'
+        name: "Check 'QA' workflow"
+        run: |
+          status=$(gh run list -w 'QA' --commit '${{ github.event.workflow_run.head_sha }}' --json conclusion -q '.[0].conclusion')
+          [[ "$status" == 'success' ]]
+      - continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        id: 'tests'
+        name: "Check 'Tests' workflow"
+        run: |
+          status=$(gh run list -w 'Tests' --commit '${{ github.event.workflow_run.head_sha }}' --json conclusion -q '.[0].conclusion')
+          [[ "$status" == 'success' ]]
+      - id: 'result'
+        if: 'always()'
+        name: 'Check results'
+        run: |
+          [ "${{ steps.qa.outcome }}" = "success" ] &&
+          [ "${{ steps.tests.outcome }}" = "success" ]
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
   build:
+    if: needs.check.outputs.ready == 'true'
+    needs:
+      - 'check'
     runs-on: ${{ matrix.system.image }}
     steps:
       - uses: 'actions/checkout@v6'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: 'Delete old caches'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -123,11 +158,13 @@ jobs:
           - { arch: x86_64, image: ubuntu-latest }
 name: 'AppImage'
 'on':
-  push:
-    branches:
-      - 'master'
-    tags:
-      - 'v*.*.*'
+  workflow_dispatch: null
+  workflow_run:
+    types:
+      - 'completed'
+    workflows:
+      - 'QA'
+      - 'Tests'
 permissions:
   actions: 'write'
   attestations: 'write'
