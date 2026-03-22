@@ -11,6 +11,27 @@ dev = [
   "types-requests>=2.32.4.20260107",
   "yapf>=0.43.0",
 ]
+docs = [
+  "autodoc-pydantic>=2.2.0",
+  "doc8>=2.0.0",
+  "docutils<0.22",
+  "enum-tools[sphinx]>=0.13.0",
+  "esbonio>=1.1.0",
+  "numpydoc>=1.10.0",
+  "restructuredtext-lint>=2.0.2",
+  "sphinx-click>=6.2.0",
+  "sphinx-datatables>=1.0.0",
+  "sphinx-immaterial>=0.13.9",
+  "sphinx>=9.1.0; python_version >= \"3.13\"",
+  "tomlkit>=0.14.0",
+]
+tests = [
+  "coveralls>=4.1.0",
+  "mock>=5.2.0",
+  "pytest-cov>=7.1.0",
+  "pytest-mock>=3.15.1",
+  "pytest>=9.0.2",
+]
 
 [project]
 classifiers = [
@@ -70,6 +91,15 @@ version_files = [
 ]
 version_provider = "pep621"
 
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:"]
+omit = ["__main__.py", "conftest.py", "tests.py", "tests/*/test_*.py", "tests/test_*.py"]
+show_missing = true
+
+[tool.coverage.run]
+branch = true
+omit = ["__main__.py", "conftest.py", "tests.py", "tests/*/test_*.py", "tests/test_*.py"]
+
 [tool.doc8]
 max-line-length = 100
 
@@ -87,7 +117,7 @@ warn_unreachable = true
 deprecateTypingAliases = true
 enableExperimentalFeatures = true
 exclude = [".venv", "**/node_modules", "**/__pycache__", "**/.*"]
-include = ["./ultra_todo"]
+include = ["./ultra_todo", "./tests"]
 pythonPlatform = "Linux"
 pythonVersion = "3.10"
 reportCallInDefaultInitializer = "warning"
@@ -98,6 +128,12 @@ reportPropertyTypeMismatch = "error"
 reportUnnecessaryTypeIgnoreComment = "none"
 typeCheckingMode = "off"
 useLibraryCodeForTypes = false
+
+[tool.pytest.ini_options]
+mock_use_standalone_module = true
+norecursedirs = ["node_modules"]
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+testpaths = ["tests"]
 
 [tool.ruff]
 cache-dir = "~/.cache/ruff"
