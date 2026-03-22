@@ -15,7 +15,7 @@ jobs:
           tag="${{ github.event.workflow_run.head_branch }}"
           sha="${{ github.event.workflow_run.head_sha }}"
           all_success=true
-          for workflow in AppImage PyInstaller; do
+          for workflow in AppImage PyInstaller QA Tests; do
             status=$(gh run list -w "$workflow" --commit "$sha" --json conclusion -q '.[0].conclusion')
             if [[ "$status" == 'failure' || "$status" == 'cancelled' ]]; then
               echo "::error::Workflow '$workflow' ${status}."
@@ -45,5 +45,7 @@ name: 'Release'
     workflows:
       - 'AppImage'
       - 'PyInstaller'
+      - 'QA'
+      - 'Tests'
 permissions:
   contents: 'write'
