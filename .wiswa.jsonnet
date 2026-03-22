@@ -28,6 +28,11 @@ local utils = import 'utils.libjsonnet';
               'types-requests': utils.latestPypiPackageVersionCaret('types-requests'),
             },
           },
+          tests+: {
+            dependencies+: {
+              'requests-mock': utils.latestPypiPackageVersionCaret('requests-mock'),
+            },
+          },
         },
       },
     },

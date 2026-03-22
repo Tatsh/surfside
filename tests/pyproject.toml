@@ -14,11 +14,17 @@ extend-ignore = [
   "D104",
   "D105",
   "D106",
+  "FBT001",
+  "FBT003",
   "INP001",
   "PLC0415",
+  "PLC1901",
   "PLR2004",
+  "PLR6301",
   "S105",
   "S106",
+  "S107",
+  "SLF001",
 ]
 
 [tool.ruff.lint.pep8-naming]
