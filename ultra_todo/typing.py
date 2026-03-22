@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any, Literal, TypeAlias, TypedDict
 
+__all__ = ('ProjectType', 'ReadTheDocsInfo', 'Repo', 'RepoOwner')
+
 
 class RepoOwner(TypedDict):
     """Repository owner."""

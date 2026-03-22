@@ -1,23 +1,41 @@
-"""Utilities."""
+"""Data classes for ultra-todo."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+__all__ = ('Project', 'UltraTodoConfig', 'project_is_stubs_only')
+
 from typing import TYPE_CHECKING, Any
 
 from typing_extensions import override
-
-from .project import project_is_stubs_only
 
 if TYPE_CHECKING:
 
     from .typing import ReadTheDocsInfo, Repo
 
 
+def project_is_stubs_only(repo: Repo, name: str) -> bool:
+    """
+    Check if a repository is stubs only.
+
+    Parameters
+    ----------
+    repo : Repo
+        Repository data.
+    name : str
+        Project name.
+
+    Returns
+    -------
+    bool
+        ``True`` if the project is a Python stubs-only project.
+    """
+    return repo['project_type'] == 'python' and name.endswith(('-types', '-stubs'))
+
+
 @dataclass
 class UltraTodoConfig:
     """Configuration for ``UltraTodo``."""
-    badge_exceptions: set[str]
-    """Projects not required to have correct ``README.md`` badges."""
     coverage_exceptions: set[str]
     """Projects not required to have coverage."""
     docs_exceptions: set[str]
@@ -27,13 +45,13 @@ class UltraTodoConfig:
     fork_exceptions: set[str]
     """Forks to still include in the table."""
     man_exceptions: set[str]
-    """Projects that not required to have a manual page."""
+    """Projects not required to have a manual page."""
     npm_publish_exceptions: set[str]
     """TypeScript or other Node-based projects not published on NPM."""
     python_exceptions: set[str]
     """Projects that may look like Python projects but are not."""
     rtd_mapping: dict[str, str]
-    """Mapping of Github project names to ReadTheDocs/PyPI names."""
+    """Mapping of GitHub project names to ReadTheDocs/PyPI names."""
     tags_exceptions: set[str]
     """Projects not required to have tags."""
     tests_exceptions: set[str]

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+
+__all__ = ('main',)
 from typing import Any
 import dataclasses
 import getpass
@@ -35,11 +37,11 @@ def main(output_file: Path, *, debug: bool = False) -> None:
     if not config_file.exists():
         default_config: dict[str, Any] = {
             'tool': {
-                'ultra-todo': {{
+                'ultra-todo': {
                     k: [] if field.type.startswith('set[') else {}
                     for k, field in UltraTodoConfig.__dataclass_fields__.items()
                     if field.default == dataclasses.MISSING
-                }}
+                }
             }
         }
         with config_file.open('w+') as f:
@@ -52,7 +54,7 @@ def main(output_file: Path, *, debug: bool = False) -> None:
                 if k in UltraTodoConfig.__dataclass_fields__
             })
     if not (gh_token := keyring.get_password('tmu-github-api', getpass.getuser())):
-        log.error('No Github token.')
+        log.error('No GitHub token.')
         raise click.Abort
     if not (rtd_token := keyring.get_password('readthedocs', getpass.getuser())):
         log.error('No ReadTheDocs token.')

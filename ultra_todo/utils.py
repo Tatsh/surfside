@@ -1,33 +1,45 @@
 """Utilities."""
 from __future__ import annotations
 
+__all__ = ('RowDisplayedValues', 'UltraTodo', 'common_to_cells', 'mount_retry',
+           'project_is_stubs_only')
+
 from base64 import b64decode
 from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 import logging
-import os
 import re
 
 from requests.adapters import HTTPAdapter
 from urllib3 import Retry
 import requests
 
-from .checks import check_correct_changelog_links, check_correct_readme_badges
-from .dataclasses import Project, UltraTodoConfig
+from .dataclasses import Project, UltraTodoConfig, project_is_stubs_only
 from .markdown import check_or_x, github_pages_status_markdown, markdown_or_x
-from .project import project_is_stubs_only
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from .typing import ProjectType, Repo
+    from .typing import Repo
 
 log = logging.getLogger(__name__)
 
 
 def mount_retry(session: requests.Session) -> requests.Session:
-    """Mount retry for a session."""
+    """
+    Mount a retry adapter on a :py:class:`~requests.Session`.
+
+    Parameters
+    ----------
+    session : requests.Session
+        The session to mount the retry adapter on.
+
+    Returns
+    -------
+    requests.Session
+        The same session with the retry adapter mounted.
+    """
     session.mount(
         'https://',
         HTTPAdapter(max_retries=Retry(backoff_factor=2.5,
@@ -43,23 +55,49 @@ def mount_retry(session: requests.Session) -> requests.Session:
 class RowDisplayedValues(NamedTuple):
     """Values to display in a row of the table. All values are Markdown strings."""
     project_name: str
+    """Project name with a link to the repository."""
     qa_badge: str
+    """QA badge Markdown."""
     has_tags: str
+    """Tags status Markdown."""
     tests_badge: str
+    """Tests badge Markdown."""
     coverage_badge: str
+    """Coverage badge Markdown."""
     has_man_page: str
+    """Man page status Markdown."""
     published_docs: str
+    """Published documentation badge Markdown."""
     type: str
+    """Project type."""
     license: str
+    """License identifier."""
     open_issues: str
+    """Open issues count."""
     last_updated: str
+    """Last updated date."""
     forks: str
+    """Fork count."""
     stars_watchers: str
+    """Stars and watchers count."""
     score: str
+    """Computed project score."""
 
 
 def common_to_cells(project: Project) -> RowDisplayedValues:
-    """Return tuple of cell values."""
+    """
+    Return a tuple of cell values for a project row.
+
+    Parameters
+    ----------
+    project : Project
+        The project to generate cell values for.
+
+    Returns
+    -------
+    RowDisplayedValues
+        A named tuple of Markdown-formatted cell values.
+    """
     return RowDisplayedValues(
         coverage_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
                         or project.name in project.config.tests_exceptions
@@ -86,123 +124,6 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         type=project.type)
 
 
-def get_fixed_badges_rest(project_type: ProjectType,
-                          repo: Repo,
-                          latest_tag: str,
-                          config: UltraTodoConfig,
-                          *,
-                          uses_django: bool = False) -> str:
-    """Get the fixed badges reST code."""
-    badges = []
-    name = repo['name']
-    pypi_name = config.rtd_mapping.get(name, name)
-    match project_type:
-        case 'python':
-            badges += [
-                (f'.. image:: https://img.shields.io/pypi/pyversions/{pypi_name}.svg?color=blue&'
-                 f'logo=python&logoColor=white\n'
-                 '   :target: https://www.python.org/\n'
-                 '   :alt: Python versions'),
-                (f'.. image:: https://img.shields.io/pypi/v/{pypi_name}\n'
-                 f'   :target: https://pypi.org/project/{pypi_name}/\n'
-                 '   :alt: PyPI Version'),
-            ]
-        case 'lua':
-            badges.append(f'.. image:: https://img.shields.io/luarocks/v/Tatsh/{name}\n'
-                          f'   :target: https://luarocks.org/modules/tatsh/{name}\n'
-                          '   :alt: LuaRocks')
-        case 'typescript':
-            badges.append(f'.. image:: https://img.shields.io/npm/v/{name}\n'
-                          f'   :target: https://www.npmjs.com/package/{name}\n'
-                          '   :alt: NPM Version')
-    if name not in config.tags_exceptions:
-        badges.append(f'.. image:: https://img.shields.io/github/v/tag/Tatsh/{name}\n'
-                      f'   :target: https://github.com/Tatsh/{name}/tags\n'
-                      '   :alt: GitHub tag (with filter)')
-    badges.append(f'.. image:: https://img.shields.io/github/license/Tatsh/{name}\n'
-                  f'   :target: https://github.com/Tatsh/{name}/blob/master/LICENSE.txt\n'
-                  '   :alt: License')
-    if name not in config.tags_exceptions:
-        badges.append(
-            f'.. image:: https://img.shields.io/github/commits-since/Tatsh/{name}/{latest_tag}'
-            f'/master\n   :target: https://github.com/Tatsh/{name}/compare/{latest_tag}...master\n'
-            '   :alt: GitHub commits since latest release (by SemVer including pre-releases)')
-    badges += [
-        (f'.. image:: https://github.com/Tatsh/{name}/actions/workflows/codeql.yml/badge.svg\n'
-         f'   :target: https://github.com/Tatsh/{name}/actions/workflows/codeql.yml\n'
-         '   :alt: CodeQL'),
-        (f'.. image:: https://github.com/Tatsh/{name}/actions/workflows/qa.yml/badge.svg\n'
-         f'   :target: https://github.com/Tatsh/{name}/actions/workflows/qa.yml\n'
-         '   :alt: QA'),
-    ]
-    if name not in config.tests_exceptions and not project_is_stubs_only(repo, name):
-        badges += [
-            (f'.. image:: https://github.com/Tatsh/{name}/actions/workflows/tests.yml/badge.svg\n'
-             f'   :target: https://github.com/Tatsh/{name}/actions/workflows/tests.yml\n'
-             '   :alt: Tests'),
-            (f'.. image:: https://coveralls.io/repos/github/Tatsh/{name}/badge.svg?branch=master\n'
-             f'   :target: https://coveralls.io/github/Tatsh/{name}?branch=master\n'
-             '   :alt: Coverage Status'),
-        ]
-    if not project_is_stubs_only(repo, name):
-        badges.append(
-            f'.. image:: https://readthedocs.org/projects/{pypi_name}/badge/?version=latest\n'
-            f'   :target: https://{pypi_name}.readthedocs.org/?badge=latest\n'
-            '   :alt: Documentation Status')
-    else:
-        badges.append(
-            f'.. image:: https://github.com/Tatsh/{name}/actions/workflows/pages/pages-build'
-            f'-deployment/badge.svg\n   :target: https://tatsh.github.io/{name}/\n'
-            '   :alt: GitHub Pages')
-    if uses_django:
-        badges.append(
-            '.. image:: https://img.shields.io/badge/Django-092E20?logo=django&logoColor=green'
-            '\n   :target: https://www.djangoproject.com/\n'
-            '   :alt: Django')
-    badges.append('.. image:: https://www.mypy-lang.org/static/mypy_badge.svg\n'
-                  '   :target: http://mypy-lang.org/\n'
-                  '   :alt: mypy')
-    badges.append(
-        '.. image:: https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit'
-        '&logoColor=white\n   :target: https://github.com/pre-commit/pre-commit\n'
-        '   :alt: pre-commit')
-    if not project_is_stubs_only(repo, name):
-        badges += [
-            ('.. image:: https://img.shields.io/badge/pydocstyle-enabled-AD4CD3\n'
-             '   :target: http://www.pydocstyle.org/en/stable/\n'
-             '   :alt: pydocstyle'),
-            ('.. image:: https://img.shields.io/badge/pytest-zz?logo=Pytest&labelColor=black&'
-             'color=black\n   :target: https://docs.pytest.org/en/stable/\n'
-             '   :alt: pytest'),
-        ]
-    badges += [
-        ('.. image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/'
-         'astral-sh/ruff/main/assets/badge/v2.json\n'
-         '   :target: https://github.com/astral-sh/ruff\n'
-         '   :alt: Ruff'),
-        (f'.. image:: https://static.pepy.tech/badge/{name}/month\n'
-         f'   :target: https://pepy.tech/project/{name}\n'
-         '   :alt: Downloads'),
-    ]
-    badges += [
-        (f'.. image:: https://img.shields.io/github/stars/Tatsh/{name}?logo=github&style=flat\n'
-         f'   :target: https://github.com/Tatsh/{name}/stargazers\n'
-         '   :alt: Stargazers'),
-        # cspell: disable  # noqa: ERA001
-        ('.. image:: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpublic.api.bsky.'
-         'app%2Fxrpc%2Fapp.bsky.actor.getProfile%2F%3Factor%3Ddid%3Aplc%3Auq42idtvuccnmtl57nsucz72%'
-         '26query%3D%24.followersCount%26style%3Dsocial%26logo%3Dbluesky%26label%3DFollow%2520%40Ta'
-         'tsh&query=%24.followersCount&style=social&logo=bluesky&label=Follow%20%40Tatsh\n'
-         '   :target: https://bsky.app/profile/Tatsh.bsky.social\n'
-         '   :alt: Follow @Tatsh'),
-        # cspell: enable  # noqa: ERA001
-        ('.. image:: https://img.shields.io/mastodon/follow/109370961877277568?domain=hostux.'
-         'social&style=social\n   :target: https://hostux.social/@Tatsh\n'
-         '   :alt: Mastodon Follow'),
-    ]
-    return '.. only:: html\n\n' + '\n\n'.join('   ' + x.replace('\n', '\n   ') for x in badges)
-
-
 class UltraTodo:
     """Gather data for the ultra todo table."""
     def __init__(self, gh_token: str, rtd_token: str, config: UltraTodoConfig) -> None:
@@ -211,7 +132,7 @@ class UltraTodo:
         Parameters
         ----------
         gh_token : str
-            Github token.
+            GitHub token.
         rtd_token : str
             ReadTheDocs.org token.
         config : UltraTodoConfig
@@ -234,7 +155,19 @@ class UltraTodo:
         self._rtd_urls: set[str] = set()
 
     def should_skip_repo(self, repo: Repo) -> bool:
-        """Check if a repository should be skipped."""
+        """
+        Check if a repository should be skipped.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data to evaluate.
+
+        Returns
+        -------
+        bool
+            ``True`` if the repository should be excluded from the table.
+        """
         if repo['owner']['login'] != 'Tatsh':
             log.debug('Skipping %s: not owned by Tatsh.', repo['name'])
             return True
@@ -264,7 +197,6 @@ class UltraTodo:
         yield from sorted(self._gather_data(), key=lambda x: x.score, reverse=True)
 
     def _can_get_tags_url(self, tags_url: str) -> bool:
-        """Check that the request to ``tags_url`` is possible and not blocked by a 451 error."""
         r = self.gh_session.get(tags_url, timeout=self._config.requests_timeout)
         return r.status_code != HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS
 
@@ -310,7 +242,6 @@ class UltraTodo:
 
     def _gather_github_data(self) -> Iterator[Repo]:
         has_next_page = True
-        do_extra_checks = os.environ.get('_ULTRA_TODO_EXTRA_CHECKS', '0') == '1'
         page_number = 1
         while has_next_page:
             r = self.gh_session.get('https://api.github.com/user/repos',
@@ -332,7 +263,6 @@ class UltraTodo:
                 contents_url = repo['contents_url'].replace('/{+path}', '')
                 r = self.gh_session.get(f'{contents_url}/.wiswa.jsonnet',
                                         timeout=self._config.requests_timeout)
-                wiswa_data = ''
                 if r.ok:
                     wiswa_json = r.json()
                     assert wiswa_json['encoding'] == 'base64'
@@ -346,81 +276,9 @@ class UltraTodo:
                         repo['project_type'] = 'python'
                 else:
                     repo['project_type'] = 'other'
-                login = repo['owner']['login']
-                name = repo['name']
-                log.info('Repo %s/%s is of type "%s".', login, name, repo['project_type'])
-                r = self.gh_session.get(f'https://api.github.com/repos/{login}/{name}/readme',
-                                        timeout=self._config.requests_timeout)
-                r.raise_for_status()
-                readme_json = r.json()
-                assert readme_json['encoding'] == 'base64'
-                readme_data = b64decode(readme_json['content']).decode()
-                tags_url = repo['tags_url']
-                r = self.gh_session.get(f'{tags_url}',
-                                        params={'per_page': '100'},
-                                        timeout=self._config.requests_timeout)
-                tags_data = []
-                if r.ok:
-                    tags_data = r.json()
-                    tags_data[0]['name'] if tags_data else ''
-                if do_extra_checks:
-                    check_correct_changelog_links(tags_data, login, name)
-                    if repo['project_type'] == 'python' and not project_is_stubs_only(repo, name):
-                        self._check_uses_bascom(contents_url, login, name)
-                    r = self.gh_session.get(f'{contents_url}/.github/workflows/pages.yml',
-                                            timeout=self._config.requests_timeout)
-                    if name not in self._config.badge_exceptions and tags_data:
-                        check_correct_readme_badges(readme_data,
-                                                    repo['project_type'],
-                                                    repo,
-                                                    self._config,
-                                                    tags_data[0]['name'],
-                                                    pages_yml=r.ok,
-                                                    uses_django=" django: '^" in wiswa_data)
-                        if repo['project_type'] == 'python':
-                            log.info(
-                                'Corrected reST badges for %s/%s:\n\n%s\n', login, name,
-                                get_fixed_badges_rest(repo['project_type'],
-                                                      repo,
-                                                      tags_data[0]['name'],
-                                                      self._config,
-                                                      uses_django=" django: '^" in wiswa_data))
+                log.info('Repo %s/%s is of type "%s".', repo['owner']['login'], repo['name'],
+                         repo['project_type'])
                 yield repo
-
-    def _check_uses_bascom(self, contents_url: str, login: str, name: str) -> None:
-        if name == 'bascom':
-            return
-        r = self.gh_session.get(f'https://api.github.com/repos/{login}/{name}/git/trees/master',
-                                params={'recursive': 'true'},
-                                timeout=self._config.requests_timeout)
-        r.raise_for_status()
-        tree_data = r.json()
-        try:
-            utils_py = next(x for x in tree_data['tree'] if x['path'].endswith('/utils.py'))
-        except StopIteration:
-            return
-        try:
-            next(x for x in tree_data['tree']
-                 if x['path'].endswith('/__main__.py') or x['path'].endswith('/main.py'))
-        except StopIteration:
-            return
-        r = self.gh_session.get(f'{contents_url}/{utils_py["path"]}',
-                                timeout=self._config.requests_timeout)
-        r.raise_for_status()
-        utils_json = r.json()
-        assert utils_json['encoding'] == 'base64'
-        utils_data = b64decode(utils_json['content']).decode()
-        if 'def setup_logging(' in utils_data:
-            log.warning('%s/%s does not use bascom for logging setup (file: %s).', login, name,
-                        utils_py['path'])
-        r = self.gh_session.get(f'{contents_url}/pyproject.toml',
-                                timeout=self._config.requests_timeout)
-        r.raise_for_status()
-        pyproject_json = r.json()
-        assert pyproject_json['encoding'] == 'base64'
-        pyproject_data = b64decode(pyproject_json['content']).decode()
-        if 'bascom = "' not in pyproject_data:
-            log.warning('%s/%s does not depend on Bascom.', login, name)
 
     def _gather_rtd_data(self) -> dict[str, Any]:
         rtd_data: dict[str, Any] = {}
