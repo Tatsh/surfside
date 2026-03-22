@@ -239,6 +239,18 @@ class TestShouldSkipRepoWithHTTP:
         requests_mock.get(repo['tags_url'], status_code=HTTPStatus.OK, json=[])
         assert ut.should_skip_repo(repo) is False
 
+    def test_falls_back_to_first_provider_for_unmatched_repo(self, config: UltraTodoConfig,
+                                                             requests_mock: Mocker) -> None:
+        ut = UltraTodo('gh-token', 'rtd-token', config)
+        repo = make_repo(provider_type='gitlab', owner={'login': 'other'})
+        requests_mock.get(repo['tags_url'], status_code=HTTPStatus.OK, json=[])
+        assert ut.should_skip_repo(repo) is False
+
+    def test_no_providers_skips_tags_check(self, config: UltraTodoConfig) -> None:
+        ut = UltraTodo('', 'rtd-token', config, providers=[])
+        repo = make_repo()
+        assert ut.should_skip_repo(repo) is False
+
 
 class TestGatherRtdData:
     def test_empty_results(self, config: UltraTodoConfig, requests_mock: Mocker) -> None:
@@ -638,3 +650,68 @@ class TestGatherData:
         assert len(projects) == 2
         assert projects[0].name == 'high-score'
         assert projects[1].name == 'low-score'
+
+    def test_with_explicit_providers(self, config: UltraTodoConfig, requests_mock: Mocker) -> None:
+        from ultra_todo.providers import ProviderConfig
+        provider = GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='tok'))
+        ut = UltraTodo('', 'rtd-token', config, providers=[provider])
+        repo = make_repo()
+        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
+        contents_url = repo['contents_url'].replace('/{+path}', '')
+        wiswa_content = b64encode(b"project_type: 'python',").decode()
+        requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
+                          json={
+                              'encoding': 'base64',
+                              'content': wiswa_content
+                          })
+        requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.OK)
+        requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/qa.yml', status_code=HTTPStatus.OK)
+        requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get('https://readthedocs.org/api/v3/projects/',
+                          json={
+                              'results': [],
+                              'next': None
+                          })
+        projects = list(ut)
+        assert len(projects) == 1
+        assert projects[0].name == 'test-repo'
+
+    def test_tags_exception_results_in_no_tags(self, config: UltraTodoConfig,
+                                               requests_mock: Mocker) -> None:
+        config.tags_exceptions = {'test-repo'}
+        ut = UltraTodo('gh-token', 'rtd-token', config)
+        repo = make_repo()
+        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
+        contents_url = repo['contents_url'].replace('/{+path}', '')
+        wiswa_content = b64encode(b"project_type: 'python',").decode()
+        requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
+                          json={
+                              'encoding': 'base64',
+                              'content': wiswa_content
+                          })
+        requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.OK)
+        requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/qa.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get('https://readthedocs.org/api/v3/projects/',
+                          json={
+                              'results': [],
+                              'next': None
+                          })
+        projects = list(ut)
+        assert len(projects) == 1
+        assert projects[0].has_tags is False

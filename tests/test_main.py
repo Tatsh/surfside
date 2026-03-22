@@ -128,6 +128,60 @@ def test_main_runs_formatters(mocker: MockerFixture, runner: CliRunner, tmp_path
     assert any('prettier' in cmd for cmd in calls)
 
 
+def _setup_provider_config(tmp_path: Path,
+                           *,
+                           provider_type: str = 'github',
+                           token_service: str = 'gh-svc') -> Path:
+    config_dir = tmp_path / 'config'
+    config_dir.mkdir()
+    config_file = config_dir / 'config.toml'
+    config_file.write_text(
+        '[tool.ultra-todo]\n'
+        'coverage_exceptions = []\n'
+        'docs_exceptions = []\n'
+        'exclusions = []\n'
+        'fork_exceptions = []\n'
+        'man_exceptions = []\n'
+        'npm_publish_exceptions = []\n'
+        'python_exceptions = []\n'
+        'tags_exceptions = []\n'
+        'tests_exceptions = []\n'
+        '\n'
+        '[tool.ultra-todo.rtd_mapping]\n'
+        '\n'
+        '[[tool.ultra-todo.providers]]\n'
+        f'type = "{provider_type}"\n'
+        'username = "Tatsh"\n'
+        f'token_service = "{token_service}"\n',
+        encoding='utf-8',
+    )
+    return config_dir
+
+
+def test_main_provider_missing_token(mocker: MockerFixture, runner: CliRunner,
+                                     tmp_path: Path) -> None:
+    config_dir = _setup_provider_config(tmp_path)
+    mocker.patch('ultra_todo.main.setup_logging')
+    mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
+    mocker.patch('ultra_todo.main.keyring.get_password', return_value=None)
+    mocker.patch('ultra_todo.main.sp.run')
+    output_file = tmp_path / 'TABLE.md'
+    result = runner.invoke(main, [str(output_file)])
+    assert result.exit_code != 0
+
+
+def test_main_provider_unknown_type(mocker: MockerFixture, runner: CliRunner,
+                                    tmp_path: Path) -> None:
+    config_dir = _setup_provider_config(tmp_path, provider_type='bitbucket')
+    mocker.patch('ultra_todo.main.setup_logging')
+    mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
+    mocker.patch('ultra_todo.main.keyring.get_password', return_value='tok')
+    mocker.patch('ultra_todo.main.sp.run')
+    output_file = tmp_path / 'TABLE.md'
+    result = runner.invoke(main, [str(output_file)])
+    assert result.exit_code != 0
+
+
 class TestMainWithProviders:
     def test_with_providers_skips_gh_token(self, mocker: MockerFixture, runner: CliRunner,
                                            tmp_path: Path) -> None:
