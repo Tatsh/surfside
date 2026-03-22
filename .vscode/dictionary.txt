@@ -19,7 +19,6 @@ colorlog
 commitizen
 conftest
 coveragerc
-coverallsapp
 creds
 cssq
 ctypes
@@ -55,7 +54,6 @@ gendisc
 genindex
 globaltoc
 hgit
-hostux
 hoverxref
 htmlcov
 hwview
