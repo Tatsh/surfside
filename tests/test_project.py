@@ -16,6 +16,7 @@ import pytest
         ('my-stubs', 'other', False),
     ],
 )
-def test_project_is_stubs_only(name: str, project_type: str, expected: bool) -> None:
+def test_project_is_stubs_only(name: str, project_type: str,
+                               expected: bool) -> None:  # noqa: FBT001
     repo = make_repo(name=name, project_type=project_type)
     assert project_is_stubs_only(repo, name) is expected

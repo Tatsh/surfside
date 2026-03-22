@@ -14,11 +14,12 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
 
-def _setup_mocks(mocker: MockerFixture,
-                 tmp_path: Path,
-                 *,
-                 gh_token: str | None = 'gh-token',
-                 rtd_token: str | None = 'rtd-token') -> Path:
+def _setup_mocks(
+        mocker: MockerFixture,
+        tmp_path: Path,
+        *,
+        gh_token: str | None = 'gh-token',  # noqa: S107
+        rtd_token: str | None = 'rtd-token') -> Path:  # noqa: S107
     config_dir = tmp_path / 'config'
     config_dir.mkdir()
     config_file = config_dir / 'config.toml'
@@ -131,7 +132,7 @@ def test_main_runs_formatters(mocker: MockerFixture, runner: CliRunner, tmp_path
 def _setup_provider_config(tmp_path: Path,
                            *,
                            provider_type: str = 'github',
-                           token_service: str = 'gh-svc') -> Path:
+                           token_service: str = 'gh-svc') -> Path:  # noqa: S107
     config_dir = tmp_path / 'config'
     config_dir.mkdir()
     config_file = config_dir / 'config.toml'
@@ -183,7 +184,8 @@ def test_main_provider_unknown_type(mocker: MockerFixture, runner: CliRunner,
 
 
 class TestMainWithProviders:
-    def test_with_providers_skips_gh_token(self, mocker: MockerFixture, runner: CliRunner,
+    @staticmethod
+    def test_with_providers_skips_gh_token(mocker: MockerFixture, runner: CliRunner,
                                            tmp_path: Path) -> None:
         config_dir = tmp_path / 'config'
         config_dir.mkdir()
@@ -223,7 +225,8 @@ class TestMainWithProviders:
         result = runner.invoke(main, [str(output_file)])
         assert result.exit_code == 0
 
-    def test_no_github_username_no_token(self, mocker: MockerFixture, runner: CliRunner,
+    @staticmethod
+    def test_no_github_username_no_token(mocker: MockerFixture, runner: CliRunner,
                                          tmp_path: Path) -> None:
         config_dir = tmp_path / 'config'
         config_dir.mkdir()

@@ -13,6 +13,7 @@ import pytest
 
 
 class TestCheckOrX:
+    @staticmethod
     @pytest.mark.parametrize(
         ('value', 'expected'),
         [
@@ -20,32 +21,39 @@ class TestCheckOrX:
             (False, ':x:'),
         ],
     )
-    def test_basic(self, value: bool, expected: str) -> None:
+    def test_basic(value: bool, expected: str) -> None:  # noqa: FBT001
         assert check_or_x(value) == expected
 
-    def test_na_exceptions(self) -> None:
-        assert check_or_x(True, 'my-repo', {'my-repo'}) == 'n/a'
+    @staticmethod
+    def test_na_exceptions() -> None:
+        assert check_or_x(True, 'my-repo', {'my-repo'}) == 'n/a'  # noqa: FBT003
 
-    def test_na_exceptions_not_in_set(self) -> None:
-        assert check_or_x(True, 'other-repo', {'my-repo'}) == ':white_check_mark:'
+    @staticmethod
+    def test_na_exceptions_not_in_set() -> None:
+        assert check_or_x(True, 'other-repo', {'my-repo'}) == ':white_check_mark:'  # noqa: FBT003
 
-    def test_no_repo_name_ignores_exceptions(self) -> None:
-        assert check_or_x(False, na_exceptions={'my-repo'}) == ':x:'
+    @staticmethod
+    def test_no_repo_name_ignores_exceptions() -> None:
+        assert check_or_x(False, na_exceptions={'my-repo'}) == ':x:'  # noqa: FBT003
 
 
 class TestMarkdownOrX:
-    def test_truthy_returns_string(self) -> None:
-        assert markdown_or_x('badge-text', True) == 'badge-text'
+    @staticmethod
+    def test_truthy_returns_string() -> None:
+        assert markdown_or_x('badge-text', True) == 'badge-text'  # noqa: FBT003
 
-    def test_falsy_returns_x(self) -> None:
-        assert markdown_or_x('badge-text', False) == ':x:'
+    @staticmethod
+    def test_falsy_returns_x() -> None:
+        assert markdown_or_x('badge-text', False) == ':x:'  # noqa: FBT003
 
-    def test_empty_string_returns_x(self) -> None:
+    @staticmethod
+    def test_empty_string_returns_x() -> None:
         assert markdown_or_x('badge-text', '') == ':x:'
 
 
 class TestGenerateMarkdownTable:
-    def test_simple_table(self) -> None:
+    @staticmethod
+    def test_simple_table() -> None:
         rows = [('A', 'B'), ('1', '2'), ('3', '4')]
         result = generate_markdown_table(rows)
         lines = result.split('\n')
@@ -54,7 +62,8 @@ class TestGenerateMarkdownTable:
         assert lines[2] == '|1|2|'
         assert lines[3] == '|3|4|'
 
-    def test_single_row(self) -> None:
+    @staticmethod
+    def test_single_row() -> None:
         rows = [('Header',)]
         result = generate_markdown_table(rows)
         assert '|Header|' in result
@@ -62,26 +71,30 @@ class TestGenerateMarkdownTable:
 
 
 class TestGithubPagesStatusMarkdown:
-    def test_legacy_pages(self, config: UltraTodoConfig) -> None:
+    @staticmethod
+    def test_legacy_pages(config: UltraTodoConfig) -> None:
         repo = make_repo(name='my-proj')
         project = Project(config=config, name='my-proj', repo=repo, legacy_pages=True)
         result = github_pages_status_markdown(project)
         assert 'my-proj' in result
         assert 'pages-build-deployment' in result
 
-    def test_pages_in_ci(self, config: UltraTodoConfig) -> None:
+    @staticmethod
+    def test_pages_in_ci(config: UltraTodoConfig) -> None:
         repo = make_repo(name='my-proj')
         project = Project(config=config, name='my-proj', repo=repo, pages_in_ci=True)
         result = github_pages_status_markdown(project)
         assert 'pages.yml' in result
         assert 'my-proj' in result
 
-    def test_no_pages(self, config: UltraTodoConfig) -> None:
+    @staticmethod
+    def test_no_pages(config: UltraTodoConfig) -> None:
         repo = make_repo(name='my-proj')
         project = Project(config=config, name='my-proj', repo=repo)
         assert github_pages_status_markdown(project) == ':x:'
 
-    def test_gitlab_with_pages_in_ci(self, config: UltraTodoConfig) -> None:
+    @staticmethod
+    def test_gitlab_with_pages_in_ci(config: UltraTodoConfig) -> None:
         repo = make_repo(name='my-proj',
                          provider_type='gitlab',
                          html_url='https://gitlab.com/user/my-proj',
@@ -91,7 +104,8 @@ class TestGithubPagesStatusMarkdown:
         assert 'pipeline.svg' in result
         assert '/-/pages' in result
 
-    def test_gitlab_with_has_pages(self, config: UltraTodoConfig) -> None:
+    @staticmethod
+    def test_gitlab_with_has_pages(config: UltraTodoConfig) -> None:
         repo = make_repo(name='my-proj',
                          provider_type='gitlab',
                          html_url='https://gitlab.com/user/my-proj',
@@ -102,7 +116,8 @@ class TestGithubPagesStatusMarkdown:
         assert 'pipeline.svg' in result
         assert '/-/pages' in result
 
-    def test_gitlab_no_pages(self, config: UltraTodoConfig) -> None:
+    @staticmethod
+    def test_gitlab_no_pages(config: UltraTodoConfig) -> None:
         repo = make_repo(name='my-proj',
                          provider_type='gitlab',
                          html_url='https://gitlab.com/user/my-proj',
