@@ -88,7 +88,12 @@ def github_pages_status_markdown(project: Project) -> str:
     str
         A Markdown badge string, or ``:x:`` if no pages are configured.
     """
-    u = project.config.github_username
+    u = project.owner_login
+    if project.repo['provider_type'] == 'gitlab':
+        if project.pages_in_ci or project.has_pages:
+            return (f'[![GitLab Pages]({project.html_url}/badges/{project.default_branch}/'
+                    f'pipeline.svg)]({project.html_url}/-/pages)')
+        return ':x:'
     if project.legacy_pages:
         return project.config.github_pages_badge_template % {
             'github_username': u,
@@ -96,6 +101,6 @@ def github_pages_status_markdown(project: Project) -> str:
             'project_name': project.name
         }
     if project.pages_in_ci:
-        return (f'[![GitHub Pages](https://github.com/{u}/{project.name}/actions/workflows/'
+        return (f'[![GitHub Pages]({project.html_url}/actions/workflows/'
                 f'pages.yml/badge.svg)](https://{u.lower()}.github.io/{project.name}/)')
     return ':x:'

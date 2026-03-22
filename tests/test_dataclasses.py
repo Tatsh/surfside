@@ -66,6 +66,14 @@ class TestProjectProperties:
     def test_type(self, project: Project) -> None:
         assert project.type == 'python'
 
+    def test_provider_type(self, project: Project) -> None:
+        assert project.provider_type == 'github'
+
+    def test_provider_type_gitlab(self, config: UltraTodoConfig) -> None:
+        repo = make_repo(provider_type='gitlab')
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.provider_type == 'gitlab'
+
     def test_hash(self, project: Project) -> None:
         assert hash(project) == hash('https://github.com/Tatsh/test-repo')
 

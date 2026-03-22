@@ -3,15 +3,25 @@ from __future__ import annotations
 
 from typing import Any, Literal, TypeAlias, TypedDict
 
-__all__ = ('ProjectType', 'ReadTheDocsInfo', 'Repo', 'RepoOwner')
+__all__ = ('ProjectType', 'ProviderType', 'ReadTheDocsInfo', 'Repo', 'RepoOwner')
 
 
 class RepoOwner(TypedDict):
     """Repository owner."""
     login: str
+    """Owner login name."""
 
 
 ProjectType: TypeAlias = Literal['python', 'c', 'c++', 'lua', 'typescript', 'swift', 'other']
+"""Supported project types.
+
+:meta hide-value:
+"""
+ProviderType: TypeAlias = Literal['github', 'github-enterprise', 'gitlab']
+"""Supported provider types.
+
+:meta hide-value:
+"""
 
 
 class Repo(TypedDict):
@@ -40,8 +50,13 @@ class Repo(TypedDict):
     """Open issues count."""
     owner: RepoOwner
     """Repository owner information."""
+    project_id: str
+    """Provider-specific project identifier (e.g. 'owner/name' for GitHub, numeric ID for GitLab).
+    """
     project_type: ProjectType
     """Project type (e.g., 'python', 'node')."""
+    provider_type: ProviderType
+    """Provider type that sourced this repository."""
     pushed_at: str
     """Last pushed date."""
     size: int

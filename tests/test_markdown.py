@@ -80,3 +80,32 @@ class TestGithubPagesStatusMarkdown:
         repo = make_repo(name='my-proj')
         project = Project(config=config, name='my-proj', repo=repo)
         assert github_pages_status_markdown(project) == ':x:'
+
+    def test_gitlab_with_pages_in_ci(self, config: UltraTodoConfig) -> None:
+        repo = make_repo(name='my-proj',
+                         provider_type='gitlab',
+                         html_url='https://gitlab.com/user/my-proj',
+                         default_branch='main')
+        project = Project(config=config, name='my-proj', repo=repo, pages_in_ci=True)
+        result = github_pages_status_markdown(project)
+        assert 'pipeline.svg' in result
+        assert '/-/pages' in result
+
+    def test_gitlab_with_has_pages(self, config: UltraTodoConfig) -> None:
+        repo = make_repo(name='my-proj',
+                         provider_type='gitlab',
+                         html_url='https://gitlab.com/user/my-proj',
+                         default_branch='main',
+                         has_pages=True)
+        project = Project(config=config, name='my-proj', repo=repo)
+        result = github_pages_status_markdown(project)
+        assert 'pipeline.svg' in result
+        assert '/-/pages' in result
+
+    def test_gitlab_no_pages(self, config: UltraTodoConfig) -> None:
+        repo = make_repo(name='my-proj',
+                         provider_type='gitlab',
+                         html_url='https://gitlab.com/user/my-proj',
+                         default_branch='main')
+        project = Project(config=config, name='my-proj', repo=repo)
+        assert github_pages_status_markdown(project) == ':x:'

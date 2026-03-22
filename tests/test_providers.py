@@ -1,0 +1,614 @@
+"""Tests for ultra_todo.providers."""
+from __future__ import annotations
+
+from base64 import b64encode
+from http import HTTPStatus
+from typing import TYPE_CHECKING
+
+from ultra_todo.providers import (
+    GitHubProvider,
+    GitLabProvider,
+    ProviderConfig,
+)
+
+if TYPE_CHECKING:
+    from requests_mock import Mocker
+
+
+class TestGitHubProviderProperties:
+    def test_public_github(self) -> None:
+        cfg = ProviderConfig(type='github', username='user', token='tok')
+        p = GitHubProvider(cfg)
+        assert p.provider_type == 'github'
+        assert p.web_base_url == 'https://github.com'
+        assert p.api_base_url == 'https://api.github.com'
+        assert p.username == 'user'
+
+    def test_enterprise_github(self) -> None:
+        cfg = ProviderConfig(type='github-enterprise',
+                             username='user',
+                             token='tok',
+                             base_url='https://github.example.com/api/v3')
+        p = GitHubProvider(cfg)
+        assert p.provider_type == 'github-enterprise'
+        assert p.web_base_url == 'https://github.example.com'
+        assert p.api_base_url == 'https://github.example.com/api/v3'
+
+    def test_enterprise_github_without_api_suffix(self) -> None:
+        cfg = ProviderConfig(type='github-enterprise',
+                             username='user',
+                             token='tok',
+                             base_url='https://github.example.com')
+        p = GitHubProvider(cfg)
+        assert p.api_base_url == 'https://github.example.com/api/v3'
+
+    def test_session_headers(self) -> None:
+        cfg = ProviderConfig(type='github', username='user', token='my-token')
+        p = GitHubProvider(cfg)
+        assert p.session.headers['Authorization'] == 'token my-token'
+        assert 'X-GitHub-Api-Version' in p.session.headers
+
+
+class TestGitHubProviderFileOps:
+    def _make_provider(self) -> GitHubProvider:
+        cfg = ProviderConfig(type='github', username='Tatsh', token='tok')
+        return GitHubProvider(cfg)
+
+    def _make_repo(self) -> dict[str, object]:
+        return {
+            'archived': False,
+            'contents_url': 'https://api.github.com/repos/Tatsh/test/contents/{+path}',
+            'default_branch': 'master',
+            'fork': False,
+            'forks_count': 0,
+            'has_issues': True,
+            'has_pages': False,
+            'html_url': 'https://github.com/Tatsh/test',
+            'license': None,
+            'name': 'test',
+            'open_issues_count': 0,
+            'owner': {
+                'login': 'Tatsh'
+            },
+            'project_id': 'Tatsh/test',
+            'project_type': 'python',
+            'provider_type': 'github',
+            'pushed_at': '2025-01-01T00:00:00Z',
+            'size': 100,
+            'stargazers_count': 0,
+            'tags_url': 'https://api.github.com/repos/Tatsh/test/tags',
+            'watchers_count': 0,
+        }
+
+    def test_file_exists_true(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/pyproject.toml',
+                          status_code=HTTPStatus.OK)
+        assert p.file_exists(repo, 'pyproject.toml') is True  # type: ignore[arg-type]
+
+    def test_file_exists_false(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/pyproject.toml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert p.file_exists(repo, 'pyproject.toml') is False  # type: ignore[arg-type]
+
+    def test_get_file_content_base64(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        content = b64encode(b'hello world').decode()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/README.md',
+                          json={
+                              'encoding': 'base64',
+                              'content': content
+                          })
+        assert p.get_file_content(repo, 'README.md') == b'hello world'  # type: ignore[arg-type]
+
+    def test_get_file_content_not_found(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/missing',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert p.get_file_content(repo, 'missing') is None  # type: ignore[arg-type]
+
+    def test_get_coveralls_data_ok(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://coveralls.io/github/Tatsh/test.json',
+                          json={'covered_percent': 90})
+        result = p.get_coveralls_data(repo)  # type: ignore[arg-type]
+        assert result is not None
+        assert result['covered_percent'] == 90
+
+    def test_get_coveralls_data_not_found(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://coveralls.io/github/Tatsh/test.json',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert p.get_coveralls_data(repo) is None  # type: ignore[arg-type]
+
+    def test_get_pages_info_no_pages(self) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        assert p.get_pages_info(repo) is None  # type: ignore[arg-type]
+
+    def test_get_pages_info_with_pages(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        repo['has_pages'] = True
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/pages',
+                          json={'build_type': 'legacy'})
+        result = p.get_pages_info(repo)  # type: ignore[arg-type]
+        assert result is not None
+        assert result['build_type'] == 'legacy'
+
+    def test_detect_project_type_wiswa(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        content = b64encode(b"project_type: 'typescript',").decode()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/.wiswa.jsonnet',
+                          json={
+                              'encoding': 'base64',
+                              'content': content
+                          })
+        assert p.detect_project_type(repo) == 'typescript'  # type: ignore[arg-type]
+
+    def test_detect_project_type_no_wiswa(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/.wiswa.jsonnet',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert p.detect_project_type(repo) == 'other'  # type: ignore[arg-type]
+
+    def test_ci_workflow_exists(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get(
+            'https://api.github.com/repos/Tatsh/test/contents/.github/workflows/qa.yml',
+            status_code=HTTPStatus.OK)
+        assert p.ci_workflow_exists(repo, 'qa') is True  # type: ignore[arg-type]
+
+
+class TestGitLabProviderProperties:
+    def test_public_gitlab(self) -> None:
+        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
+        p = GitLabProvider(cfg)
+        assert p.provider_type == 'gitlab'
+        assert p.web_base_url == 'https://gitlab.com'
+        assert p.api_base_url == 'https://gitlab.com/api/v4'
+
+    def test_self_hosted_gitlab(self) -> None:
+        cfg = ProviderConfig(type='gitlab',
+                             username='user',
+                             token='tok',
+                             base_url='https://gitlab.example.com')
+        p = GitLabProvider(cfg)
+        assert p.web_base_url == 'https://gitlab.example.com'
+        assert p.api_base_url == 'https://gitlab.example.com/api/v4'
+
+    def test_session_headers(self) -> None:
+        cfg = ProviderConfig(type='gitlab', username='user', token='my-token')
+        p = GitLabProvider(cfg)
+        assert p.session.headers['Private-Token'] == 'my-token'
+
+
+class TestGitLabProviderIterRepos:
+    def test_yields_normalised_repo(self, requests_mock: Mocker) -> None:
+        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
+        p = GitLabProvider(cfg)
+        requests_mock.get('https://gitlab.com/api/v4/projects', [
+            {
+                'json': [{
+                    'id': 42,
+                    'path': 'my-proj',
+                    'web_url': 'https://gitlab.com/user/my-proj',
+                    'archived': False,
+                    'default_branch': 'main',
+                    'namespace': {
+                        'path': 'user'
+                    },
+                    'forks_count': 1,
+                    'star_count': 5,
+                    'open_issues_count': 2,
+                    'last_activity_at': '2025-06-01T00:00:00Z',
+                }]
+            },
+            {
+                'json': []
+            },
+        ])
+        wiswa_url = ('https://gitlab.com/api/v4/projects/42/repository/files/'
+                     '.wiswa.jsonnet?ref=main')
+        requests_mock.get(wiswa_url, status_code=HTTPStatus.NOT_FOUND)
+        repos = list(p.iter_repos())
+        assert len(repos) == 1
+        repo = repos[0]
+        assert repo['name'] == 'my-proj'
+        assert repo['provider_type'] == 'gitlab'
+        assert repo['html_url'] == 'https://gitlab.com/user/my-proj'
+        assert repo['project_id'] == '42'
+        assert repo['stargazers_count'] == 5
+        assert repo['fork'] is False
+
+    def test_empty_page_stops(self, requests_mock: Mocker) -> None:
+        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
+        p = GitLabProvider(cfg)
+        requests_mock.get('https://gitlab.com/api/v4/projects', json=[])
+        repos = list(p.iter_repos())
+        assert len(repos) == 0
+
+
+class TestGitLabProviderFileOps:
+    def _make_provider(self) -> GitLabProvider:
+        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
+        return GitLabProvider(cfg)
+
+    def _make_repo(self) -> dict[str, object]:
+        return {
+            'archived': False,
+            'contents_url': 'https://gitlab.com/api/v4/projects/42/repository/files/{+path}',
+            'default_branch': 'main',
+            'fork': False,
+            'forks_count': 0,
+            'has_issues': True,
+            'has_pages': False,
+            'html_url': 'https://gitlab.com/user/test',
+            'license': None,
+            'name': 'test',
+            'open_issues_count': 0,
+            'owner': {
+                'login': 'user'
+            },
+            'project_id': '42',
+            'project_type': 'other',
+            'provider_type': 'gitlab',
+            'pushed_at': '2025-01-01T00:00:00Z',
+            'size': 0,
+            'stargazers_count': 0,
+            'tags_url': 'https://gitlab.com/api/v4/projects/42/repository/tags',
+            'watchers_count': 0,
+        }
+
+    def test_file_exists(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.head(
+            'https://gitlab.com/api/v4/projects/42/repository/files/pyproject.toml?ref=main',
+            status_code=HTTPStatus.OK)
+        assert p.file_exists(repo, 'pyproject.toml') is True  # type: ignore[arg-type]
+
+    def test_get_file_content(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        content = b64encode(b'hello').decode()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/repository/files/README.md?ref=main',
+            json={
+                'encoding': 'base64',
+                'content': content
+            })
+        assert p.get_file_content(repo, 'README.md') == b'hello'  # type: ignore[arg-type]
+
+    def test_ci_workflow_exists_checks_gitlab_ci(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.head(
+            'https://gitlab.com/api/v4/projects/42/repository/files/.gitlab-ci.yml?ref=main',
+            status_code=HTTPStatus.OK)
+        assert p.ci_workflow_exists(repo, 'qa') is True  # type: ignore[arg-type]
+        assert p.ci_workflow_exists(repo, 'tests') is True  # type: ignore[arg-type]
+
+    def test_get_coveralls_data_returns_none(self) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        assert p.get_coveralls_data(repo) is None  # type: ignore[arg-type]
+
+    def test_get_tags(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/repository/tags',
+                          json=[{
+                              'name': 'v1.0.0'
+                          }])
+        tags = p.get_tags(repo)  # type: ignore[arg-type]
+        assert len(tags) == 1
+        assert tags[0]['name'] == 'v1.0.0'
+
+
+class TestGitHubProviderGetTags:
+    def _make_provider(self) -> GitHubProvider:
+        cfg = ProviderConfig(type='github', username='Tatsh', token='tok')
+        return GitHubProvider(cfg)
+
+    def _make_repo(self) -> dict[str, object]:
+        return {
+            'archived': False,
+            'contents_url': 'https://api.github.com/repos/Tatsh/test/contents/{+path}',
+            'default_branch': 'master',
+            'fork': False,
+            'forks_count': 0,
+            'has_issues': True,
+            'has_pages': False,
+            'html_url': 'https://github.com/Tatsh/test',
+            'license': None,
+            'name': 'test',
+            'open_issues_count': 0,
+            'owner': {
+                'login': 'Tatsh'
+            },
+            'project_id': 'Tatsh/test',
+            'project_type': 'python',
+            'provider_type': 'github',
+            'pushed_at': '2025-01-01T00:00:00Z',
+            'size': 100,
+            'stargazers_count': 0,
+            'tags_url': 'https://api.github.com/repos/Tatsh/test/tags',
+            'watchers_count': 0,
+        }
+
+    def test_get_tags_returns_list(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/tags',
+                          json=[{
+                              'name': 'v1.0.0'
+                          }, {
+                              'name': 'v0.1.0'
+                          }])
+        tags = p.get_tags(repo)  # type: ignore[arg-type]
+        assert len(tags) == 2
+        assert tags[0]['name'] == 'v1.0.0'
+
+    def test_can_get_tags_true(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/tags', status_code=HTTPStatus.OK)
+        assert p.can_get_tags(repo) is True  # type: ignore[arg-type]
+
+    def test_can_get_tags_false_on_451(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/tags',
+                          status_code=HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS)
+        assert p.can_get_tags(repo) is False  # type: ignore[arg-type]
+
+    def test_get_file_content_non_base64(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/file.txt',
+                          json={
+                              'encoding': 'utf-8',
+                              'content': 'plain text'
+                          })
+        assert p.get_file_content(repo, 'file.txt') == b'plain text'  # type: ignore[arg-type]
+
+    def test_get_pages_info_api_error(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        repo['has_pages'] = True
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/pages',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert p.get_pages_info(repo) is None  # type: ignore[arg-type]
+
+
+class TestGitLabProviderCanGetTags:
+    def _make_provider(self) -> GitLabProvider:
+        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
+        return GitLabProvider(cfg)
+
+    def _make_repo(self) -> dict[str, object]:
+        return {
+            'archived': False,
+            'contents_url': 'https://gitlab.com/api/v4/projects/42/repository/files/{+path}',
+            'default_branch': 'main',
+            'fork': False,
+            'forks_count': 0,
+            'has_issues': True,
+            'has_pages': False,
+            'html_url': 'https://gitlab.com/user/test',
+            'license': None,
+            'name': 'test',
+            'open_issues_count': 0,
+            'owner': {
+                'login': 'user'
+            },
+            'project_id': '42',
+            'project_type': 'other',
+            'provider_type': 'gitlab',
+            'pushed_at': '2025-01-01T00:00:00Z',
+            'size': 0,
+            'stargazers_count': 0,
+            'tags_url': 'https://gitlab.com/api/v4/projects/42/repository/tags',
+            'watchers_count': 0,
+        }
+
+    def test_can_get_tags_true(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/repository/tags',
+                          status_code=HTTPStatus.OK)
+        assert p.can_get_tags(repo) is True  # type: ignore[arg-type]
+
+    def test_can_get_tags_false_on_451(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/repository/tags',
+                          status_code=HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS)
+        assert p.can_get_tags(repo) is False  # type: ignore[arg-type]
+
+    def test_file_exists_false(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.head(
+            'https://gitlab.com/api/v4/projects/42/repository/files/missing.txt?ref=main',
+            status_code=HTTPStatus.NOT_FOUND)
+        assert p.file_exists(repo, 'missing.txt') is False  # type: ignore[arg-type]
+
+    def test_get_file_content_not_found(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/repository/files/missing.txt?ref=main',
+            status_code=HTTPStatus.NOT_FOUND)
+        assert p.get_file_content(repo, 'missing.txt') is None  # type: ignore[arg-type]
+
+    def test_get_file_content_non_base64(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/repository/files/file.txt?ref=main',
+            json={
+                'encoding': 'utf-8',
+                'content': 'plain text'
+            })
+        assert p.get_file_content(repo, 'file.txt') == b'plain text'  # type: ignore[arg-type]
+
+    def test_get_pages_info_ok(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/pages',
+                          json={'url': 'https://user.gitlab.io/test'})
+        result = p.get_pages_info(repo)  # type: ignore[arg-type]
+        assert result is not None
+        assert result['url'] == 'https://user.gitlab.io/test'
+
+    def test_get_pages_info_error(self, requests_mock: Mocker) -> None:
+        p = self._make_provider()
+        repo = self._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/pages',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert p.get_pages_info(repo) is None  # type: ignore[arg-type]
+
+
+class TestGitLabProviderIterReposExtended:
+    def test_with_license(self, requests_mock: Mocker) -> None:
+        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
+        p = GitLabProvider(cfg)
+        requests_mock.get('https://gitlab.com/api/v4/projects', [
+            {
+                'json': [{
+                    'id': 42,
+                    'path': 'my-proj',
+                    'web_url': 'https://gitlab.com/user/my-proj',
+                    'archived': False,
+                    'default_branch': 'main',
+                    'namespace': {
+                        'path': 'user'
+                    },
+                    'forks_count': 0,
+                    'star_count': 0,
+                    'open_issues_count': 0,
+                    'last_activity_at': '2025-06-01T00:00:00Z',
+                    'license': {
+                        'key': 'MIT'
+                    },
+                }]
+            },
+            {
+                'json': []
+            },
+        ])
+        wiswa_url = ('https://gitlab.com/api/v4/projects/42/repository/files/'
+                     '.wiswa.jsonnet?ref=main')
+        requests_mock.get(wiswa_url, status_code=HTTPStatus.NOT_FOUND)
+        repos = list(p.iter_repos())
+        assert len(repos) == 1
+        assert repos[0]['license'] == {'spdx_id': 'MIT'}
+
+    def test_forked_project(self, requests_mock: Mocker) -> None:
+        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
+        p = GitLabProvider(cfg)
+        requests_mock.get('https://gitlab.com/api/v4/projects', [
+            {
+                'json': [{
+                    'id': 42,
+                    'path': 'forked-proj',
+                    'web_url': 'https://gitlab.com/user/forked-proj',
+                    'archived': False,
+                    'default_branch': 'main',
+                    'namespace': {
+                        'path': 'user'
+                    },
+                    'forks_count': 0,
+                    'star_count': 0,
+                    'open_issues_count': 0,
+                    'last_activity_at': '2025-06-01T00:00:00Z',
+                    'forked_from_project': {
+                        'id': 1
+                    },
+                }]
+            },
+            {
+                'json': []
+            },
+        ])
+        wiswa_url = ('https://gitlab.com/api/v4/projects/42/repository/files/'
+                     '.wiswa.jsonnet?ref=main')
+        requests_mock.get(wiswa_url, status_code=HTTPStatus.NOT_FOUND)
+        repos = list(p.iter_repos())
+        assert len(repos) == 1
+        assert repos[0]['fork'] is True
+
+
+class TestGitLabBadges:
+    """Test that GitLab repos produce correct badge markdown."""
+    def test_qa_badge_gitlab(self) -> None:
+        from conftest import make_repo
+        from ultra_todo.dataclasses import Project, UltraTodoConfig
+        config = UltraTodoConfig(coverage_exceptions=set(),
+                                 docs_exceptions=set(),
+                                 exclusions=set(),
+                                 fork_exceptions=set(),
+                                 man_exceptions=set(),
+                                 npm_publish_exceptions=set(),
+                                 python_exceptions=set(),
+                                 rtd_mapping={},
+                                 tags_exceptions=set(),
+                                 tests_exceptions=set())
+        repo = make_repo(provider_type='gitlab',
+                         html_url='https://gitlab.com/user/proj',
+                         default_branch='main')
+        project = Project(config=config, name='proj', repo=repo, has_qa_yml=True)
+        assert 'pipeline.svg' in project.qa_badge_uri
+        assert '/-/pipelines' in project.qa_badge_markdown
+
+    def test_tests_badge_gitlab(self) -> None:
+        from conftest import make_repo
+        from ultra_todo.dataclasses import Project, UltraTodoConfig
+        config = UltraTodoConfig(coverage_exceptions=set(),
+                                 docs_exceptions=set(),
+                                 exclusions=set(),
+                                 fork_exceptions=set(),
+                                 man_exceptions=set(),
+                                 npm_publish_exceptions=set(),
+                                 python_exceptions=set(),
+                                 rtd_mapping={},
+                                 tags_exceptions=set(),
+                                 tests_exceptions=set())
+        repo = make_repo(provider_type='gitlab',
+                         html_url='https://gitlab.com/user/proj',
+                         default_branch='main')
+        project = Project(config=config, name='proj', repo=repo, tests_in_ci=True)
+        assert 'pipeline.svg' in project.tests_badge_uri
+        assert '/-/pipelines' in project.tests_badge_markdown
+
+    def test_coverage_badge_gitlab(self) -> None:
+        from conftest import make_repo
+        from ultra_todo.dataclasses import Project, UltraTodoConfig
+        config = UltraTodoConfig(coverage_exceptions=set(),
+                                 docs_exceptions=set(),
+                                 exclusions=set(),
+                                 fork_exceptions=set(),
+                                 man_exceptions=set(),
+                                 npm_publish_exceptions=set(),
+                                 python_exceptions=set(),
+                                 rtd_mapping={},
+                                 tags_exceptions=set(),
+                                 tests_exceptions=set())
+        repo = make_repo(provider_type='gitlab',
+                         html_url='https://gitlab.com/user/proj',
+                         default_branch='main')
+        project = Project(config=config, name='proj', repo=repo, coveralls={'covered_percent': 80})
+        assert 'coverage.svg' in project.coverage_badge_markdown
+        assert '/-/pipelines' in project.coverage_badge_markdown

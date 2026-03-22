@@ -1,7 +1,7 @@
 """Data classes for ultra-todo."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 __all__ = ('Project', 'UltraTodoConfig', 'project_is_stubs_only')
 
@@ -11,6 +11,7 @@ from typing_extensions import override
 
 if TYPE_CHECKING:
 
+    from .providers import ProviderConfig
     from .typing import ReadTheDocsInfo, Repo
 
 
@@ -36,8 +37,6 @@ def project_is_stubs_only(repo: Repo, name: str) -> bool:
 @dataclass
 class UltraTodoConfig:
     """Configuration for ``UltraTodo``."""
-    github_username: str
-    """GitHub username whose repositories are tracked."""
     coverage_exceptions: set[str]
     """Projects not required to have coverage."""
     docs_exceptions: set[str]
@@ -58,6 +57,12 @@ class UltraTodoConfig:
     """Projects not required to have tags."""
     tests_exceptions: set[str]
     """Projects not required to have tests."""
+    github_username: str = ''
+    """GitHub username whose repositories are tracked.
+
+    Deprecated: use ``providers`` instead. Kept for backward compatibility — when set and
+    ``providers`` is empty, a single GitHub provider is created automatically.
+    """
     github_pages_badge_template: str = (
         '[![pages-build-deployment](https://github.com/%(github_username)s/%(project_name)s/actions/'
         'workflows/pages/pages-build-deployment/badge.svg)](https://%(lower_github_username)s.github.io/'
@@ -67,6 +72,8 @@ class UltraTodoConfig:
 
     Must have references to ``github_username``, ``project_name``, and ``lower_github_username``.
     """
+    providers: list[ProviderConfig] = field(default_factory=list)
+    """List of provider configurations. When empty, falls back to ``github_username``."""
     requests_timeout: int = 10
     """Timeout for HTTP requests."""
 
@@ -173,6 +180,11 @@ class Project:
         return self.repo['owner']['login']
 
     @property
+    def provider_type(self) -> str:
+        """Get the provider type."""
+        return self.repo['provider_type']
+
+    @property
     def covered_percent(self) -> int | None:
         """Get the covered percent from coveralls data."""
         if self.coveralls:
@@ -180,29 +192,36 @@ class Project:
         return None
 
     @property
+    def _badge_username(self) -> str:
+        return self.repo['owner']['login']
+
+    @property
     def qa_badge_uri(self) -> str:
         """Get the QA badge URI."""
         if not self.has_qa_yml:
             return ''
-        u = self.config.github_username
-        return f'https://github.com/{u}/{self.name}/actions/workflows/qa.yml/badge.svg'
+        if self.repo['provider_type'] == 'gitlab':
+            return f'{self.html_url}/badges/{self.default_branch}/pipeline.svg'
+        return f'{self.html_url}/actions/workflows/qa.yml/badge.svg'
 
     @property
     def qa_badge_markdown(self) -> str:
         """Get the QA badge markdown."""
         if not self.has_qa_yml:
             return ''
-        u = self.config.github_username
-        return (f'[![QA]({self.qa_badge_uri})](https://github.com/{u}/{self.name}/'
-                f'actions/workflows/qa.yml)')
+        if self.repo['provider_type'] == 'gitlab':
+            return (f'[![Pipeline]({self.qa_badge_uri})]'
+                    f'({self.html_url}/-/pipelines)')
+        return f'[![QA]({self.qa_badge_uri})]({self.html_url}/actions/workflows/qa.yml)'
 
     @property
     def tests_badge_uri(self) -> str:
         """Get the tests badge URI."""
         if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return ''
-        u = self.config.github_username
-        return f'https://github.com/{u}/{self.name}/actions/workflows/tests.yml/badge.svg'
+        if self.repo['provider_type'] == 'gitlab':
+            return f'{self.html_url}/badges/{self.default_branch}/pipeline.svg'
+        return f'{self.html_url}/actions/workflows/tests.yml/badge.svg'
 
     @property
     def tests_badge_markdown(self) -> str:
@@ -211,9 +230,10 @@ class Project:
             return ''
         if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return 'n/a'
-        u = self.config.github_username
-        return (f'[![Tests]({self.tests_badge_uri})](https://github.com/{u}/{self.name}/'
-                f'actions/workflows/tests.yml)')
+        if self.repo['provider_type'] == 'gitlab':
+            return (f'[![Pipeline]({self.tests_badge_uri})]'
+                    f'({self.html_url}/-/pipelines)')
+        return f'[![Tests]({self.tests_badge_uri})]({self.html_url}/actions/workflows/tests.yml)'
 
     @property
     def score(self) -> int:
@@ -236,7 +256,10 @@ class Project:
                 or self.name in self.config.coverage_exceptions
                 or project_is_stubs_only(self.repo, self.name)):
             return 'n/a'
-        u = self.config.github_username
+        if self.repo['provider_type'] == 'gitlab':
+            return (f'[![Coverage]({self.html_url}/badges/{self.default_branch}/coverage.svg)]'
+                    f'({self.html_url}/-/pipelines)')
+        u = self._badge_username
         return (f'[![Coverage Status](https://coveralls.io/repos/github/{u}/'
                 f'{self.name}/badge.svg?branch=master)](https://coveralls.io/github/{u}/'
                 f'{self.name}?branch={self.default_branch})')
@@ -245,9 +268,10 @@ class Project:
     def rtd_badge_markdown(self) -> str:
         """Get the ReadTheDocs badge markdown."""
         if not self.is_python or project_is_stubs_only(self.repo, self.name):
+            u = self._badge_username
             return self.config.github_pages_badge_template % {
-                'github_username': self.config.github_username,
-                'lower_github_username': self.config.github_username.lower(),
+                'github_username': u,
+                'lower_github_username': u.lower(),
                 'project_name': self.name
             }
         name = self.config.rtd_mapping.get(self.name, self.name)

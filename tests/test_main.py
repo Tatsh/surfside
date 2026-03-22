@@ -126,3 +126,74 @@ def test_main_runs_formatters(mocker: MockerFixture, runner: CliRunner, tmp_path
     calls = [c[0][0] for c in mock_run.call_args_list]
     assert any('markdownlint-cli2' in cmd for cmd in calls)
     assert any('prettier' in cmd for cmd in calls)
+
+
+class TestMainWithProviders:
+    def test_with_providers_skips_gh_token(self, mocker: MockerFixture, runner: CliRunner,
+                                           tmp_path: Path) -> None:
+        config_dir = tmp_path / 'config'
+        config_dir.mkdir()
+        config_file = config_dir / 'config.toml'
+        config_file.write_text(
+            '[tool.ultra-todo]\n'
+            'github_username = "Tatsh"\n'
+            'coverage_exceptions = []\n'
+            'docs_exceptions = []\n'
+            'exclusions = []\n'
+            'fork_exceptions = []\n'
+            'man_exceptions = []\n'
+            'npm_publish_exceptions = []\n'
+            'python_exceptions = []\n'
+            'tags_exceptions = []\n'
+            'tests_exceptions = []\n'
+            '\n'
+            '[tool.ultra-todo.rtd_mapping]\n'
+            '\n'
+            '[[tool.ultra-todo.providers]]\n'
+            'type = "github"\n'
+            'username = "Tatsh"\n'
+            'token_service = "gh-svc"\n',
+            encoding='utf-8',
+        )
+        mocker.patch('ultra_todo.main.setup_logging')
+        mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
+        mocker.patch('ultra_todo.main.keyring.get_password',
+                     side_effect=lambda service, _: {
+                         'gh-svc': 'gh-token',
+                         'readthedocs': 'rtd-token',
+                     }.get(service))
+        mocker.patch('ultra_todo.main.sp.run')
+        mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
+        mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
+        output_file = tmp_path / 'TABLE.md'
+        result = runner.invoke(main, [str(output_file)])
+        assert result.exit_code == 0
+
+    def test_no_github_username_no_token(self, mocker: MockerFixture, runner: CliRunner,
+                                         tmp_path: Path) -> None:
+        config_dir = tmp_path / 'config'
+        config_dir.mkdir()
+        config_file = config_dir / 'config.toml'
+        config_file.write_text(
+            '[tool.ultra-todo]\n'
+            'github_username = ""\n'
+            'coverage_exceptions = []\n'
+            'docs_exceptions = []\n'
+            'exclusions = []\n'
+            'fork_exceptions = []\n'
+            'man_exceptions = []\n'
+            'npm_publish_exceptions = []\n'
+            'python_exceptions = []\n'
+            'tags_exceptions = []\n'
+            'tests_exceptions = []\n'
+            '\n'
+            '[tool.ultra-todo.rtd_mapping]\n',
+            encoding='utf-8',
+        )
+        mocker.patch('ultra_todo.main.setup_logging')
+        mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
+        mocker.patch('ultra_todo.main.keyring.get_password', return_value=None)
+        mocker.patch('ultra_todo.main.sp.run')
+        output_file = tmp_path / 'TABLE.md'
+        result = runner.invoke(main, [str(output_file)])
+        assert result.exit_code != 0

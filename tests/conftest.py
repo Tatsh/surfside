@@ -65,7 +65,9 @@ def make_repo(**overrides: object) -> Repo:
         'owner': {
             'login': 'Tatsh'
         },
+        'project_id': f'Tatsh/{name}',
         'project_type': 'python',
+        'provider_type': 'github',
         'pushed_at': '2025-01-01T00:00:00Z',
         'size': 1024,
         'stargazers_count': 10,
