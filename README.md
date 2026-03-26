@@ -27,22 +27,6 @@ No description yet.
 
 ## Installation
 
-### Poetry
-
-```shell
-poetry add ultra-todo
-```
-
-### Pip
-
 ```shell
 pip install ultra-todo
-```
-
-## Usage
-
-Add `-d` to show debug logs.
-
-```shell
-ultra-todo
 ```
