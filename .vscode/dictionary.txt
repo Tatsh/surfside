@@ -31,6 +31,7 @@ debugpy
 dialog
 docstrings
 doctrees
+dorny
 dunder
 dvdxchap
 ebuilds
