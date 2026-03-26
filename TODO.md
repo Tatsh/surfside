@@ -127,7 +127,7 @@
   - [x] baldwin
   - [ ] bpmdetect - does not start?
   - [x] clem2itunes
-  - [ ] deltona (zip)
+  - [x] deltona (zip)
   - [x] gendisc
   - [x] gmail-archiver
   - [x] instagram-archiver
@@ -156,7 +156,7 @@
   - [ ] vcrtool
   - [ ] ifup-systemd-resolved
   - [ ] youtube-unofficial
-  - [ ] instagram-archiver
+  - [x] instagram-archiver
   - [ ] mutt-oauth2
   - [ ] installkernel-wsl
   - [ ] ipv6-config-update
