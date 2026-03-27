@@ -8,6 +8,7 @@ from typing import Any
 import dataclasses
 import getpass
 import logging
+import shutil
 import subprocess as sp
 
 from bascom import setup_logging
@@ -117,5 +118,6 @@ def main(output_file: Path, *, debug: bool = False) -> None:
 {table}
 """,
                            encoding='utf-8')
-    sp.run(('yarn', 'markdownlint-cli2', '--fix', str(output_file)), check=False)
-    sp.run(('yarn', 'prettier', '-w', str(output_file)), check=False)
+    if yarn := shutil.which('yarn'):
+        sp.run((yarn, 'markdownlint-cli2', '--fix', str(output_file)), check=False)
+        sp.run((yarn, 'prettier', '-w', str(output_file)), check=False)

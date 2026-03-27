@@ -46,6 +46,7 @@ def _setup_mocks(
                      'tmu-github-api': gh_token,
                      'readthedocs': rtd_token,
                  }.get(service))
+    mocker.patch('ultra_todo.main.shutil.which', return_value='/usr/bin/yarn')
     mocker.patch('ultra_todo.main.sp.run')
     return config_file
 
@@ -119,14 +120,31 @@ def test_main_runs_formatters(mocker: MockerFixture, runner: CliRunner, tmp_path
     _setup_mocks(mocker, tmp_path)
     mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
     mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
+    mock_which = mocker.patch('ultra_todo.main.shutil.which', return_value='/usr/bin/yarn')
     mock_run = mocker.patch('ultra_todo.main.sp.run')
     output_file = tmp_path / 'TABLE.md'
     result = runner.invoke(main, [str(output_file)])
     assert result.exit_code == 0
+    mock_which.assert_called_once_with('yarn')
     assert mock_run.call_count == 2
     calls = [c[0][0] for c in mock_run.call_args_list]
-    assert any('markdownlint-cli2' in cmd for cmd in calls)
-    assert any('prettier' in cmd for cmd in calls)
+    assert calls[0][0] == '/usr/bin/yarn'
+    assert 'markdownlint-cli2' in calls[0]
+    assert calls[1][0] == '/usr/bin/yarn'
+    assert 'prettier' in calls[1]
+
+
+def test_main_skips_formatters_when_yarn_missing(mocker: MockerFixture, runner: CliRunner,
+                                                 tmp_path: Path) -> None:
+    _setup_mocks(mocker, tmp_path)
+    mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
+    mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
+    mocker.patch('ultra_todo.main.shutil.which', return_value=None)
+    mock_run = mocker.patch('ultra_todo.main.sp.run')
+    output_file = tmp_path / 'TABLE.md'
+    result = runner.invoke(main, [str(output_file)])
+    assert result.exit_code == 0
+    mock_run.assert_not_called()
 
 
 def _setup_provider_config(tmp_path: Path,
