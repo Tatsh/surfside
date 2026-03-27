@@ -74,6 +74,27 @@ jobs:
               fi
           done < <(tomlq -r '.project.scripts|to_entries[]|"\(.key) \(.value|split(":")|join(" "))"' pyproject.toml)
         shell: 'bash'
+      - if: (matrix.os == 'windows-latest' || matrix.os == 'windows-11-arm') && secrets.WINDOWS_SIGNING_CERTIFICATE != ''
+        name: 'Sign Windows binaries'
+        env:
+          SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
+          SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
+          TIMESTAMP_URL: ${{ secrets.WINDOWS_TIMESTAMP_URL }}
+        run: |
+          $certBytes = [Convert]::FromBase64String($env:SIGNING_CERT_BASE64)
+          $certPath = Join-Path $env:RUNNER_TEMP 'cert.pfx'
+          [IO.File]::WriteAllBytes($certPath, $certBytes)
+          $timestampArgs = @()
+          if ($env:TIMESTAMP_URL) {
+            $timestampArgs = @('/tr', $env:TIMESTAMP_URL, '/td', 'sha256')
+          }
+          foreach ($exe in (Get-ChildItem -Path dist\*.exe)) {
+            Write-Host "Signing '$($exe.Name)'..."
+            & signtool sign /f $certPath /p $env:SIGNING_PASSWORD @timestampArgs /fd sha256 $exe.FullName
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed for $($exe.Name)" }
+          }
+          Remove-Item $certPath
+        shell: 'pwsh'
       - if: matrix.os == 'windows-latest' || matrix.os == 'windows-11-arm'
         name: 'Test binary'
         run: |
@@ -96,6 +117,49 @@ jobs:
               echo "Testing '${file}'."
               "./${file}" --help
           done
+      - if: (matrix.os == 'macos-latest' || matrix.os == 'macos-15-intel') && secrets.APPLE_SIGNING_CERTIFICATE != ''
+        name: 'Sign and notarize macOS binaries'
+        env:
+          APPLE_CERT_BASE64: ${{ secrets.APPLE_SIGNING_CERTIFICATE }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_SIGNING_PASSWORD }}
+          APPLE_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          cert_path="$RUNNER_TEMP/cert.p12"
+          base64 -d <<<"$APPLE_CERT_BASE64" > "$cert_path"
+          security create-keychain -p '' "$keychain"
+          security set-keychain-settings "$keychain"
+          security unlock-keychain -p '' "$keychain"
+          security import "$cert_path" -k "$keychain" -P "$APPLE_CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S 'apple-tool:,apple:' -k '' "$keychain"
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          for file in dist/*; do
+            if [[ "${file}" == dist/index.*js ]]; then
+              continue
+            fi
+            echo "Signing '${file}'..."
+            codesign --force --options runtime --sign "$APPLE_IDENTITY" --timestamp "$file"
+          done
+          zip_path="$RUNNER_TEMP/notarize.zip"
+          zip -j "$zip_path" dist/*
+          xcrun notarytool submit "$zip_path" \
+            --apple-id "$APPLE_ID_EMAIL" \
+            --password "$APPLE_ID_PASSWORD" \
+            --team-id "$APPLE_TEAM" \
+            --wait
+          for file in dist/*; do
+            if [[ "${file}" == dist/index.*js ]]; then
+              continue
+            fi
+            xcrun stapler staple "$file" || true
+          done
+          rm -f "$cert_path" "$zip_path"
+          security delete-keychain "$keychain"
+        shell: 'bash'
       - name: 'Upload Artifacts'
         uses: 'actions/upload-artifact@v7'
         with:

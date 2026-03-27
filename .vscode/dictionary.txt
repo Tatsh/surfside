@@ -15,6 +15,7 @@ browserchooser
 bsky
 cdrommsf
 clem
+codesign
 colorlog
 commitizen
 conftest
@@ -72,6 +73,7 @@ kdevelop
 kwargs
 kwin
 landesk
+lastexitcode
 launchable
 leveldb
 lextudio
@@ -100,6 +102,7 @@ namedtuples
 ncnn
 netrc
 norecursedirs
+notarytool
 nsis
 numpy
 numpydoc
@@ -135,6 +138,7 @@ setattr
 setpermsdaemon
 shellcheck
 shellformat
+signtool
 snapcraft
 softprops
 soupsieve
@@ -165,6 +169,7 @@ wakatime
 winpbcopy
 winprefs
 wiswa
+xcrun
 xirvik
 yapf
 yapfignore
