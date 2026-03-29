@@ -29,10 +29,10 @@ datatable
 datatables
 dbeaver
 debugpy
+decomp
 dialog
 docstrings
 doctrees
-dorny
 dunder
 dvdxchap
 ebuilds
@@ -69,6 +69,7 @@ itertools
 itunesnp
 jsonnet
 jsonschema
+kasa
 kdevelop
 kwargs
 kwin
@@ -101,6 +102,7 @@ mypy
 namedtuples
 ncnn
 netrc
+noclip
 norecursedirs
 notarytool
 nsis
@@ -155,6 +157,7 @@ tonumber
 torbrowser
 touchid
 tryfirst
+tuya
 ubyte
 udvare
 unattend

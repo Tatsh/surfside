@@ -190,7 +190,7 @@
 - [ ] PyInstaller (must be on releases page)
   - [x] baldwin (zip)
   - [x] clem2itunes
-  - [ ] deltona (zip)
+  - [x] deltona
   - [x] gendisc
   - [x] gmail-archiver
   - [x] instagram-archiver
@@ -269,22 +269,64 @@
 - [ ] tatsh-overlay: package [AnythingLLM server version](https://github.com/Mintplex-Labs/anything-llm/blob/master/BARE_METAL.md)
 - [ ] tatsh-overlay: package ComfyUI?
 - [x] tatsh-overlay: package tabbyAPI
-- [ ] wiswa: first public release
+- [x] wiswa: first public release
 - [ ] ultra-todo: first public release
 - [ ] big 3: create scraper, scrape, unregister
-- [ ] gd: create scraper, scrape, unregister
+- [ ] gd: register, create scraper, scrape, unregister
 - [ ] mdd: register, update scraper, scrape, unregister
 - [ ] scrape [HS yearbook](https://www.classmates.com/siteui/yearbooks/4182905036)
 - [ ] tat.sh: set up automatic gmail archiving
-- [ ] deltona: separate packages
-  - [ ] [flacted](https://github.com/Tatsh/me/issues/1)
-  - [ ] [ripcd](https://github.com/Tatsh/me/issues/3)
-  - [ ] [mkwineprefix](https://github.com/Tatsh/me/issues/4)
+- [x] deltona: separate packages
+  - [x] [flacted](https://github.com/Tatsh/me/issues/1)
+  - [x] [ripcd](https://github.com/Tatsh/me/issues/3)
+  - [x] [mkwineprefix](https://github.com/Tatsh/me/issues/4)
 - [ ] Home devops
   - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)
   - [ ] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
   - [x] limelight: launch tabbyAPI on boot, without a pre-loaded model
-  - [ ] limelight: launch comfyUI on boot
+- [ ] Create dead simple PDF viewer for Android
+- [ ] Teams app in native Qt and no web views
+- [ ] Reverse engineering
+  - [ ] Sony headphones app
+    - [ ] Document all of the proprietary Bluetooth protocols for all models supported in the app
+      - [ ] Noise cancellation toggle
+      - [ ] Speak to chat
+      - [ ] Set equaliser
+      - [ ] Upgrade firmware
+      - [ ] App (CLI and GUI) to do everything the app does
+    - [ ] Ford
+      - [ ] Document API
+      - [ ] Utility to do everything the app does including starting the car
+    - [ ] DiskArbitration.framework
+      - [ ] Figure out the exact C code necessary to mount/unmount a DMG
+      - [ ] Make library
+    - [ ] Top Gear Rally N64/PC
+      - [ ] Matching decompilation project for N64 ROM
+      - [ ] Port PC version to Vulkan, matching?
+      - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
+    - [ ] Incoming
+      - [ ] Get levels and anything else interesting into noclip
+      - [ ] Port to Vulkan?
+    - [ ] Sleep Number bed
+      - [ ] Remove phone home ability
+      - [ ] Make it work offline
+      - [ ] Document Bluetooth API
+    - [ ] iHealth App
+    - [ ] Kasa app
+    - [ ] ThinQ app
+      - [ ] Figure out how API that turns TV on/off
+    - [ ] LINE
+    - [ ] myQ
+    - [ ] My PetSafe
+    - [ ] Nintendo Switch App
+    - [ ] Okta Verify
+    - [ ] SHIELD TV
+    - [ ] Tone Sphere
+      - [ ] Matching decomp?
+      - [ ] Document all data structures
+    - [ ] Tuya
+    - [ ] WeChat
+    - [ ] Whiskers
 
 ## Projects to possibly revisit
 
