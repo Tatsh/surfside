@@ -17,7 +17,7 @@ jobs:
           tag="$HEAD_BRANCH"
           sha="$HEAD_SHA"
           all_success=true
-          for workflow in AppImage PyInstaller QA Tests; do
+          for workflow in AppImage Prettier PyInstaller QA Spelling Tests markdownlint; do
             status=$(gh run list -w "$workflow" --commit "$sha" --json conclusion -q '.[0].conclusion')
             if [[ "$status" == 'failure' || "$status" == 'cancelled' ]]; then
               echo "::error::Workflow '$workflow' ${status}."
@@ -46,8 +46,11 @@ name: 'Release'
       - 'completed'
     workflows:
       - 'AppImage'
+      - 'Prettier'
       - 'PyInstaller'
       - 'QA'
+      - 'Spelling'
       - 'Tests'
+      - 'markdownlint'
 permissions:
   contents: 'write'

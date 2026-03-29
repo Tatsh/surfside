@@ -1,5 +1,8 @@
 jobs:
   build:
+    env:
+      WINDOWS_SIGNING_CERT: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
+      APPLE_SIGNING_CERT: ${{ secrets.APPLE_SIGNING_CERTIFICATE }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: 'actions/checkout@v6'
@@ -74,7 +77,7 @@ jobs:
               fi
           done < <(tomlq -r '.project.scripts|to_entries[]|"\(.key) \(.value|split(":")|join(" "))"' pyproject.toml)
         shell: 'bash'
-      - if: (matrix.os == 'windows-latest' || matrix.os == 'windows-11-arm') && secrets.WINDOWS_SIGNING_CERTIFICATE != ''
+      - if: (matrix.os == 'windows-latest' || matrix.os == 'windows-11-arm') && env.WINDOWS_SIGNING_CERT != ''
         name: 'Sign Windows binaries'
         env:
           SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
@@ -104,21 +107,8 @@ jobs:
             Write-Host "Testing '$($file.FullName)'."
             & $file.FullName --help
           }
-      - if: matrix.os == 'macos-latest' || matrix.os == 'macos-15-intel'
-        name: 'Test binary'
-        run: |
-          dist_files=(dist/*)
-          echo "Found ${#dist_files[@]} files in dist/: ${dist_files[*]##*/}"
-          for file in "${dist_files[@]}"; do
-              if [[ "${file}" == dist/index.*js ]]; then
-                  echo "Skipping index.js."
-                  continue
-              fi
-              echo "Testing '${file}'."
-              "./${file}" --help
-          done
-      - if: (matrix.os == 'macos-latest' || matrix.os == 'macos-15-intel') && secrets.APPLE_SIGNING_CERTIFICATE != ''
-        name: 'Sign and notarize macOS binaries'
+      - if: (matrix.os == 'macos-latest' || matrix.os == 'macos-15-intel') && env.APPLE_SIGNING_CERT != ''
+        name: 'Sign and notarise macOS binaries'
         env:
           APPLE_CERT_BASE64: ${{ secrets.APPLE_SIGNING_CERTIFICATE }}
           APPLE_CERT_PASSWORD: ${{ secrets.APPLE_SIGNING_PASSWORD }}
@@ -160,6 +150,19 @@ jobs:
           rm -f "$cert_path" "$zip_path"
           security delete-keychain "$keychain"
         shell: 'bash'
+      - if: matrix.os == 'macos-latest' || matrix.os == 'macos-15-intel'
+        name: 'Test binary'
+        run: |
+          dist_files=(dist/*)
+          echo "Found ${#dist_files[@]} files in dist/: ${dist_files[*]##*/}"
+          for file in "${dist_files[@]}"; do
+              if [[ "${file}" == dist/index.*js ]]; then
+                  echo "Skipping index.js."
+                  continue
+              fi
+              echo "Testing '${file}'."
+              "./${file}" --help
+          done
       - name: 'Upload Artifacts'
         uses: 'actions/upload-artifact@v7'
         with:
