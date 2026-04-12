@@ -244,6 +244,7 @@
   - [ ] re3-installer
   - [ ] usps-track
   - [ ] vcrtool
+  - [ ] wiswa
   - [ ] xirvik
   - [ ] youtube-unofficial
 - [x] all projects: add `CONTRIBUTING.md`
