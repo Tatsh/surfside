@@ -1,6 +1,7 @@
 local utils = import 'utils.libjsonnet';
 
 {
+  uses_user_defaults: true,
   // Project-specific
   package_manager: 'uv',
   private: true,
@@ -43,8 +44,5 @@ local utils = import 'utils.libjsonnet';
         },
       },
     },
-  },
-  copilot+: {
-    intro: 'ultra-todo is a command line tool to generate a table of project statuses.',
   },
 }

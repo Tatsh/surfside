@@ -1,3 +1,4 @@
+Ångström
 appauthor
 appdir
 appimage
@@ -19,6 +20,7 @@ codesign
 colorlog
 commitizen
 conftest
+cooldown
 coveragerc
 creds
 cssq
@@ -32,6 +34,7 @@ debugpy
 decomp
 dialog
 docstrings
+doctree
 doctrees
 dunder
 dvdxchap
@@ -46,7 +49,6 @@ facetime
 filevers
 flacted
 flathub
-fontawesome
 forcelist
 foxundermoon
 freeband
@@ -67,6 +69,7 @@ intersphinx
 isort
 itertools
 itunesnp
+jinja
 jsonnet
 jsonschema
 kasa
@@ -105,6 +108,7 @@ netrc
 noclip
 norecursedirs
 notarytool
+npmjs
 nsis
 numpy
 numpydoc
@@ -125,6 +129,7 @@ pydbus
 pydocstyle
 pyinstaller
 pylint
+pylock
 pypi
 pyproject
 pytest
@@ -136,6 +141,7 @@ rstcheck
 rtorrent
 scenechange
 schemafile
+sdist
 setattr
 setpermsdaemon
 shellcheck
@@ -172,6 +178,7 @@ wakatime
 winpbcopy
 winprefs
 wiswa
+wiswa's
 xcrun
 xirvik
 yapf
