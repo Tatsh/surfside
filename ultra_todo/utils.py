@@ -28,6 +28,8 @@ class RowDisplayedValues(NamedTuple):
     """Values to display in a row of the table. All values are Markdown strings."""
     project_name: str
     """Project name with a link to the repository."""
+    workflows_status: str
+    """Combined workflow status Markdown (check mark or x)."""
     qa_badge: str
     """QA badge Markdown."""
     has_tags: str
@@ -87,7 +89,8 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         published_docs=('n/a' if project.name in project.config.docs_exceptions else
                         github_pages_status_markdown(project) if not project.is_python else
                         markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
-        qa_badge=markdown_or_x(project.qa_badge_markdown, project.qa_badge_markdown),
+        qa_badge=(project.qa_badge_markdown if project.has_qa_yml else 'n/a'),
+        workflows_status=check_or_x(project.workflows_ok),
         score=str(round(project.score)),
         stars_watchers=str(project.watchers),
         tests_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
@@ -220,7 +223,8 @@ class UltraTodo:
                               rtd=rtd_data.get(repo['name']),
                               stubs_only=repo['name'].endswith(('-types', '-stubs')),
                               tests_in_ci=(repo['name'] not in self._config.tests_exceptions
-                                           and provider.ci_workflow_exists(repo, 'tests')))
+                                           and provider.ci_workflow_exists(repo, 'tests')),
+                              workflows_ok=provider.all_workflows_successful(repo))
 
     def _gather_rtd_data(self) -> dict[str, Any]:
         rtd_data: dict[str, Any] = {}

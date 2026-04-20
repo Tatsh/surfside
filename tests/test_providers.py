@@ -187,6 +187,71 @@ class TestGitHubProviderFileOps:
             status_code=HTTPStatus.OK)
         assert p.ci_workflow_exists(repo, 'qa') is True
 
+    @staticmethod
+    def test_all_workflows_successful_all_success(requests_mock: Mocker) -> None:
+        p = TestGitHubProviderFileOps._make_provider()
+        repo = TestGitHubProviderFileOps._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows',
+                          json={
+                              'workflows': [
+                                  {
+                                      'id': 1,
+                                      'path': '.github/workflows/qa.yml'
+                                  },
+                                  {
+                                      'id': 2,
+                                      'path': '.github/workflows/tests.yml'
+                                  },
+                                  {
+                                      'id': 3,
+                                      'path': '.github/workflows/ignored.yaml'
+                                  },
+                              ]
+                          })
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs',
+                          json={'workflow_runs': [{
+                              'conclusion': 'success'
+                          }]})
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows/2/runs',
+                          json={'workflow_runs': []})
+        assert p.all_workflows_successful(repo) is True
+
+    @staticmethod
+    def test_all_workflows_successful_one_failure(requests_mock: Mocker) -> None:
+        p = TestGitHubProviderFileOps._make_provider()
+        repo = TestGitHubProviderFileOps._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows',
+                          json={'workflows': [{
+                              'id': 1,
+                              'path': '.github/workflows/qa.yml'
+                          }]})
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs',
+                          json={'workflow_runs': [{
+                              'conclusion': 'failure'
+                          }]})
+        assert p.all_workflows_successful(repo) is False
+
+    @staticmethod
+    def test_all_workflows_successful_list_error(requests_mock: Mocker) -> None:
+        p = TestGitHubProviderFileOps._make_provider()
+        repo = TestGitHubProviderFileOps._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert p.all_workflows_successful(repo) is False
+
+    @staticmethod
+    def test_all_workflows_successful_runs_error(requests_mock: Mocker) -> None:
+        p = TestGitHubProviderFileOps._make_provider()
+        repo = TestGitHubProviderFileOps._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows',
+                          json={'workflows': [{
+                              'id': 1,
+                              'path': '.github/workflows/qa.yml'
+                          }]})
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs',
+                          status_code=HTTPStatus.INTERNAL_SERVER_ERROR)
+        assert p.all_workflows_successful(repo) is False
+
 
 class TestGitLabProviderProperties:
     @staticmethod

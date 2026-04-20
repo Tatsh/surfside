@@ -4,6 +4,7 @@ from __future__ import annotations
 from base64 import b64encode
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
+import re
 
 from conftest import make_repo
 from typing_extensions import override
@@ -42,6 +43,7 @@ class TestRowDisplayedValues:
     def test_fields() -> None:
         row = RowDisplayedValues(
             project_name='name',
+            workflows_status=':white_check_mark:',
             qa_badge='qa',
             has_tags='tags',
             tests_badge='tests',
@@ -205,6 +207,10 @@ class _FakeProvider(Provider):
     @override
     def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
         return None
+
+    @override
+    def all_workflows_successful(self, repo: Repo) -> bool:
+        return True
 
 
 class TestShouldSkipRepo:
@@ -381,6 +387,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -420,6 +427,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           json={'build_type': 'legacy'})
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -443,6 +451,7 @@ class TestGatherData:
                               'encoding': 'base64',
                               'content': wiswa_content
                           })
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -477,6 +486,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -511,6 +521,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           json={'build_type': 'workflow'})
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -543,6 +554,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/old-proj.json',
                           status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -589,6 +601,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(f'{contents_url_high}/.github/workflows/qa.yml',
                           status_code=HTTPStatus.OK)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -623,6 +636,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -657,6 +671,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -689,6 +704,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [{
@@ -731,6 +747,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [{

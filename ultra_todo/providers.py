@@ -194,6 +194,25 @@ class Provider(ABC):
             Coveralls data, or ``None`` if unavailable.
         """
 
+    @abstractmethod
+    def all_workflows_successful(self, repo: Repo) -> bool:
+        """
+        Check if every CI workflow's last run completed successfully.
+
+        Only workflow definitions located at ``.github/workflows/*.yml`` (or the provider
+        equivalent) are considered. Workflows with no recorded runs are treated as successful.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
+
+        Returns
+        -------
+        bool
+            ``True`` if every workflow's most recent run succeeded (or has no runs).
+        """
+
     def ci_workflow_exists(self, repo: Repo, name: str) -> bool:
         """
         Check if a CI workflow with the given *name* exists.
@@ -440,6 +459,48 @@ class GitHubProvider(Provider):
             return None
         result: dict[str, Any] = r.json()
         return result
+
+    @override
+    def all_workflows_successful(self, repo: Repo) -> bool:
+        """
+        Return ``True`` when every ``.github/workflows/*.yml`` workflow's last run succeeded.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
+
+        Returns
+        -------
+        bool
+            ``True`` if every workflow's most recent run succeeded (or has no runs).
+        """
+        u = self._config.username
+        r = self._session.get(f'{self.api_base_url}/repos/{u}/{repo["name"]}/actions/workflows',
+                              params={'per_page': '100'},
+                              timeout=self._timeout)
+        if not r.ok:
+            return False
+        for wf in r.json().get('workflows', []):
+            path = wf.get('path', '')
+            if not (path.startswith('.github/workflows/') and path.endswith('.yml')):
+                continue
+            rr = self._session.get(
+                f'{self.api_base_url}/repos/{u}/{repo["name"]}/actions/workflows/'
+                f'{wf["id"]}/runs',
+                params={'per_page': '1'},
+                timeout=self._timeout)
+            if not rr.ok:
+                return False
+            runs = rr.json().get('workflow_runs', [])
+            if not runs:
+                continue
+            conclusion = runs[0].get('conclusion')
+            if conclusion is None:
+                continue
+            if conclusion != 'success':
+                return False
+        return True
 
     @override
     def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
@@ -698,6 +759,23 @@ class GitLabProvider(Provider):
             Always ``None``.
         """
         return None
+
+    @override
+    def all_workflows_successful(self, repo: Repo) -> bool:
+        """
+        Return ``True`` --- workflow status is not queried for GitLab repos.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data (unused).
+
+        Returns
+        -------
+        bool
+            Always ``True``.
+        """
+        return True
 
     @override
     def ci_workflow_exists(self, repo: Repo, name: str) -> bool:
