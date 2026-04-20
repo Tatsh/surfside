@@ -9,7 +9,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-04-13T03:21:05.369314313Z"
+exclude-newer = "2026-04-13T04:00:08.063888902Z"
 exclude-newer-span = "P1W"
 
 [[package]]
@@ -2417,7 +2417,7 @@ dev = [
     { name = "commitizen", specifier = ">=4.13.10" },
     { name = "cz-path", specifier = ">=0.0.6" },
     { name = "mypy", specifier = ">=1.20.1" },
-    { name = "ruff", specifier = ">=0.15.10" },
+    { name = "ruff", specifier = "==0.15.10" },
     { name = "ty", specifier = ">=0.0.29" },
     { name = "types-requests", specifier = ">=2.33.0.20260408" },
     { name = "yapf", specifier = ">=0.43.0" },
