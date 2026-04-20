@@ -81,11 +81,11 @@ def main(output_file: Path, *, debug: bool = False) -> None:
     with config_file.open() as f:
         raw = tomlkit.load(f).unwrap()['tool']['ultra-todo']
     known_fields = set(UltraTodoConfig.__dataclass_fields__)
-    config = UltraTodoConfig(
-        **{  # type: ignore[arg-type]
-            k: set(v) if UltraTodoConfig.__dataclass_fields__[k].type.startswith('set[') else v
-            for k, v in raw.items() if k in known_fields and k != 'providers'
-        })
+    config_kwargs: dict[str, Any] = {
+        k: set(v) if UltraTodoConfig.__dataclass_fields__[k].type.startswith('set[') else v
+        for k, v in raw.items() if k in known_fields and k != 'providers'
+    }
+    config = UltraTodoConfig(**config_kwargs)
     raw_providers: list[dict[str, Any]] = raw.get('providers', [])
     providers: list[Provider] | None = None
     if raw_providers:

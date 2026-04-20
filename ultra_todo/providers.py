@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from base64 import b64decode
 from dataclasses import dataclass, field
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote as url_quote
 import logging
 import re
@@ -20,7 +20,7 @@ from .utils_session import mount_retry
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from .typing import ProviderType, Repo
+    from .typing import ProjectType, ProviderType, Repo
 
 log = logging.getLogger(__name__)
 
@@ -215,7 +215,7 @@ class Provider(ABC):
         """
         return self.file_exists(repo, f'.github/workflows/{name}.yml')
 
-    def detect_project_type(self, repo: Repo) -> str:
+    def detect_project_type(self, repo: Repo) -> ProjectType:
         """
         Detect the project type from ``.wiswa.jsonnet``.
 
@@ -226,7 +226,7 @@ class Provider(ABC):
 
         Returns
         -------
-        str
+        ProjectType
             The detected project type.
         """
         content = self.get_file_content(repo, '.wiswa.jsonnet')
@@ -235,7 +235,7 @@ class Provider(ABC):
             m = re.search(r"project_type: '(?P<type>python|c\+\+|c|lua|typescript|swift|other)',?$",
                           text,
                           flags=re.MULTILINE)
-            return m.group('type') if m else 'python'
+            return cast('ProjectType', m.group('type')) if m else 'python'
         return 'other'
 
 
@@ -324,8 +324,7 @@ class GitHubProvider(Provider):
                     'tags_url': repo_data['tags_url'],
                     'watchers_count': repo_data['watchers_count'],
                 }
-                project_type = self.detect_project_type(repo)
-                repo['project_type'] = project_type  # type: ignore[typeddict-item]
+                repo['project_type'] = self.detect_project_type(repo)
                 log.info('Repo %s/%s is of type "%s".', repo['owner']['login'], repo['name'],
                          repo['project_type'])
                 yield repo
@@ -566,8 +565,7 @@ class GitLabProvider(Provider):
                 }
                 if lic := proj.get('license'):
                     repo['license'] = {'spdx_id': lic.get('key', 'unknown')}
-                project_type = self.detect_project_type(repo)
-                repo['project_type'] = project_type  # type: ignore[typeddict-item]
+                repo['project_type'] = self.detect_project_type(repo)
                 log.info('Repo %s/%s is of type "%s".', owner_login, repo['name'],
                          repo['project_type'])
                 yield repo
@@ -685,13 +683,13 @@ class GitLabProvider(Provider):
         return result
 
     @override
-    def get_coveralls_data(self, _repo: Repo) -> dict[str, Any] | None:
+    def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
         """
         Return ``None`` --- Coveralls is not supported for GitLab repos.
 
         Parameters
         ----------
-        _repo : Repo
+        repo : Repo
             Repository data (unused).
 
         Returns
@@ -702,7 +700,7 @@ class GitLabProvider(Provider):
         return None
 
     @override
-    def ci_workflow_exists(self, repo: Repo, _name: str) -> bool:
+    def ci_workflow_exists(self, repo: Repo, name: str) -> bool:
         """
         For GitLab, check if ``.gitlab-ci.yml`` exists (ignores workflow name).
 
@@ -710,7 +708,7 @@ class GitLabProvider(Provider):
         ----------
         repo : Repo
             Repository data.
-        _name : str
+        name : str
             Workflow name (ignored for GitLab).
 
         Returns

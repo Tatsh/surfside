@@ -1,7 +1,7 @@
 """Configuration for Pytest."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, NoReturn, cast
 import os
 
 from click.testing import CliRunner
@@ -75,7 +75,7 @@ def make_repo(**overrides: object) -> Repo:
         'watchers_count': 10,
     }
     defaults.update(overrides)
-    return defaults  # type: ignore[return-value]
+    return cast('Repo', defaults)
 
 
 @pytest.fixture

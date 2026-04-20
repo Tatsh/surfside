@@ -13,6 +13,7 @@ from ultra_todo.providers import (
 
 if TYPE_CHECKING:
     from requests_mock import Mocker
+    from ultra_todo.typing import Repo
 
 
 class TestGitHubProviderProperties:
@@ -60,7 +61,7 @@ class TestGitHubProviderFileOps:
         return GitHubProvider(cfg)
 
     @staticmethod
-    def _make_repo() -> dict[str, object]:
+    def _make_repo() -> Repo:
         return {
             'archived': False,
             'contents_url': 'https://api.github.com/repos/Tatsh/test/contents/{+path}',
@@ -92,7 +93,7 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/pyproject.toml',
                           status_code=HTTPStatus.OK)
-        assert p.file_exists(repo, 'pyproject.toml') is True  # type: ignore[arg-type]
+        assert p.file_exists(repo, 'pyproject.toml') is True
 
     @staticmethod
     def test_file_exists_false(requests_mock: Mocker) -> None:
@@ -100,7 +101,7 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/pyproject.toml',
                           status_code=HTTPStatus.NOT_FOUND)
-        assert p.file_exists(repo, 'pyproject.toml') is False  # type: ignore[arg-type]
+        assert p.file_exists(repo, 'pyproject.toml') is False
 
     @staticmethod
     def test_get_file_content_base64(requests_mock: Mocker) -> None:
@@ -112,7 +113,7 @@ class TestGitHubProviderFileOps:
                               'encoding': 'base64',
                               'content': content
                           })
-        assert p.get_file_content(repo, 'README.md') == b'hello world'  # type: ignore[arg-type]
+        assert p.get_file_content(repo, 'README.md') == b'hello world'
 
     @staticmethod
     def test_get_file_content_not_found(requests_mock: Mocker) -> None:
@@ -120,7 +121,7 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/missing',
                           status_code=HTTPStatus.NOT_FOUND)
-        assert p.get_file_content(repo, 'missing') is None  # type: ignore[arg-type]
+        assert p.get_file_content(repo, 'missing') is None
 
     @staticmethod
     def test_get_coveralls_data_ok(requests_mock: Mocker) -> None:
@@ -128,7 +129,7 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://coveralls.io/github/Tatsh/test.json',
                           json={'covered_percent': 90})
-        result = p.get_coveralls_data(repo)  # type: ignore[arg-type]
+        result = p.get_coveralls_data(repo)
         assert result is not None
         assert result['covered_percent'] == 90
 
@@ -138,13 +139,13 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://coveralls.io/github/Tatsh/test.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        assert p.get_coveralls_data(repo) is None  # type: ignore[arg-type]
+        assert p.get_coveralls_data(repo) is None
 
     @staticmethod
     def test_get_pages_info_no_pages() -> None:
         p = TestGitHubProviderFileOps._make_provider()
         repo = TestGitHubProviderFileOps._make_repo()
-        assert p.get_pages_info(repo) is None  # type: ignore[arg-type]
+        assert p.get_pages_info(repo) is None
 
     @staticmethod
     def test_get_pages_info_with_pages(requests_mock: Mocker) -> None:
@@ -153,7 +154,7 @@ class TestGitHubProviderFileOps:
         repo['has_pages'] = True
         requests_mock.get('https://api.github.com/repos/Tatsh/test/pages',
                           json={'build_type': 'legacy'})
-        result = p.get_pages_info(repo)  # type: ignore[arg-type]
+        result = p.get_pages_info(repo)
         assert result is not None
         assert result['build_type'] == 'legacy'
 
@@ -167,7 +168,7 @@ class TestGitHubProviderFileOps:
                               'encoding': 'base64',
                               'content': content
                           })
-        assert p.detect_project_type(repo) == 'typescript'  # type: ignore[arg-type]
+        assert p.detect_project_type(repo) == 'typescript'
 
     @staticmethod
     def test_detect_project_type_no_wiswa(requests_mock: Mocker) -> None:
@@ -175,7 +176,7 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/contents/.wiswa.jsonnet',
                           status_code=HTTPStatus.NOT_FOUND)
-        assert p.detect_project_type(repo) == 'other'  # type: ignore[arg-type]
+        assert p.detect_project_type(repo) == 'other'
 
     @staticmethod
     def test_ci_workflow_exists(requests_mock: Mocker) -> None:
@@ -184,7 +185,7 @@ class TestGitHubProviderFileOps:
         requests_mock.get(
             'https://api.github.com/repos/Tatsh/test/contents/.github/workflows/qa.yml',
             status_code=HTTPStatus.OK)
-        assert p.ci_workflow_exists(repo, 'qa') is True  # type: ignore[arg-type]
+        assert p.ci_workflow_exists(repo, 'qa') is True
 
 
 class TestGitLabProviderProperties:
@@ -268,7 +269,7 @@ class TestGitLabProviderFileOps:
         return GitLabProvider(cfg)
 
     @staticmethod
-    def _make_repo() -> dict[str, object]:
+    def _make_repo() -> Repo:
         return {
             'archived': False,
             'contents_url': 'https://gitlab.com/api/v4/projects/42/repository/files/{+path}',
@@ -301,7 +302,7 @@ class TestGitLabProviderFileOps:
         requests_mock.head(
             'https://gitlab.com/api/v4/projects/42/repository/files/pyproject.toml?ref=main',
             status_code=HTTPStatus.OK)
-        assert p.file_exists(repo, 'pyproject.toml') is True  # type: ignore[arg-type]
+        assert p.file_exists(repo, 'pyproject.toml') is True
 
     @staticmethod
     def test_get_file_content(requests_mock: Mocker) -> None:
@@ -314,7 +315,7 @@ class TestGitLabProviderFileOps:
                 'encoding': 'base64',
                 'content': content
             })
-        assert p.get_file_content(repo, 'README.md') == b'hello'  # type: ignore[arg-type]
+        assert p.get_file_content(repo, 'README.md') == b'hello'
 
     @staticmethod
     def test_ci_workflow_exists_checks_gitlab_ci(requests_mock: Mocker) -> None:
@@ -323,14 +324,14 @@ class TestGitLabProviderFileOps:
         requests_mock.head(
             'https://gitlab.com/api/v4/projects/42/repository/files/.gitlab-ci.yml?ref=main',
             status_code=HTTPStatus.OK)
-        assert p.ci_workflow_exists(repo, 'qa') is True  # type: ignore[arg-type]
-        assert p.ci_workflow_exists(repo, 'tests') is True  # type: ignore[arg-type]
+        assert p.ci_workflow_exists(repo, 'qa') is True
+        assert p.ci_workflow_exists(repo, 'tests') is True
 
     @staticmethod
     def test_get_coveralls_data_returns_none() -> None:
         p = TestGitLabProviderFileOps._make_provider()
         repo = TestGitLabProviderFileOps._make_repo()
-        assert p.get_coveralls_data(repo) is None  # type: ignore[arg-type]
+        assert p.get_coveralls_data(repo) is None
 
     @staticmethod
     def test_get_tags(requests_mock: Mocker) -> None:
@@ -340,7 +341,7 @@ class TestGitLabProviderFileOps:
                           json=[{
                               'name': 'v1.0.0'
                           }])
-        tags = p.get_tags(repo)  # type: ignore[arg-type]
+        tags = p.get_tags(repo)
         assert len(tags) == 1
         assert tags[0]['name'] == 'v1.0.0'
 
@@ -352,7 +353,7 @@ class TestGitHubProviderGetTags:
         return GitHubProvider(cfg)
 
     @staticmethod
-    def _make_repo() -> dict[str, object]:
+    def _make_repo() -> Repo:
         return {
             'archived': False,
             'contents_url': 'https://api.github.com/repos/Tatsh/test/contents/{+path}',
@@ -388,7 +389,7 @@ class TestGitHubProviderGetTags:
                           }, {
                               'name': 'v0.1.0'
                           }])
-        tags = p.get_tags(repo)  # type: ignore[arg-type]
+        tags = p.get_tags(repo)
         assert len(tags) == 2
         assert tags[0]['name'] == 'v1.0.0'
 
@@ -397,7 +398,7 @@ class TestGitHubProviderGetTags:
         p = TestGitHubProviderGetTags._make_provider()
         repo = TestGitHubProviderGetTags._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/tags', status_code=HTTPStatus.OK)
-        assert p.can_get_tags(repo) is True  # type: ignore[arg-type]
+        assert p.can_get_tags(repo) is True
 
     @staticmethod
     def test_can_get_tags_false_on_451(requests_mock: Mocker) -> None:
@@ -405,7 +406,7 @@ class TestGitHubProviderGetTags:
         repo = TestGitHubProviderGetTags._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/tags',
                           status_code=HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS)
-        assert p.can_get_tags(repo) is False  # type: ignore[arg-type]
+        assert p.can_get_tags(repo) is False
 
     @staticmethod
     def test_get_file_content_non_base64(requests_mock: Mocker) -> None:
@@ -416,7 +417,7 @@ class TestGitHubProviderGetTags:
                               'encoding': 'utf-8',
                               'content': 'plain text'
                           })
-        assert p.get_file_content(repo, 'file.txt') == b'plain text'  # type: ignore[arg-type]
+        assert p.get_file_content(repo, 'file.txt') == b'plain text'
 
     @staticmethod
     def test_get_pages_info_api_error(requests_mock: Mocker) -> None:
@@ -425,7 +426,7 @@ class TestGitHubProviderGetTags:
         repo['has_pages'] = True
         requests_mock.get('https://api.github.com/repos/Tatsh/test/pages',
                           status_code=HTTPStatus.NOT_FOUND)
-        assert p.get_pages_info(repo) is None  # type: ignore[arg-type]
+        assert p.get_pages_info(repo) is None
 
 
 class TestGitLabProviderCanGetTags:
@@ -435,7 +436,7 @@ class TestGitLabProviderCanGetTags:
         return GitLabProvider(cfg)
 
     @staticmethod
-    def _make_repo() -> dict[str, object]:
+    def _make_repo() -> Repo:
         return {
             'archived': False,
             'contents_url': 'https://gitlab.com/api/v4/projects/42/repository/files/{+path}',
@@ -467,7 +468,7 @@ class TestGitLabProviderCanGetTags:
         repo = TestGitLabProviderCanGetTags._make_repo()
         requests_mock.get('https://gitlab.com/api/v4/projects/42/repository/tags',
                           status_code=HTTPStatus.OK)
-        assert p.can_get_tags(repo) is True  # type: ignore[arg-type]
+        assert p.can_get_tags(repo) is True
 
     @staticmethod
     def test_can_get_tags_false_on_451(requests_mock: Mocker) -> None:
@@ -475,7 +476,7 @@ class TestGitLabProviderCanGetTags:
         repo = TestGitLabProviderCanGetTags._make_repo()
         requests_mock.get('https://gitlab.com/api/v4/projects/42/repository/tags',
                           status_code=HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS)
-        assert p.can_get_tags(repo) is False  # type: ignore[arg-type]
+        assert p.can_get_tags(repo) is False
 
     @staticmethod
     def test_file_exists_false(requests_mock: Mocker) -> None:
@@ -484,7 +485,7 @@ class TestGitLabProviderCanGetTags:
         requests_mock.head(
             'https://gitlab.com/api/v4/projects/42/repository/files/missing.txt?ref=main',
             status_code=HTTPStatus.NOT_FOUND)
-        assert p.file_exists(repo, 'missing.txt') is False  # type: ignore[arg-type]
+        assert p.file_exists(repo, 'missing.txt') is False
 
     @staticmethod
     def test_get_file_content_not_found(requests_mock: Mocker) -> None:
@@ -493,7 +494,7 @@ class TestGitLabProviderCanGetTags:
         requests_mock.get(
             'https://gitlab.com/api/v4/projects/42/repository/files/missing.txt?ref=main',
             status_code=HTTPStatus.NOT_FOUND)
-        assert p.get_file_content(repo, 'missing.txt') is None  # type: ignore[arg-type]
+        assert p.get_file_content(repo, 'missing.txt') is None
 
     @staticmethod
     def test_get_file_content_non_base64(requests_mock: Mocker) -> None:
@@ -505,7 +506,7 @@ class TestGitLabProviderCanGetTags:
                 'encoding': 'utf-8',
                 'content': 'plain text'
             })
-        assert p.get_file_content(repo, 'file.txt') == b'plain text'  # type: ignore[arg-type]
+        assert p.get_file_content(repo, 'file.txt') == b'plain text'
 
     @staticmethod
     def test_get_pages_info_ok(requests_mock: Mocker) -> None:
@@ -513,7 +514,7 @@ class TestGitLabProviderCanGetTags:
         repo = TestGitLabProviderCanGetTags._make_repo()
         requests_mock.get('https://gitlab.com/api/v4/projects/42/pages',
                           json={'url': 'https://user.gitlab.io/test'})
-        result = p.get_pages_info(repo)  # type: ignore[arg-type]
+        result = p.get_pages_info(repo)
         assert result is not None
         assert result['url'] == 'https://user.gitlab.io/test'
 
@@ -523,7 +524,7 @@ class TestGitLabProviderCanGetTags:
         repo = TestGitLabProviderCanGetTags._make_repo()
         requests_mock.get('https://gitlab.com/api/v4/projects/42/pages',
                           status_code=HTTPStatus.NOT_FOUND)
-        assert p.get_pages_info(repo) is None  # type: ignore[arg-type]
+        assert p.get_pages_info(repo) is None
 
 
 class TestGitLabProviderIterReposExtended:
