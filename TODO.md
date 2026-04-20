@@ -217,7 +217,7 @@
   - [ ] livecheck
   - [ ] mutt-oauth2
   - [ ] open-in-mpv
-  - [ ] patreon-archiver
+  - [x] patreon-archiver
   - [ ] pppps2pc
   - [ ] pychoco
   - [ ] re3-installer
