@@ -11,6 +11,8 @@ local utils = import 'utils.libjsonnet';
   version: '0.0.0',
   want_codeql: false,  // until it is public
   want_main: true,
+  want_flatpak: true,
+  publishing+: { flathub: 'sh.tat.ultra-todo' },
   pyproject+: {
     project+: {
       scripts: { 'gen-table': 'ultra_todo.main:main' },

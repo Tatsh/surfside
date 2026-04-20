@@ -41,6 +41,7 @@ dvdxchap
 ebuilds
 eeyore
 elif
+esac
 esbenp
 esbonio
 esrgan
@@ -134,10 +135,12 @@ pylock
 pypi
 pyproject
 pytest
+pythonhosted
 quassel
 quickpvr
 regen
 ripcd
+ripgreprc
 rstcheck
 rtorrent
 scenechange
@@ -162,6 +165,7 @@ tomllib
 tomlq
 tonumber
 torbrowser
+tostring
 touchid
 tryfirst
 tuya
