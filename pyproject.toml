@@ -213,9 +213,6 @@ default-groups = "all"
 exclude-newer = "1 week"
 exclude-newer-package = { niquests-cache = false, niquests-mock = false }
 
-[tool.uv.sources]
-niquests-cache = { path = "../niquests-cache", editable = true }
-niquests-mock = { path = "../niquests-mock", editable = true }
 [tool.yapf]
 align_closing_bracket_with_visual_indent = true
 allow_multiline_dictionary_keys = false
