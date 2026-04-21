@@ -14,28 +14,17 @@ from ultra_todo.utils import (
     RowDisplayedValues,
     UltraTodo,
     common_to_cells,
-    mount_retry,
 )
-import requests
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import AsyncIterator
 
-    from requests_mock import Mocker
+    from conftest import NiquestsMocker
     from ultra_todo.typing import ProviderType, Repo
 
-
-class TestMountRetry:
-    @staticmethod
-    def test_returns_session() -> None:
-        session = requests.Session()
-        result = mount_retry(session)
-        assert result is session
-
-    @staticmethod
-    def test_has_https_adapter() -> None:
-        session = mount_retry(requests.Session())
-        assert 'https://' in session.adapters
+_GH_REPOS_URL = ('https://api.github.com/user/repos'
+                 '?direction=desc&page={page}&per_page=100'
+                 '&sort=pushed&type=public')
 
 
 class TestRowDisplayedValues:
@@ -154,7 +143,7 @@ class _FakeProvider(Provider):
     """Minimal stub satisfying the Provider interface for skip-repo tests."""
     def __init__(self, *, can_get_tags: bool = True) -> None:
         self._can_get_tags = can_get_tags
-        self._session = mount_retry(requests.Session())
+        self._session = None  # type: ignore[assignment]
 
     @override
     def _setup_session(self) -> None:
@@ -181,70 +170,71 @@ class _FakeProvider(Provider):
         return ''
 
     @override
-    def iter_repos(self) -> Iterator[Repo]:
-        yield from ()
+    async def iter_repos(self) -> AsyncIterator[Repo]:
+        if False:
+            yield
 
     @override
-    def file_exists(self, repo: Repo, path: str) -> bool:
+    async def file_exists(self, repo: Repo, path: str) -> bool:
         return False
 
     @override
-    def get_file_content(self, repo: Repo, path: str) -> bytes | None:
+    async def get_file_content(self, repo: Repo, path: str) -> bytes | None:
         return None
 
     @override
-    def can_get_tags(self, repo: Repo) -> bool:
+    async def can_get_tags(self, repo: Repo) -> bool:
         return self._can_get_tags
 
     @override
-    def get_tags(self, repo: Repo) -> list[dict[str, str]]:
+    async def get_tags(self, repo: Repo) -> list[dict[str, str]]:
         return []
 
     @override
-    def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
+    async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
         return None
 
     @override
-    def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
+    async def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
         return None
 
     @override
-    def all_workflows_successful(self, repo: Repo) -> bool:
+    async def all_workflows_successful(self, repo: Repo) -> bool:
         return True
 
 
 class TestShouldSkipRepo:
     @staticmethod
-    def test_skip_archived(config: UltraTodoConfig) -> None:
+    async def test_skip_archived(config: UltraTodoConfig) -> None:
         ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider()])
         repo = make_repo(archived=True)
-        assert ut.should_skip_repo(repo) is True
+        assert await ut.should_skip_repo(repo) is True
 
     @staticmethod
-    def test_skip_fork(config: UltraTodoConfig) -> None:
+    async def test_skip_fork(config: UltraTodoConfig) -> None:
         ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider()])
         repo = make_repo(fork=True)
-        assert ut.should_skip_repo(repo) is True
+        assert await ut.should_skip_repo(repo) is True
 
     @staticmethod
-    def test_fork_exception_not_skipped(config: UltraTodoConfig) -> None:
+    async def test_fork_exception_not_skipped(config: UltraTodoConfig) -> None:
         ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider(can_get_tags=True)])
         config.fork_exceptions = {'test-repo'}
         repo = make_repo(fork=True)
-        assert ut.should_skip_repo(repo) is False
+        assert await ut.should_skip_repo(repo) is False
 
     @staticmethod
-    def test_skip_excluded(config: UltraTodoConfig) -> None:
+    async def test_skip_excluded(config: UltraTodoConfig) -> None:
         ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider()])
         config.exclusions = {'test-repo'}
         repo = make_repo()
-        assert ut.should_skip_repo(repo) is True
+        assert await ut.should_skip_repo(repo) is True
 
 
 class TestUltraTodoInit:
     @staticmethod
     def test_init_sets_sessions(config: UltraTodoConfig,
-                                requests_mock: Mocker) -> None:  # noqa: ARG004
+                                requests_mock: NiquestsMocker) -> None:  # noqa: ARG004
         ut = UltraTodo('gh-token', 'rtd-token', config)
         assert ut.gh_session.headers['Authorization'] == 'token gh-token'
         assert ut.rtd_session.headers['Authorization'] == 'token rtd-token'
@@ -252,32 +242,34 @@ class TestUltraTodoInit:
 
 class TestShouldSkipRepoWithHTTP:
     @staticmethod
-    def test_skip_when_tags_url_returns_451(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_skip_when_tags_url_returns_451(config: UltraTodoConfig,
+                                                  requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(repo['tags_url'], status_code=HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS)
-        assert ut.should_skip_repo(repo) is True
+        assert await ut.should_skip_repo(repo) is True
 
     @staticmethod
-    def test_not_skipped_when_tags_url_ok(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_not_skipped_when_tags_url_ok(config: UltraTodoConfig,
+                                                requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(repo['tags_url'], status_code=HTTPStatus.OK, json=[])
-        assert ut.should_skip_repo(repo) is False
+        assert await ut.should_skip_repo(repo) is False
 
     @staticmethod
-    def test_falls_back_to_first_provider_for_unmatched_repo(config: UltraTodoConfig,
-                                                             requests_mock: Mocker) -> None:
+    async def test_falls_back_to_first_provider_for_unmatched_repo(
+            config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo(provider_type='gitlab', owner={'login': 'other'})
         requests_mock.get(repo['tags_url'], status_code=HTTPStatus.OK, json=[])
-        assert ut.should_skip_repo(repo) is False
+        assert await ut.should_skip_repo(repo) is False
 
     @staticmethod
-    def test_no_providers_skips_tags_check(config: UltraTodoConfig) -> None:
+    async def test_no_providers_skips_tags_check(config: UltraTodoConfig) -> None:
         ut = UltraTodo('', 'rtd-token', config, providers=[])
         repo = make_repo()
-        assert ut.should_skip_repo(repo) is False
+        assert await ut.should_skip_repo(repo) is False
 
 
 class TestGitHubProviderIterRepos:
@@ -291,80 +283,74 @@ class TestGitHubProviderIterRepos:
         return GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='gh-token'))
 
     @staticmethod
-    def test_single_repo_yielded(requests_mock: Mocker) -> None:
+    async def test_single_repo_yielded(requests_mock: NiquestsMocker) -> None:
         provider = TestGitHubProviderIterRepos._make_provider()
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         requests_mock.get(
             f'{contents_url}/.wiswa.jsonnet',
             json=TestGitHubProviderIterRepos._make_wiswa_content("project_type: 'python',"))
-        repos = list(provider.iter_repos())
+        repos = [r async for r in provider.iter_repos()]
         assert len(repos) == 1
         assert repos[0]['name'] == 'test-repo'
         assert repos[0]['project_type'] == 'python'
         assert repos[0]['provider_type'] == 'github'
 
     @staticmethod
-    def test_skips_non_matching_owner(requests_mock: Mocker) -> None:
+    async def test_skips_non_matching_owner(requests_mock: NiquestsMocker) -> None:
         provider = TestGitHubProviderIterRepos._make_provider()
         repo = make_repo(owner={'login': 'other'})
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
-        repos = list(provider.iter_repos())
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
+        repos = [r async for r in provider.iter_repos()]
         assert len(repos) == 0
 
     @staticmethod
-    def test_no_wiswa_sets_other_type(requests_mock: Mocker) -> None:
+    async def test_no_wiswa_sets_other_type(requests_mock: NiquestsMocker) -> None:
         provider = TestGitHubProviderIterRepos._make_provider()
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         requests_mock.get(f'{contents_url}/.wiswa.jsonnet', status_code=HTTPStatus.NOT_FOUND)
-        repos = list(provider.iter_repos())
+        repos = [r async for r in provider.iter_repos()]
         assert len(repos) == 1
         assert repos[0]['project_type'] == 'other'
 
     @staticmethod
-    def test_wiswa_no_project_type_defaults_python(requests_mock: Mocker) -> None:
+    async def test_wiswa_no_project_type_defaults_python(requests_mock: NiquestsMocker) -> None:
         provider = TestGitHubProviderIterRepos._make_provider()
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         requests_mock.get(
             f'{contents_url}/.wiswa.jsonnet',
             json=TestGitHubProviderIterRepos._make_wiswa_content('some_other_key: true,'))
-        repos = list(provider.iter_repos())
+        repos = [r async for r in provider.iter_repos()]
         assert repos[0]['project_type'] == 'python'
 
     @staticmethod
-    def test_pagination(requests_mock: Mocker) -> None:
+    async def test_pagination(requests_mock: NiquestsMocker) -> None:
         provider = TestGitHubProviderIterRepos._make_provider()
         repo1 = make_repo(name='repo1')
         repo2 = make_repo(name='repo2')
-        requests_mock.get('https://api.github.com/user/repos', [
-            {
-                'json': [repo1],
-                'headers': {
-                    'link': '<https://api.github.com/user/repos?page=2>; rel="next"'
-                }
-            },
-            {
-                'json': [repo2]
-            },
-        ])
+        requests_mock.get(
+            _GH_REPOS_URL.format(page=1),
+            json=[repo1],
+            headers={'link': '<https://api.github.com/user/repos?page=2>; rel="next"'})
+        requests_mock.get(_GH_REPOS_URL.format(page=2), json=[repo2])
         for name in ('repo1', 'repo2'):
             contents_url = f'https://api.github.com/repos/Tatsh/{name}/contents'
             requests_mock.get(f'{contents_url}/.wiswa.jsonnet', status_code=HTTPStatus.NOT_FOUND)
-        repos = list(provider.iter_repos())
+        repos = [r async for r in provider.iter_repos()]
         assert len(repos) == 2
 
 
 class TestGatherData:
     @staticmethod
-    def test_yields_projects(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_yields_projects(config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'python',").decode()
@@ -393,7 +379,7 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         p = projects[0]
         assert p.name == 'test-repo'
@@ -403,10 +389,11 @@ class TestGatherData:
         assert p.has_man_page is False
 
     @staticmethod
-    def test_non_python_with_legacy_pages(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_non_python_with_legacy_pages(config: UltraTodoConfig,
+                                                requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo(name='ts-proj', project_type='typescript', has_pages=True)
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'typescript',").decode()
@@ -433,17 +420,17 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].legacy_pages is True
         assert projects[0].is_python is False
 
     @staticmethod
-    def test_skips_archived_repo_in_gather_data(config: UltraTodoConfig,
-                                                requests_mock: Mocker) -> None:
+    async def test_skips_archived_repo_in_gather_data(config: UltraTodoConfig,
+                                                      requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo(archived=True)
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'python',").decode()
         requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
@@ -457,14 +444,15 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 0
 
     @staticmethod
-    def test_non_python_pages_info_none(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_non_python_pages_info_none(config: UltraTodoConfig,
+                                              requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo(name='ts-proj', project_type='typescript', has_pages=True)
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'typescript',").decode()
@@ -492,15 +480,16 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].legacy_pages is False
 
     @staticmethod
-    def test_non_python_pages_not_legacy(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_non_python_pages_not_legacy(config: UltraTodoConfig,
+                                               requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo(name='ts-proj', project_type='typescript', has_pages=True)
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'typescript',").decode()
@@ -527,15 +516,16 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].legacy_pages is False
 
     @staticmethod
-    def test_python_detected_via_setup_py(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_python_detected_via_setup_py(config: UltraTodoConfig,
+                                                requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo(name='old-proj')
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'python',").decode()
@@ -560,16 +550,17 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].is_python is True
 
     @staticmethod
-    def test_iter_sorts_by_score(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_iter_sorts_by_score(config: UltraTodoConfig,
+                                       requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo1 = make_repo(name='low-score')
         repo2 = make_repo(name='high-score')
-        requests_mock.get('https://api.github.com/user/repos', json=[repo1, repo2])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo1, repo2])
         for name in ('low-score', 'high-score'):
             tags_url = f'https://api.github.com/repos/Tatsh/{name}/tags'
             contents_url = f'https://api.github.com/repos/Tatsh/{name}/contents'
@@ -607,18 +598,19 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 2
         assert projects[0].name == 'high-score'
         assert projects[1].name == 'low-score'
 
     @staticmethod
-    def test_with_explicit_providers(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_with_explicit_providers(config: UltraTodoConfig,
+                                           requests_mock: NiquestsMocker) -> None:
         from ultra_todo.providers import ProviderConfig
         provider = GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='tok'))
         ut = UltraTodo('', 'rtd-token', config, providers=[provider])
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'python',").decode()
@@ -642,17 +634,17 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].name == 'test-repo'
 
     @staticmethod
-    def test_tags_exception_results_in_no_tags(config: UltraTodoConfig,
-                                               requests_mock: Mocker) -> None:
+    async def test_tags_exception_results_in_no_tags(config: UltraTodoConfig,
+                                                     requests_mock: NiquestsMocker) -> None:
         config.tags_exceptions = {'test-repo'}
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'python',").decode()
@@ -677,15 +669,16 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].has_tags is False
 
     @staticmethod
-    def test_rtd_data_populates_project(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_rtd_data_populates_project(config: UltraTodoConfig,
+                                              requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'python',").decode()
@@ -718,16 +711,16 @@ class TestGatherData:
                               'next': None
                           })
         requests_mock.get(builds_url, json={'results': [{'id': 1, 'success': True}]})
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] == {'id': 1, 'success': True}
 
     @staticmethod
-    def test_rtd_empty_builds(config: UltraTodoConfig, requests_mock: Mocker) -> None:
+    async def test_rtd_empty_builds(config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
         repo = make_repo()
-        requests_mock.get('https://api.github.com/user/repos', json=[repo])
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
         wiswa_content = b64encode(b"project_type: 'python',").decode()
@@ -761,7 +754,7 @@ class TestGatherData:
                               'next': None,
                           })
         requests_mock.get(builds_url, json={'results': []})
-        projects = list(ut)
+        projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] is None

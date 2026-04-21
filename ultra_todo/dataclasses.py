@@ -76,6 +76,8 @@ class UltraTodoConfig:
     """List of provider configurations. When empty, falls back to ``github_username``."""
     requests_timeout: int = 10
     """Timeout for HTTP requests."""
+    max_concurrent_requests: int = 3
+    """Maximum number of in-flight HTTP requests at any time."""
 
 
 @dataclass

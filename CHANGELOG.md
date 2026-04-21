@@ -13,16 +13,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `__all__` exports to all modules
 - Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
-  `test_project`, `test_utils`)
-- `requests-mock` test dependency
+  `test_project`, `test_providers`, `test_session`, `test_utils`)
 - `github_username` required field to `UltraTodoConfig` for configuring the GitHub username instead
   of relying on a hardcoded value
+- `max_concurrent_requests` field to `UltraTodoConfig` for capping in-flight HTTP requests
+- Async HTTP layer built on `niquests`, `niquests-cache`, and `anyio`, with shared concurrency
+  semaphore, GitHub rate-limit handling (`retry-after`, `x-ratelimit-*` parking and exponential
+  backoff for secondary limits), and a 60/min ceiling helper for ReadTheDocs
+- `niquests-mock` and `pytest-asyncio` test dependencies
 
 ### Changed
 
 - Replaced all hardcoded `Tatsh`/`tatsh` references in `dataclasses.py`, `markdown.py`, and
-  `utils.py` with the configurable `github_username` field from `UltraTodoConfig`
+  `utils` with the configurable `github_username` field from `UltraTodoConfig`
 - Default config generation in `main.py` now produces an empty string placeholder for `str` fields
+- Reorganised `utils.py` and `utils_session.py` into the `ultra_todo.utils` package
+  (`utils.session`, `utils.todo`)
+- Provider, session, and runner code is now fully asynchronous; `main` drives execution with
+  `asyncio.run` and shells out to formatters via `anyio.run_process`
 
 ### Removed
 
@@ -32,6 +40,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `get_fixed_badges_rest` and `_check_uses_bascom` from `utils` module
 - `do_extra_checks` environment variable and all extra check logic from `UltraTodo`
 - `badge_exceptions` from `UltraTodoConfig`
+- `requests` runtime dependency, `requests-mock` test dependency, and `types-requests` dev
+  dependency (superseded by `niquests` + `niquests-mock`)
 
 ### Fixed
 

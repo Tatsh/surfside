@@ -1,27 +1,28 @@
-"""Utilities."""
+"""Core Ultra Todo gathering logic."""
 from __future__ import annotations
 
-__all__ = ('RowDisplayedValues', 'UltraTodo', 'common_to_cells', 'mount_retry',
-           'project_is_stubs_only')
+__all__ = ('RowDisplayedValues', 'UltraTodo', 'common_to_cells')
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
+import asyncio
 import logging
 import re
 
-import requests
-
-from .dataclasses import Project, UltraTodoConfig, project_is_stubs_only
-from .markdown import check_or_x, github_pages_status_markdown, markdown_or_x
-from .utils_session import mount_retry
+from ultra_todo.dataclasses import Project, UltraTodoConfig, project_is_stubs_only
+from ultra_todo.markdown import check_or_x, github_pages_status_markdown, markdown_or_x
+from ultra_todo.utils.session import build_session
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import AsyncIterator
 
-    from .providers import Provider
-    from .typing import Repo
+    from ultra_todo.providers import Provider
+    from ultra_todo.typing import Repo
 
 log = logging.getLogger(__name__)
+
+_GatherResult = tuple[bool, bool, bool, bool, bool, bool, dict[str, Any] | None,
+                      list[dict[str, str]], bool]
 
 
 class RowDisplayedValues(NamedTuple):
@@ -100,12 +101,13 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
 
 
 class UltraTodo:
-    """Gather data for the ultra todo table."""
+    """Gather data for the ultra todo table using a bounded parallel pipeline."""
     def __init__(self,
                  gh_token: str,
                  rtd_token: str,
                  config: UltraTodoConfig,
-                 providers: list[Provider] | None = None) -> None:
+                 providers: list[Provider] | None = None,
+                 semaphore: asyncio.Semaphore | None = None) -> None:
         """
         Initialise the UltraTodo class.
 
@@ -120,36 +122,32 @@ class UltraTodo:
         providers : list[Provider] | None
             Optional list of providers. When ``None``, a single :class:`GitHubProvider` is created
             from *gh_token* and ``config.github_username``.
+        semaphore : asyncio.Semaphore | None
+            Shared semaphore bounding concurrent HTTP requests. When ``None``, a new one is created
+            from ``config.max_concurrent_requests``.
         """
         self._config = config
+        self._semaphore = semaphore or asyncio.Semaphore(config.max_concurrent_requests)
         self._providers: list[Provider]
         if providers is not None:
             self._providers = providers
         else:
-            from .providers import GitHubProvider, ProviderConfig  # noqa: PLC0415
+            from ultra_todo.providers import GitHubProvider, ProviderConfig  # noqa: PLC0415
             self._providers = [
                 GitHubProvider(ProviderConfig(type='github',
                                               username=config.github_username,
                                               token=gh_token),
-                               timeout=config.requests_timeout)
+                               timeout=config.requests_timeout,
+                               semaphore=self._semaphore)
             ]
-        self.gh_session = self._providers[0].session if self._providers else mount_retry(
-            requests.Session())
-        self.rtd_session = mount_retry(requests.Session())
+        self.gh_session = (self._providers[0].session
+                           if self._providers else build_session(self._semaphore))
+        self.rtd_session = build_session(self._semaphore)
         self.rtd_session.headers.update({'Authorization': f'token {rtd_token}'})
-        self._coveralls_data: dict[str, dict[str, Any]] = {}
-        self._data: dict[str, Project] = {}
-        self._gh_repos: list[Repo] = []
-        self._python_data: dict[str, Project] = {}
-        self._rtd_data: dict[str, Any] = {}
-        self._rtd_urls: set[str] = set()
 
-    def should_skip_repo(self, repo: Repo) -> bool:
+    async def should_skip_repo(self, repo: Repo) -> bool:
         """
         Check if a repository should be skipped.
-
-        Owner filtering is handled by the provider. This method checks archived status,
-        fork status, exclusions, and tag accessibility.
 
         Parameters
         ----------
@@ -171,7 +169,7 @@ class UltraTodo:
             log.debug('Skipping %s: in other exceptions.', repo['name'])
             return True
         provider = self._provider_for(repo)
-        if provider is not None and not provider.can_get_tags(repo):
+        if provider is not None and not await provider.can_get_tags(repo):
             log.debug('Skipping %s: cannot GET tags URL.', repo['name'])
             return True
         return False
@@ -182,7 +180,7 @@ class UltraTodo:
                 return p
         return self._providers[0] if self._providers else None
 
-    def __iter__(self) -> Iterator[Project]:
+    async def __aiter__(self) -> AsyncIterator[Project]:
         """
         Iterate over the gathered project data.
 
@@ -191,64 +189,87 @@ class UltraTodo:
         Project
             The project data sorted by score in descending order.
         """
-        yield from sorted(self._gather_data(), key=lambda x: x.score, reverse=True)
+        projects = [p async for p in self._gather_data()]
+        projects.sort(key=lambda x: x.score, reverse=True)
+        for p in projects:
+            yield p
 
-    def _gather_data(self) -> Iterator[Project]:
-        rtd_data = self._gather_rtd_data()
+    async def _gather_data(self) -> AsyncIterator[Project]:
+        rtd_data = await self._gather_rtd_data()
+        tasks: list[asyncio.Task[Project | None]] = []
         for provider in self._providers:
-            for repo in provider.iter_repos():
-                if self.should_skip_repo(repo):
-                    continue
-                is_python = (repo['name'] not in self._config.python_exceptions
-                             and (provider.file_exists(repo, 'pyproject.toml')
-                                  or provider.file_exists(repo, 'setup.py')))
-                coveralls = provider.get_coveralls_data(repo)
-                legacy_pages = False
-                if not is_python and repo['has_pages']:
-                    pages_info = provider.get_pages_info(repo)
-                    if pages_info is not None:
-                        legacy_pages = pages_info.get('build_type') == 'legacy'
-                yield Project(config=self._config,
-                              coveralls=coveralls,
-                              has_man_page=(repo['name'] not in self._config.man_exceptions
-                                            and provider.file_exists(repo, 'man')),
-                              has_qa_yml=provider.ci_workflow_exists(repo, 'qa'),
-                              has_tags=self._project_has_tags(provider, repo),
-                              is_python=is_python,
-                              legacy_pages=legacy_pages,
-                              name=repo['name'],
-                              pages_in_ci=(repo['name'] not in self._config.docs_exceptions
-                                           and provider.ci_workflow_exists(repo, 'pages')),
-                              repo=repo,
-                              rtd=rtd_data.get(repo['name']),
-                              stubs_only=repo['name'].endswith(('-types', '-stubs')),
-                              tests_in_ci=(repo['name'] not in self._config.tests_exceptions
-                                           and provider.ci_workflow_exists(repo, 'tests')),
-                              workflows_ok=provider.all_workflows_successful(repo))
+            tasks.extend([
+                asyncio.create_task(self._build_project(provider, repo, rtd_data))
+                async for repo in provider.iter_repos()
+            ])
+        for coro in asyncio.as_completed(tasks):
+            project = await coro
+            if project is not None:
+                yield project
 
-    def _gather_rtd_data(self) -> dict[str, Any]:
+    async def _build_project(self, provider: Provider, repo: Repo,
+                             rtd_data: dict[str, Any]) -> Project | None:
+        if await self.should_skip_repo(repo):
+            return None
+        cfg = self._config
+        name = repo['name']
+        (pyproject_exists, setup_exists, man_exists, qa_exists, tests_exists, pages_exists,
+         coveralls, tags, workflows_ok) = cast(
+             '_GatherResult', await asyncio.gather(provider.file_exists(repo, 'pyproject.toml'),
+                                                   provider.file_exists(repo, 'setup.py'),
+                                                   provider.file_exists(repo, 'man'),
+                                                   provider.ci_workflow_exists(repo, 'qa'),
+                                                   provider.ci_workflow_exists(repo, 'tests'),
+                                                   provider.ci_workflow_exists(repo, 'pages'),
+                                                   provider.get_coveralls_data(repo),
+                                                   self._get_tags(provider, repo),
+                                                   provider.all_workflows_successful(repo)))
+        is_python = name not in cfg.python_exceptions and (pyproject_exists or setup_exists)
+        legacy_pages = False
+        if not is_python and repo['has_pages']:
+            pages_info = await provider.get_pages_info(repo)
+            if pages_info is not None:
+                legacy_pages = pages_info.get('build_type') == 'legacy'
+        has_tags = (name not in cfg.tags_exceptions
+                    and any(re.match(r'^v[0-9]', x['name']) for x in tags))
+        return Project(config=cfg,
+                       coveralls=coveralls,
+                       has_man_page=(name not in cfg.man_exceptions and man_exists),
+                       has_qa_yml=qa_exists,
+                       has_tags=has_tags,
+                       is_python=is_python,
+                       legacy_pages=legacy_pages,
+                       name=name,
+                       pages_in_ci=name not in cfg.docs_exceptions and pages_exists,
+                       repo=repo,
+                       rtd=rtd_data.get(name),
+                       stubs_only=name.endswith(('-types', '-stubs')),
+                       tests_in_ci=name not in cfg.tests_exceptions and tests_exists,
+                       workflows_ok=workflows_ok)
+
+    async def _get_tags(self, provider: Provider, repo: Repo) -> list[dict[str, str]]:
+        if repo['name'] in self._config.tags_exceptions:
+            return []
+        return await provider.get_tags(repo)
+
+    async def _gather_rtd_data(self) -> dict[str, Any]:
         rtd_data: dict[str, Any] = {}
         rtd_uri: str | None = 'https://readthedocs.org/api/v3/projects/'
         while rtd_uri:
-            r = self.rtd_session.get(rtd_uri)
+            r = await self.rtd_session.get(rtd_uri)
             r.raise_for_status()
             rtd_data_orig = r.json()
-            for val in rtd_data_orig['results']:
+            builds = await asyncio.gather(*(
+                self.rtd_session.get(val['_links']['builds'], timeout=self._config.requests_timeout)
+                for val in rtd_data_orig['results']))
+            for val, build_resp in zip(rtd_data_orig['results'], builds, strict=True):
+                build_resp.raise_for_status()
                 url = val['repository']['url'].rstrip('.git')
                 name = Path(url).name
-                r = self.rtd_session.get(val['_links']['builds'],
-                                         timeout=self._config.requests_timeout)
-                r.raise_for_status()
                 try:
-                    last_build = r.json()['results'][0]
+                    last_build = build_resp.json()['results'][0]
                 except IndexError:
                     last_build = None
                 rtd_data[name] = {**val, 'last_build': last_build}
             rtd_uri = rtd_data_orig.get('next')
         return rtd_data
-
-    def _project_has_tags(self, provider: Provider, repo: Repo) -> bool:
-        if repo['name'] in self._config.tags_exceptions:
-            return False
-        tags = provider.get_tags(repo)
-        return any(re.match(r'^v[0-9]', x['name']) for x in tags)

@@ -2,16 +2,28 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock
 
 from ultra_todo.main import main
 import pytest
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
     from pathlib import Path
 
     from click.testing import CliRunner
     from pytest_mock import MockerFixture
+    from ultra_todo.dataclasses import Project
+
+
+class _EmptyUltraTodo:
+    def __init__(self, *_args: object, **_kwargs: object) -> None:
+        pass
+
+    async def __aiter__(self) -> AsyncIterator[Project]:
+        empty: tuple[Project, ...] = ()
+        for item in empty:
+            yield item
 
 
 def _setup_mocks(
@@ -47,14 +59,13 @@ def _setup_mocks(
                      'readthedocs': rtd_token,
                  }.get(service))
     mocker.patch('ultra_todo.main.shutil.which', return_value='/usr/bin/yarn')
-    mocker.patch('ultra_todo.main.sp.run')
+    mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
     return config_file
 
 
 def test_main_basic_invocation(mocker: MockerFixture, runner: CliRunner, tmp_path: Path) -> None:
     _setup_mocks(mocker, tmp_path)
-    mock_ultra_todo = MagicMock(return_value=iter([]))
-    mocker.patch('ultra_todo.main.UltraTodo', mock_ultra_todo)
+    mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
     mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
     output_file = tmp_path / 'TABLE.md'
     result = runner.invoke(main, [str(output_file)])
@@ -68,7 +79,7 @@ def test_main_debug_flag(args: list[str], mocker: MockerFixture, runner: CliRunn
                          tmp_path: Path) -> None:
     _setup_mocks(mocker, tmp_path)
     mock_setup_logging = mocker.patch('ultra_todo.main.setup_logging')
-    mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
+    mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
     mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
     output_file = tmp_path / 'TABLE.md'
     result = runner.invoke(main, [*args, str(output_file)])
@@ -105,8 +116,8 @@ def test_main_creates_default_config(mocker: MockerFixture, runner: CliRunner,
                      'tmu-github-api': 'gh-token',
                      'readthedocs': 'rtd-token',
                  }.get(service))
-    mocker.patch('ultra_todo.main.sp.run')
-    mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
+    mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
+    mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
     mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
     output_file = tmp_path / 'TABLE.md'
     config_file = config_dir / 'config.toml'
@@ -118,10 +129,10 @@ def test_main_creates_default_config(mocker: MockerFixture, runner: CliRunner,
 
 def test_main_runs_formatters(mocker: MockerFixture, runner: CliRunner, tmp_path: Path) -> None:
     _setup_mocks(mocker, tmp_path)
-    mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
+    mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
     mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
     mock_which = mocker.patch('ultra_todo.main.shutil.which', return_value='/usr/bin/yarn')
-    mock_run = mocker.patch('ultra_todo.main.sp.run')
+    mock_run = mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
     output_file = tmp_path / 'TABLE.md'
     result = runner.invoke(main, [str(output_file)])
     assert result.exit_code == 0
@@ -137,10 +148,10 @@ def test_main_runs_formatters(mocker: MockerFixture, runner: CliRunner, tmp_path
 def test_main_skips_formatters_when_yarn_missing(mocker: MockerFixture, runner: CliRunner,
                                                  tmp_path: Path) -> None:
     _setup_mocks(mocker, tmp_path)
-    mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
+    mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
     mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
     mocker.patch('ultra_todo.main.shutil.which', return_value=None)
-    mock_run = mocker.patch('ultra_todo.main.sp.run')
+    mock_run = mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
     output_file = tmp_path / 'TABLE.md'
     result = runner.invoke(main, [str(output_file)])
     assert result.exit_code == 0
@@ -183,7 +194,7 @@ def test_main_provider_missing_token(mocker: MockerFixture, runner: CliRunner,
     mocker.patch('ultra_todo.main.setup_logging')
     mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
     mocker.patch('ultra_todo.main.keyring.get_password', return_value=None)
-    mocker.patch('ultra_todo.main.sp.run')
+    mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
     output_file = tmp_path / 'TABLE.md'
     result = runner.invoke(main, [str(output_file)])
     assert result.exit_code != 0
@@ -195,7 +206,7 @@ def test_main_provider_unknown_type(mocker: MockerFixture, runner: CliRunner,
     mocker.patch('ultra_todo.main.setup_logging')
     mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
     mocker.patch('ultra_todo.main.keyring.get_password', return_value='tok')
-    mocker.patch('ultra_todo.main.sp.run')
+    mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
     output_file = tmp_path / 'TABLE.md'
     result = runner.invoke(main, [str(output_file)])
     assert result.exit_code != 0
@@ -236,8 +247,8 @@ class TestMainWithProviders:
                          'gh-svc': 'gh-token',
                          'readthedocs': 'rtd-token',
                      }.get(service))
-        mocker.patch('ultra_todo.main.sp.run')
-        mocker.patch('ultra_todo.main.UltraTodo', return_value=iter([]))
+        mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
+        mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
         mocker.patch('ultra_todo.main.generate_markdown_table', return_value='| table |')
         output_file = tmp_path / 'TABLE.md'
         result = runner.invoke(main, [str(output_file)])
@@ -268,7 +279,7 @@ class TestMainWithProviders:
         mocker.patch('ultra_todo.main.setup_logging')
         mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
         mocker.patch('ultra_todo.main.keyring.get_password', return_value=None)
-        mocker.patch('ultra_todo.main.sp.run')
+        mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
         output_file = tmp_path / 'TABLE.md'
         result = runner.invoke(main, [str(output_file)])
         assert result.exit_code != 0

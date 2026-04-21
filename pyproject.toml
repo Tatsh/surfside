@@ -9,7 +9,6 @@ dev = [
   "mypy>=1.20.1",
   "ruff==0.15.10",
   "ty>=0.0.29",
-  "types-requests>=2.33.0.20260408",
   "yapf>=0.43.0",
 ]
 docs = [
@@ -28,10 +27,11 @@ docs = [
 ]
 tests = [
   "mock>=5.2.0",
+  "niquests-mock>=0.1.0",
+  "pytest-asyncio>=1.2.0",
   "pytest-cov>=7.1.0",
   "pytest-mock>=3.15.1",
   "pytest>=9.0.3",
-  "requests-mock>=1.12.1",
 ]
 
 [project]
@@ -47,11 +47,13 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
+  "anyio>=4.12.0",
   "bascom>=0.1.2",
   "click>=8.3.2",
   "keyring>=25.7.0",
+  "niquests-cache>=0.0.3",
+  "niquests>=3.16.0",
   "platformdirs>=4.9.6",
-  "requests>=2.33.1",
   "tomlkit>=0.14.0",
   "typing-extensions>=4.15.0",
 ]
@@ -145,6 +147,8 @@ venv = ".venv"
 venvPath = "."
 
 [tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
 mock_use_standalone_module = true
 norecursedirs = ["node_modules"]
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
@@ -207,7 +211,11 @@ max-statements = 100
 [tool.uv]
 default-groups = "all"
 exclude-newer = "1 week"
+exclude-newer-package = { niquests-cache = false, niquests-mock = false }
 
+[tool.uv.sources]
+niquests-cache = { path = "../niquests-cache", editable = true }
+niquests-mock = { path = "../niquests-mock", editable = true }
 [tool.yapf]
 align_closing_bracket_with_visual_indent = true
 allow_multiline_dictionary_keys = false
