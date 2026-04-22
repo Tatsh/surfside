@@ -199,8 +199,8 @@ class _FakeProvider(Provider):
         return None
 
     @override
-    async def all_workflows_successful(self, repo: Repo) -> bool:
-        return True
+    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
+        return ()
 
 
 class TestShouldSkipRepo:

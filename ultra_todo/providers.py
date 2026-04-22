@@ -219,9 +219,9 @@ class Provider(ABC):
         """
 
     @abstractmethod
-    async def all_workflows_successful(self, repo: Repo) -> bool:
+    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
         """
-        Check if every CI workflow's last run completed successfully.
+        Return names of workflows whose last run has a failing conclusion.
 
         Parameters
         ----------
@@ -230,9 +230,10 @@ class Provider(ABC):
 
         Returns
         -------
-        bool
-            ``True`` when every workflow's most recent run concluded with ``'success'``,
-            ``'cancelled'``, ``'skipped'``, or ``'neutral'``.
+        tuple[str, ...]
+            An empty tuple when every workflow's most recent run concluded with ``'success'``,
+            ``'cancelled'``, ``'skipped'``, or ``'neutral'``. Otherwise, the names of the
+            failing workflows.
         """
 
     async def ci_workflow_exists(self, repo: Repo, name: str) -> bool:
@@ -456,14 +457,20 @@ class GitHubProvider(Provider):
         return result
 
     @override
-    async def all_workflows_successful(self, repo: Repo) -> bool:
+    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
         """
-        Return ``True`` when every workflow's last run has a non-failing conclusion.
+        Return names of workflows whose last run has a failing conclusion.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
 
         Returns
         -------
-        bool
-            ``True`` when all workflows have non-failing conclusions.
+        tuple[str, ...]
+            An empty tuple when all workflows have non-failing conclusions, otherwise the
+            names of the failing workflows.
         """
         u = self._config.username
         r = await self._session.get(
@@ -471,7 +478,8 @@ class GitHubProvider(Provider):
             params={'per_page': '100'},
             timeout=self._timeout)
         if not r.ok:
-            return False
+            return (repo['name'],)
+        failing: list[str] = []
         for wf in r.json().get('workflows', []):
             path = wf.get('path', '')
             if not (path.startswith('.github/workflows/') and path.endswith('.yml')):
@@ -482,11 +490,12 @@ class GitHubProvider(Provider):
                 params={'per_page': '1'},
                 timeout=self._timeout)
             if not rr.ok:
-                return False
+                failing.append(wf.get('name', path))
+                continue
             runs = rr.json().get('workflow_runs', [])
-            if not runs or runs[0].get('conclusion') not in _SUCCESSFUL_CONCLUSIONS:
-                return False
-        return True
+            if runs and runs[0].get('conclusion') not in _SUCCESSFUL_CONCLUSIONS:
+                failing.append(wf.get('name', path))
+        return tuple(failing)
 
     @override
     async def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
@@ -709,16 +718,21 @@ class GitLabProvider(Provider):
         return None
 
     @override
-    async def all_workflows_successful(self, repo: Repo) -> bool:
+    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
         """
-        Return ``True`` --- workflow status is not queried for GitLab repos.
+        Return an empty tuple --- workflow status is not queried for GitLab repos.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
 
         Returns
         -------
-        bool
-            Always ``True``.
+        tuple[str, ...]
+            Always an empty tuple.
         """
-        return True
+        return ()
 
     @override
     async def ci_workflow_exists(self, repo: Repo, name: str) -> bool:

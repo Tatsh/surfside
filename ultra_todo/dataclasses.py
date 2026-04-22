@@ -111,8 +111,8 @@ class Project:
     """If the project is a stubs-only project."""
     tests_in_ci: bool = False
     """If the project has tests in CI."""
-    workflows_ok: bool = True
-    """If every ``.github/workflows/*.yml`` workflow's last run completed successfully."""
+    failing_workflows: tuple[str, ...] = ()
+    """Names of workflows whose last run did not complete successfully."""
     @property
     def last_updated(self) -> str:
         """Get the last updated date."""

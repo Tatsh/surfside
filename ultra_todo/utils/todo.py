@@ -4,7 +4,7 @@ from __future__ import annotations
 __all__ = ('RowDisplayedValues', 'UltraTodo', 'common_to_cells')
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, TypeAlias, cast
 import asyncio
 import logging
 import re
@@ -21,8 +21,8 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-_GatherResult = tuple[bool, bool, bool, bool, bool, bool, dict[str, Any] | None,
-                      list[dict[str, str]], bool]
+_GatherResult: TypeAlias = tuple[bool, bool, bool, bool, bool, bool, dict[str, Any] | None,
+                                 list[dict[str, str]], tuple[str, ...]]
 
 
 class RowDisplayedValues(NamedTuple):
@@ -91,7 +91,8 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
                         github_pages_status_markdown(project) if not project.is_python else
                         markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
         qa_badge=(project.qa_badge_markdown if project.has_qa_yml else 'n/a'),
-        workflows_status=check_or_x(project.workflows_ok),
+        workflows_status=(':x:<br>' + '<br>'.join(project.failing_workflows)
+                          if project.failing_workflows else ':white_check_mark:'),
         score=str(round(project.score)),
         stars_watchers=str(project.watchers),
         tests_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
@@ -214,7 +215,7 @@ class UltraTodo:
         cfg = self._config
         name = repo['name']
         (pyproject_exists, setup_exists, man_exists, qa_exists, tests_exists, pages_exists,
-         coveralls, tags, workflows_ok) = cast(
+         coveralls, tags, failing_workflows) = cast(
              '_GatherResult', await asyncio.gather(provider.file_exists(repo, 'pyproject.toml'),
                                                    provider.file_exists(repo, 'setup.py'),
                                                    provider.file_exists(repo, 'man'),
@@ -245,7 +246,7 @@ class UltraTodo:
                        rtd=rtd_data.get(name),
                        stubs_only=name.endswith(('-types', '-stubs')),
                        tests_in_ci=name not in cfg.tests_exceptions and tests_exists,
-                       workflows_ok=workflows_ok)
+                       failing_workflows=failing_workflows)
 
     async def _get_tags(self, provider: Provider, repo: Repo) -> list[dict[str, str]]:
         if repo['name'] in self._config.tags_exceptions:
