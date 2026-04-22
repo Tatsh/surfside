@@ -79,7 +79,7 @@ async def _write_default_config(config_file: Path) -> None:
 
 
 async def _write_output(output_file: Path, table: str) -> None:
-    content = f"""<!-- markdownlint-disable-file MD013 -->
+    content = f"""<!-- markdownlint-disable-file MD013 MD033 -->
 
 # Project statuses
 

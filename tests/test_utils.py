@@ -138,6 +138,26 @@ class TestCommonToCells:
         result = common_to_cells(project)
         assert result.tests_badge == 'n/a'
 
+    @staticmethod
+    def test_workflows_status_all_passing(project: Project) -> None:
+        result = common_to_cells(project)
+        assert result.workflows_status == ':white_check_mark:'
+
+    @staticmethod
+    def test_workflows_status_single_failure(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config, failing_workflows=('qa',), name='test-repo', repo=repo)
+        result = common_to_cells(project)
+        assert result.workflows_status == ':x: - qa'
+
+    @staticmethod
+    def test_workflows_status_multiple_failures(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config,
+                          failing_workflows=('qa', 'tests'),
+                          name='test-repo',
+                          repo=repo)
+        result = common_to_cells(project)
+        assert result.workflows_status == ':x: - qa - tests'
+
 
 class _FakeProvider(Provider):
     """Minimal stub satisfying the Provider interface for skip-repo tests."""

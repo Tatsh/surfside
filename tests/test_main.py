@@ -71,7 +71,9 @@ def test_main_basic_invocation(mocker: MockerFixture, runner: CliRunner, tmp_pat
     result = runner.invoke(main, [str(output_file)])
     assert result.exit_code == 0
     assert output_file.exists()
-    assert '| table |' in output_file.read_text()
+    content = output_file.read_text()
+    assert '| table |' in content
+    assert '<!-- markdownlint-disable-file MD013 MD033 -->' in content
 
 
 @pytest.mark.parametrize('args', [['-d'], ['--debug']])

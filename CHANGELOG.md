@@ -24,6 +24,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Workflows column in the generated table now lists failing workflow names as markdown list items
+  instead of `<br>`-separated HTML
 - Replaced all hardcoded `Tatsh`/`tatsh` references in `dataclasses.py`, `markdown.py`, and
   `utils` with the configurable `github_username` field from `UltraTodoConfig`
 - Default config generation in `main.py` now produces an empty string placeholder for `str` fields

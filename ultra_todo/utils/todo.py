@@ -30,7 +30,7 @@ class RowDisplayedValues(NamedTuple):
     project_name: str
     """Project name with a link to the repository."""
     workflows_status: str
-    """Combined workflow status Markdown (check mark or x)."""
+    """Combined workflow status Markdown (check mark or x with failing workflow names)."""
     qa_badge: str
     """QA badge Markdown."""
     has_tags: str
@@ -91,7 +91,7 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
                         github_pages_status_markdown(project) if not project.is_python else
                         markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
         qa_badge=(project.qa_badge_markdown if project.has_qa_yml else 'n/a'),
-        workflows_status=(':x:<br>' + '<br>'.join(project.failing_workflows)
+        workflows_status=(':x: ' + ' '.join(f'- {w}' for w in project.failing_workflows)
                           if project.failing_workflows else ':white_check_mark:'),
         score=str(round(project.score)),
         stars_watchers=str(project.watchers),
