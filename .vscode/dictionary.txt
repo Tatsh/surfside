@@ -25,9 +25,9 @@ cooldown
 coro
 coveragerc
 creds
-cutoff
 cssq
 ctypes
+cutoff
 dashcam
 dataclasses
 datatable
@@ -126,8 +126,8 @@ pkgbuild
 platformdirs
 plistlib
 popleft
-preemptively
 pppps
+preemptively
 prodvers
 pycache
 pychoco
