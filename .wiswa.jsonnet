@@ -27,20 +27,17 @@ local utils = import 'utils.libjsonnet';
       },
       poetry+: {
         dependencies+: {
+          anyio: utils.latestPypiPackageVersionCaret('anyio'),
           keyring: utils.latestPypiPackageVersionCaret('keyring'),
+          niquests: utils.latestPypiPackageVersionCaret('niquests'),
+          'niquests-cache': utils.latestPypiPackageVersionCaret('niquests-cache'),
           platformdirs: utils.latestPypiPackageVersionCaret('platformdirs'),
-          requests: utils.latestPypiPackageVersionCaret('requests'),
           tomlkit: utils.latestPypiPackageVersionCaret('tomlkit'),
         },
         group+: {
-          dev+: {
-            dependencies+: {
-              'types-requests': utils.latestPypiPackageVersionCaret('types-requests'),
-            },
-          },
           tests+: {
             dependencies+: {
-              'requests-mock': utils.latestPypiPackageVersionCaret('requests-mock'),
+              'niquests-mock': utils.latestPypiPackageVersionCaret('niquests-mock'),
             },
           },
         },

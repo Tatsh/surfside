@@ -8,7 +8,7 @@ dev = [
   "cz-path>=0.0.6",
   "mypy>=1.20.1",
   "ruff==0.15.10",
-  "ty>=0.0.29",
+  "ty>=0.0.30",
   "yapf>=0.43.0",
 ]
 docs = [
@@ -27,8 +27,8 @@ docs = [
 ]
 tests = [
   "mock>=5.2.0",
-  "niquests-mock>=0.1.0",
-  "pytest-asyncio>=1.2.0",
+  "niquests-mock>=0.1.1; python_version >= '3.12'",
+  "pytest-asyncio>=0.26.0",
   "pytest-cov>=7.1.0",
   "pytest-mock>=3.15.1",
   "pytest>=9.0.3",
@@ -47,12 +47,12 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "anyio>=4.12.0",
+  "anyio>=4.9.0",
   "bascom>=0.1.2",
   "click>=8.3.2",
   "keyring>=25.7.0",
-  "niquests-cache>=0.0.3",
-  "niquests>=3.16.0",
+  "niquests>=3.15.0",
+  "niquests-cache>=0.2.2",
   "platformdirs>=4.9.6",
   "tomlkit>=0.14.0",
   "typing-extensions>=4.15.0",
@@ -121,7 +121,7 @@ omit = [
 max-line-length = 100
 
 [tool.hatch.build.targets.sdist]
-include = ["ultra_todo", "tests"]
+include = ["ultra_todo", "man", "tests"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["ultra_todo"]
@@ -211,7 +211,7 @@ max-statements = 100
 [tool.uv]
 default-groups = "all"
 exclude-newer = "1 week"
-exclude-newer-package = { niquests-cache = false, niquests-mock = false }
+exclude-newer-package = { niquests-cache = false }
 
 [tool.yapf]
 align_closing_bracket_with_visual_indent = true
@@ -260,4 +260,4 @@ split_penalty_logical_operator = 300
 use_tabs = false
 
 [tool.yapfignore]
-ignore_patterns = [".venv/**", "node_modules/**"]
+ignore_patterns = [".venv", ".wiswa-ci", "node_modules"]

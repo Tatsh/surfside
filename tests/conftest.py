@@ -6,7 +6,7 @@ import os
 import re
 
 from click.testing import CliRunner
-from niquests_cache.session import CacheMixin
+from niquests_cache import AsyncCachedSession
 from niquests_mock import MockRouter
 from niquests_mock.router import build_response
 from ultra_todo.dataclasses import Project, UltraTodoConfig
@@ -88,13 +88,13 @@ def requests_mock(monkeypatch: pytest.MonkeyPatch) -> Iterator[NiquestsMocker]:
     NiquestsMocker
         A mock adapter wrapping the router.
     """
-    orig_init = CacheMixin.__init__
+    orig_init = AsyncCachedSession.__init__
 
     def _patched_init(self: Any, *args: Any, **kwargs: Any) -> None:
         orig_init(self, *args, **kwargs)
         self.settings.disabled = True
 
-    monkeypatch.setattr(CacheMixin, '__init__', _patched_init)
+    monkeypatch.setattr(AsyncCachedSession, '__init__', _patched_init)
     with MockRouter(assert_all_mocked=False, assert_all_called=False) as router:
         yield NiquestsMocker(router)
 
