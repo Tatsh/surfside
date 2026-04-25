@@ -47,6 +47,7 @@ local utils = import 'utils.libjsonnet';
           tests+: {
             dependencies+: {
               'niquests-mock': utils.latestPypiPackageVersionCaret('niquests-mock'),
+              'pytest-asyncio': utils.latestPypiPackageVersionCaret('pytest-asyncio'),
             },
           },
         },
