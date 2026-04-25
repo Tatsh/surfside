@@ -6,11 +6,7 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING
 import asyncio
 
-from ultra_todo.providers import (
-    GitHubProvider,
-    GitLabProvider,
-    ProviderConfig,
-)
+from ultra_todo.providers import GitHubProvider, GitLabProvider, ProviderConfig
 
 if TYPE_CHECKING:
     from conftest import NiquestsMocker
@@ -92,7 +88,7 @@ class TestGitHubProviderFileOps:
             'size': 100,
             'stargazers_count': 0,
             'tags_url': 'https://api.github.com/repos/Tatsh/test/tags',
-            'watchers_count': 0,
+            'watchers_count': 0
         }
 
     @staticmethod
@@ -201,23 +197,19 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
                           json={
-                              'workflows': [
-                                  {
-                                      'id': 1,
-                                      'name': 'QA',
-                                      'path': '.github/workflows/qa.yml'
-                                  },
-                                  {
-                                      'id': 2,
-                                      'name': 'Tests',
-                                      'path': '.github/workflows/tests.yml'
-                                  },
-                                  {
-                                      'id': 3,
-                                      'name': 'Ignored',
-                                      'path': '.github/workflows/ignored.yaml'
-                                  },
-                              ]
+                              'workflows': [{
+                                  'id': 1,
+                                  'name': 'QA',
+                                  'path': '.github/workflows/qa.yml'
+                              }, {
+                                  'id': 2,
+                                  'name': 'Tests',
+                                  'path': '.github/workflows/tests.yml'
+                              }, {
+                                  'id': 3,
+                                  'name': 'Ignored',
+                                  'path': '.github/workflows/ignored.yaml'
+                              }]
                           })
         requests_mock.get(
             'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
@@ -416,7 +408,7 @@ class TestGitLabProviderIterRepos:
                               'forks_count': 1,
                               'star_count': 5,
                               'open_issues_count': 2,
-                              'last_activity_at': '2025-06-01T00:00:00Z',
+                              'last_activity_at': '2025-06-01T00:00:00Z'
                           }])
         requests_mock.get(gitlab_projects_page2, json=[])
         wiswa_url = ('https://gitlab.com/api/v4/projects/42/repository/files/'
@@ -475,7 +467,7 @@ class TestGitLabProviderFileOps:
             'size': 0,
             'stargazers_count': 0,
             'tags_url': 'https://gitlab.com/api/v4/projects/42/repository/tags',
-            'watchers_count': 0,
+            'watchers_count': 0
         }
 
     @staticmethod
@@ -559,7 +551,7 @@ class TestGitHubProviderGetTags:
             'size': 100,
             'stargazers_count': 0,
             'tags_url': 'https://api.github.com/repos/Tatsh/test/tags',
-            'watchers_count': 0,
+            'watchers_count': 0
         }
 
     @staticmethod
@@ -639,7 +631,7 @@ class TestGitLabProviderAllWorkflowsSuccessful:
             'size': 0,
             'stargazers_count': 0,
             'tags_url': 'https://gitlab.com/api/v4/projects/42/repository/tags',
-            'watchers_count': 0,
+            'watchers_count': 0
         }
         assert await p.all_workflows_successful(repo) == ()
 
@@ -674,7 +666,7 @@ class TestGitLabProviderCanGetTags:
             'size': 0,
             'stargazers_count': 0,
             'tags_url': 'https://gitlab.com/api/v4/projects/42/repository/tags',
-            'watchers_count': 0,
+            'watchers_count': 0
         }
 
     @staticmethod
@@ -769,7 +761,7 @@ class TestGitLabProviderIterReposExtended:
                               'last_activity_at': '2025-06-01T00:00:00Z',
                               'license': {
                                   'key': 'MIT'
-                              },
+                              }
                           }])
         requests_mock.get(gitlab_projects_page2, json=[])
         wiswa_url = ('https://gitlab.com/api/v4/projects/42/repository/files/'
@@ -805,7 +797,7 @@ class TestGitLabProviderIterReposExtended:
                               'last_activity_at': '2025-06-01T00:00:00Z',
                               'forked_from_project': {
                                   'id': 1
-                              },
+                              }
                           }])
         requests_mock.get(gitlab_projects_page2, json=[])
         wiswa_url = ('https://gitlab.com/api/v4/projects/42/repository/files/'

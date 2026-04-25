@@ -25,6 +25,15 @@ local utils = import 'utils.libjsonnet';
       mypy: {
         mypy_path: ['tests'],
       },
+      pytest+: {
+        ini_options+: {
+          asyncio_default_fixture_loop_scope: 'function',
+          asyncio_mode: 'auto',
+        },
+      },
+      uv+: {
+        'exclude-newer-package': { 'niquests-cache': false },
+      },
       poetry+: {
         dependencies+: {
           anyio: utils.latestPypiPackageVersionCaret('anyio'),

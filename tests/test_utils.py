@@ -10,11 +10,7 @@ from conftest import make_repo
 from typing_extensions import override
 from ultra_todo.dataclasses import Project, UltraTodoConfig
 from ultra_todo.providers import GitHubProvider, Provider
-from ultra_todo.utils import (
-    RowDisplayedValues,
-    UltraTodo,
-    common_to_cells,
-)
+from ultra_todo.utils import RowDisplayedValues, UltraTodo, common_to_cells
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -30,23 +26,21 @@ _GH_REPOS_URL = ('https://api.github.com/user/repos'
 class TestRowDisplayedValues:
     @staticmethod
     def test_fields() -> None:
-        row = RowDisplayedValues(
-            project_name='name',
-            workflows_status=':white_check_mark:',
-            qa_badge='qa',
-            has_tags='tags',
-            tests_badge='tests',
-            coverage_badge='cov',
-            has_man_page='man',
-            published_docs='docs',
-            type='python',
-            license='MIT',
-            open_issues='3',
-            last_updated='2025-01-01',
-            forks='2',
-            stars_watchers='10',
-            score='50',
-        )
+        row = RowDisplayedValues(project_name='name',
+                                 workflows_status=':white_check_mark:',
+                                 qa_badge='qa',
+                                 has_tags='tags',
+                                 tests_badge='tests',
+                                 coverage_badge='cov',
+                                 has_man_page='man',
+                                 published_docs='docs',
+                                 type='python',
+                                 license='MIT',
+                                 open_issues='3',
+                                 last_updated='2025-01-01',
+                                 forks='2',
+                                 stars_watchers='10',
+                                 score='50')
         assert row.project_name == 'name'
         assert row.score == '50'
 
@@ -726,7 +720,7 @@ class TestGatherData:
                                   },
                                   '_links': {
                                       'builds': builds_url
-                                  },
+                                  }
                               }],
                               'next': None
                           })
@@ -769,9 +763,9 @@ class TestGatherData:
                                   },
                                   '_links': {
                                       'builds': builds_url
-                                  },
+                                  }
                               }],
-                              'next': None,
+                              'next': None
                           })
         requests_mock.get(builds_url, json={'results': []})
         projects = [p async for p in ut]

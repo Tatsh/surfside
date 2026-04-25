@@ -6,16 +6,11 @@ from ultra_todo.dataclasses import project_is_stubs_only
 import pytest
 
 
-@pytest.mark.parametrize(
-    ('name', 'project_type', 'expected'),
-    [
-        ('my-types', 'python', True),
-        ('my-stubs', 'python', True),
-        ('my-lib', 'python', False),
-        ('my-types', 'typescript', False),
-        ('my-stubs', 'other', False),
-    ],
-)
+@pytest.mark.parametrize(('name', 'project_type', 'expected'), [('my-types', 'python', True),
+                                                                ('my-stubs', 'python', True),
+                                                                ('my-lib', 'python', False),
+                                                                ('my-types', 'typescript', False),
+                                                                ('my-stubs', 'other', False)])
 def test_project_is_stubs_only(name: str, project_type: str,
                                expected: bool) -> None:  # noqa: FBT001
     repo = make_repo(name=name, project_type=project_type)

@@ -14,13 +14,7 @@ import pytest
 
 class TestCheckOrX:
     @staticmethod
-    @pytest.mark.parametrize(
-        ('value', 'expected'),
-        [
-            (True, ':white_check_mark:'),
-            (False, ':x:'),
-        ],
-    )
+    @pytest.mark.parametrize(('value', 'expected'), [(True, ':white_check_mark:'), (False, ':x:')])
     def test_basic(value: bool, expected: str) -> None:  # noqa: FBT001
         assert check_or_x(value) == expected
 

@@ -106,19 +106,17 @@ def runner() -> CliRunner:
 
 @pytest.fixture
 def config() -> UltraTodoConfig:
-    return UltraTodoConfig(
-        github_username='Tatsh',
-        coverage_exceptions=set(),
-        docs_exceptions=set(),
-        exclusions=set(),
-        fork_exceptions=set(),
-        man_exceptions=set(),
-        npm_publish_exceptions=set(),
-        python_exceptions=set(),
-        rtd_mapping={},
-        tags_exceptions=set(),
-        tests_exceptions=set(),
-    )
+    return UltraTodoConfig(github_username='Tatsh',
+                           coverage_exceptions=set(),
+                           docs_exceptions=set(),
+                           exclusions=set(),
+                           fork_exceptions=set(),
+                           man_exceptions=set(),
+                           npm_publish_exceptions=set(),
+                           python_exceptions=set(),
+                           rtd_mapping={},
+                           tags_exceptions=set(),
+                           tests_exceptions=set())
 
 
 def make_repo(**overrides: object) -> Repo:
@@ -148,7 +146,7 @@ def make_repo(**overrides: object) -> Repo:
         'size': 1024,
         'stargazers_count': 10,
         'tags_url': f'https://api.github.com/repos/Tatsh/{name}/tags',
-        'watchers_count': 10,
+        'watchers_count': 10
     }
     defaults.update(overrides)
     return cast('Repo', defaults)

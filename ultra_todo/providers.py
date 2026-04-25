@@ -313,7 +313,7 @@ class GitHubProvider(Provider):
             'Accept': 'application/vnd.github.object+json',
             'Authorization': f'token {self._config.token}',
             'User-Agent': f'ultra-todo (+https://github.com/{self._config.username})',
-            'X-GitHub-Api-Version': '2022-11-28',
+            'X-GitHub-Api-Version': '2022-11-28'
         })
 
     @override
@@ -335,7 +335,7 @@ class GitHubProvider(Provider):
                                             'page': str(page_number),
                                             'per_page': '100',
                                             'sort': 'pushed',
-                                            'type': 'public',
+                                            'type': 'public'
                                         },
                                         timeout=self._timeout)
             r.raise_for_status()
@@ -366,7 +366,7 @@ class GitHubProvider(Provider):
                     'size': repo_data['size'],
                     'stargazers_count': repo_data['stargazers_count'],
                     'tags_url': repo_data['tags_url'],
-                    'watchers_count': repo_data['watchers_count'],
+                    'watchers_count': repo_data['watchers_count']
                 }
                 repo['project_type'] = await self.detect_project_type(repo)
                 log.info('Repo %s/%s is of type "%s".', repo['owner']['login'], repo['name'],
@@ -559,7 +559,7 @@ class GitLabProvider(Provider):
                                             'order_by': 'updated_at',
                                             'sort': 'desc',
                                             'per_page': '100',
-                                            'page': str(page),
+                                            'page': str(page)
                                         },
                                         timeout=self._timeout)
             r.raise_for_status()
@@ -612,7 +612,7 @@ class GitLabProvider(Provider):
                     'tags_url':
                         f'{self.api_base_url}/projects/{pid}/repository/tags',
                     'watchers_count':
-                        proj.get('star_count', 0),
+                        proj.get('star_count', 0)
                 }
                 if lic := proj.get('license'):
                     repo['license'] = {'spdx_id': lic.get('key', 'unknown')}

@@ -116,7 +116,6 @@ notarytool
 npmjs
 nsis
 numpy
-numpydoc
 onefile
 oneline
 pathlib

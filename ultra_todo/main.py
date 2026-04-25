@@ -28,7 +28,7 @@ log = logging.getLogger(__name__)
 _PROVIDER_CLASSES: dict[str, type[Provider]] = {
     'github': GitHubProvider,
     'github-enterprise': GitHubProvider,
-    'gitlab': GitLabProvider,
+    'gitlab': GitLabProvider
 }
 
 

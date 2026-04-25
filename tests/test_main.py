@@ -49,14 +49,13 @@ def _setup_mocks(
         'tests_exceptions = []\n'
         '\n'
         '[tool.ultra-todo.rtd_mapping]\n',
-        encoding='utf-8',
-    )
+        encoding='utf-8')
     mocker.patch('ultra_todo.main.setup_logging')
     mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
     mocker.patch('ultra_todo.main.keyring.get_password',
                  side_effect=lambda service, _: {
                      'tmu-github-api': gh_token,
-                     'readthedocs': rtd_token,
+                     'readthedocs': rtd_token
                  }.get(service))
     mocker.patch('ultra_todo.main.shutil.which', return_value='/usr/bin/yarn')
     mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
@@ -116,7 +115,7 @@ def test_main_creates_default_config(mocker: MockerFixture, runner: CliRunner,
     mocker.patch('ultra_todo.main.keyring.get_password',
                  side_effect=lambda service, _: {
                      'tmu-github-api': 'gh-token',
-                     'readthedocs': 'rtd-token',
+                     'readthedocs': 'rtd-token'
                  }.get(service))
     mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
     mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
@@ -185,8 +184,7 @@ def _setup_provider_config(tmp_path: Path,
         f'type = "{provider_type}"\n'
         'username = "Tatsh"\n'
         f'token_service = "{token_service}"\n',
-        encoding='utf-8',
-    )
+        encoding='utf-8')
     return config_dir
 
 
@@ -240,14 +238,13 @@ class TestMainWithProviders:
             'type = "github"\n'
             'username = "Tatsh"\n'
             'token_service = "gh-svc"\n',
-            encoding='utf-8',
-        )
+            encoding='utf-8')
         mocker.patch('ultra_todo.main.setup_logging')
         mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
         mocker.patch('ultra_todo.main.keyring.get_password',
                      side_effect=lambda service, _: {
                          'gh-svc': 'gh-token',
-                         'readthedocs': 'rtd-token',
+                         'readthedocs': 'rtd-token'
                      }.get(service))
         mocker.patch('ultra_todo.main.run_process', new_callable=AsyncMock)
         mocker.patch('ultra_todo.main.UltraTodo', _EmptyUltraTodo)
@@ -276,8 +273,7 @@ class TestMainWithProviders:
             'tests_exceptions = []\n'
             '\n'
             '[tool.ultra-todo.rtd_mapping]\n',
-            encoding='utf-8',
-        )
+            encoding='utf-8')
         mocker.patch('ultra_todo.main.setup_logging')
         mocker.patch('ultra_todo.main.platformdirs.user_config_path', return_value=config_dir)
         mocker.patch('ultra_todo.main.keyring.get_password', return_value=None)

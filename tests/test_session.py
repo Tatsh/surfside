@@ -48,17 +48,14 @@ async def test_github_session_429_with_retry_after(mocker: MockerFixture,
     sleep_mock = AsyncMock()
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.TOO_MANY_REQUESTS,
-            'headers': {
-                'retry-after': '2'
-            }
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.TOO_MANY_REQUESTS,
+        'headers': {
+            'retry-after': '2'
+        }
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [2.0]
@@ -70,18 +67,15 @@ async def test_github_session_429_uses_ratelimit_reset(mocker: MockerFixture,
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     mocker.patch('ultra_todo.utils.session.time', return_value=1000.0)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.TOO_MANY_REQUESTS,
-            'headers': {
-                'x-ratelimit-remaining': '0',
-                'x-ratelimit-reset': '1010',
-            }
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.TOO_MANY_REQUESTS,
+        'headers': {
+            'x-ratelimit-remaining': '0',
+            'x-ratelimit-reset': '1010'
+        }
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [10.0]
@@ -92,18 +86,15 @@ async def test_github_session_429_invalid_reset_falls_back_to_secondary(
     sleep_mock = AsyncMock()
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.TOO_MANY_REQUESTS,
-            'headers': {
-                'x-ratelimit-remaining': '0',
-                'x-ratelimit-reset': 'not-a-number',
-            }
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.TOO_MANY_REQUESTS,
+        'headers': {
+            'x-ratelimit-remaining': '0',
+            'x-ratelimit-reset': 'not-a-number'
+        }
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [60.0]
@@ -114,17 +105,14 @@ async def test_github_session_429_invalid_retry_after_uses_secondary(
     sleep_mock = AsyncMock()
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.TOO_MANY_REQUESTS,
-            'headers': {
-                'retry-after': 'soon'
-            }
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.TOO_MANY_REQUESTS,
+        'headers': {
+            'retry-after': 'soon'
+        }
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [60.0]
@@ -136,18 +124,15 @@ async def test_github_session_403_rate_limit_remaining_zero(mocker: MockerFixtur
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     mocker.patch('ultra_todo.utils.session.time', return_value=500.0)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.FORBIDDEN,
-            'headers': {
-                'x-ratelimit-remaining': '0',
-                'x-ratelimit-reset': '505',
-            }
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.FORBIDDEN,
+        'headers': {
+            'x-ratelimit-remaining': '0',
+            'x-ratelimit-reset': '505'
+        }
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [5.0]
@@ -158,15 +143,12 @@ async def test_github_session_403_body_hint(mocker: MockerFixture,
     sleep_mock = AsyncMock()
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.FORBIDDEN,
-            'text': 'You have exceeded a secondary rate limit.'
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.FORBIDDEN,
+        'text': 'You have exceeded a secondary rate limit.'
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [60.0]
@@ -204,7 +186,7 @@ async def test_github_session_parks_when_depleted(mocker: MockerFixture,
                       status_code=HTTPStatus.OK,
                       headers={
                           'x-ratelimit-remaining': '0',
-                          'x-ratelimit-reset': '105',
+                          'x-ratelimit-reset': '105'
                       })
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
@@ -217,7 +199,7 @@ async def test_github_session_park_invalid_reset(requests_mock: NiquestsMocker) 
                       status_code=HTTPStatus.OK,
                       headers={
                           'x-ratelimit-remaining': '0',
-                          'x-ratelimit-reset': 'bad',
+                          'x-ratelimit-reset': 'bad'
                       })
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
@@ -237,17 +219,14 @@ async def test_github_session_403_with_retry_after(mocker: MockerFixture,
     sleep_mock = AsyncMock()
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.FORBIDDEN,
-            'headers': {
-                'retry-after': '3'
-            }
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.FORBIDDEN,
+        'headers': {
+            'retry-after': '3'
+        }
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [3.0]
@@ -258,17 +237,14 @@ async def test_github_session_429_remaining_zero_no_reset(mocker: MockerFixture,
     sleep_mock = AsyncMock()
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
-    requests_mock.get('https://api.github.com/x', [
-        {
-            'status_code': HTTPStatus.TOO_MANY_REQUESTS,
-            'headers': {
-                'x-ratelimit-remaining': '0'
-            }
-        },
-        {
-            'status_code': HTTPStatus.OK
-        },
-    ])
+    requests_mock.get('https://api.github.com/x', [{
+        'status_code': HTTPStatus.TOO_MANY_REQUESTS,
+        'headers': {
+            'x-ratelimit-remaining': '0'
+        }
+    }, {
+        'status_code': HTTPStatus.OK
+    }])
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
     assert _sleep_durations(sleep_mock) == [60.0]
@@ -282,7 +258,7 @@ async def test_github_session_park_reset_in_past(mocker: MockerFixture,
                       status_code=HTTPStatus.OK,
                       headers={
                           'x-ratelimit-remaining': '0',
-                          'x-ratelimit-reset': '100',
+                          'x-ratelimit-reset': '100'
                       })
     response = await session.get('https://api.github.com/x')
     assert response.status_code == HTTPStatus.OK
