@@ -1,4 +1,5 @@
 """Tests for ultra_todo.dataclasses."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -165,6 +166,59 @@ class TestTestsBadge:
         assert not project.tests_badge_uri
 
 
+class TestLatestReleaseTag:
+    @staticmethod
+    def test_no_tags(project: Project) -> None:
+        assert project.latest_release_tag is None
+
+    @staticmethod
+    def test_picks_first_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(
+            config=config,
+            name='test-repo',
+            repo=repo,
+            tags=[{
+                'name': 'v2.0.0'
+            }, {
+                'name': 'v1.9.0'
+            }],
+        )
+        assert project.latest_release_tag == 'v2.0.0'
+
+    @staticmethod
+    def test_skips_non_version_tags(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(
+            config=config,
+            name='test-repo',
+            repo=repo,
+            tags=[{
+                'name': 'snapshot'
+            }, {
+                'name': 'v0.1.0'
+            }],
+        )
+        assert project.latest_release_tag == 'v0.1.0'
+
+
+class TestCommitsSinceReleaseBadgeMarkdown:
+    @staticmethod
+    def test_no_tags(project: Project) -> None:
+        assert project.commits_since_release_badge_markdown == 'n/a'
+
+    @staticmethod
+    def test_with_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
+        markdown = project.commits_since_release_badge_markdown
+        assert 'img.shields.io/github/commits-since/Tatsh/test-repo/v1.0.0/master' in markdown
+        assert 'github.com/Tatsh/test-repo/compare/v1.0.0...master' in markdown
+
+    @staticmethod
+    def test_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:
+        config.tags_exceptions = {'test-repo'}
+        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
+        assert project.commits_since_release_badge_markdown == 'n/a'
+
+
 class TestScore:
     @staticmethod
     def test_minimal_score(project: Project) -> None:
@@ -172,16 +226,18 @@ class TestScore:
 
     @staticmethod
     def test_full_score(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(config=config,
-                          name='test-repo',
-                          repo=repo,
-                          has_qa_yml=True,
-                          has_tags=True,
-                          tests_in_ci=True,
-                          coveralls={'covered_percent': 90},
-                          has_man_page=True,
-                          is_python=True,
-                          rtd={'last_build': {}})
+        project = Project(
+            config=config,
+            name='test-repo',
+            repo=repo,
+            has_qa_yml=True,
+            has_tags=True,
+            tests_in_ci=True,
+            coveralls={'covered_percent': 90},
+            has_man_page=True,
+            is_python=True,
+            rtd={'last_build': {}},
+        )
         assert project.score == 7 + 6 + 5 + (4 + 90) + 3 + 2 + 1
 
 

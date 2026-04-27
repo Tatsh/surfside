@@ -1,4 +1,5 @@
 """Core Ultra Todo gathering logic."""
+
 from __future__ import annotations
 
 __all__ = ('RowDisplayedValues', 'UltraTodo', 'common_to_cells')
@@ -27,10 +28,13 @@ _GatherResult: TypeAlias = tuple[bool, bool, bool, bool, bool, bool, dict[str, A
 
 class RowDisplayedValues(NamedTuple):
     """Values to display in a row of the table. All values are Markdown strings."""
+
     project_name: str
     """Project name with a link to the repository."""
     workflows_status: str
     """Combined workflow status Markdown (check mark or x with failing workflow names)."""
+    commits_since: str
+    """Shields.io badge for commits since the latest release/tag."""
     qa_badge: str
     """QA badge Markdown."""
     has_tags: str
@@ -74,6 +78,7 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         A named tuple of Markdown-formatted cell values.
     """
     return RowDisplayedValues(
+        commits_since=project.commits_since_release_badge_markdown,
         coverage_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
                         or project.name in project.config.tests_exceptions
                         or project.name in project.config.coverage_exceptions else markdown_or_x(
@@ -98,19 +103,22 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         tests_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
                      or project.name in project.config.tests_exceptions else markdown_or_x(
                          project.tests_badge_markdown, project.tests_badge_markdown)),
-        type=project.type)
+        type=project.type,
+    )
 
 
 class UltraTodo:
-    """Gather data for the ultra todo table using a bounded parallel pipeline."""
-    def __init__(self,
-                 gh_token: str,
-                 rtd_token: str,
-                 config: UltraTodoConfig,
-                 providers: list[Provider] | None = None,
-                 semaphore: asyncio.Semaphore | None = None) -> None:
+    """Gather data for the Ultra Todo table using a bounded parallel pipeline."""
+    def __init__(
+        self,
+        gh_token: str,
+        rtd_token: str,
+        config: UltraTodoConfig,
+        providers: list[Provider] | None = None,
+        semaphore: asyncio.Semaphore | None = None,
+    ) -> None:
         """
-        Initialise the UltraTodo class.
+        Initialise the ``UltraTodo`` class.
 
         Parameters
         ----------
@@ -134,12 +142,13 @@ class UltraTodo:
             self._providers = providers
         else:
             from ultra_todo.providers import GitHubProvider, ProviderConfig  # noqa: PLC0415
+
             self._providers = [
-                GitHubProvider(ProviderConfig(type='github',
-                                              username=config.github_username,
-                                              token=gh_token),
-                               timeout=config.requests_timeout,
-                               semaphore=self._semaphore)
+                GitHubProvider(
+                    ProviderConfig(type='github', username=config.github_username, token=gh_token),
+                    timeout=config.requests_timeout,
+                    semaphore=self._semaphore,
+                )
             ]
         self.gh_session = (self._providers[0].session
                            if self._providers else build_session(self._semaphore))
@@ -214,39 +223,55 @@ class UltraTodo:
             return None
         cfg = self._config
         name = repo['name']
-        (pyproject_exists, setup_exists, man_exists, qa_exists, tests_exists, pages_exists,
-         coveralls, tags, failing_workflows) = cast(
-             '_GatherResult', await asyncio.gather(provider.file_exists(repo, 'pyproject.toml'),
-                                                   provider.file_exists(repo, 'setup.py'),
-                                                   provider.file_exists(repo, 'man'),
-                                                   provider.ci_workflow_exists(repo, 'qa'),
-                                                   provider.ci_workflow_exists(repo, 'tests'),
-                                                   provider.ci_workflow_exists(repo, 'pages'),
-                                                   provider.get_coveralls_data(repo),
-                                                   self._get_tags(provider, repo),
-                                                   provider.all_workflows_successful(repo)))
+        (
+            pyproject_exists,
+            setup_exists,
+            man_exists,
+            qa_exists,
+            tests_exists,
+            pages_exists,
+            coveralls,
+            tags,
+            failing_workflows,
+        ) = cast(
+            '_GatherResult',
+            await asyncio.gather(
+                provider.file_exists(repo, 'pyproject.toml'),
+                provider.file_exists(repo, 'setup.py'),
+                provider.file_exists(repo, 'man'),
+                provider.ci_workflow_exists(repo, 'qa'),
+                provider.ci_workflow_exists(repo, 'tests'),
+                provider.ci_workflow_exists(repo, 'pages'),
+                provider.get_coveralls_data(repo),
+                self._get_tags(provider, repo),
+                provider.all_workflows_successful(repo),
+            ),
+        )
         is_python = name not in cfg.python_exceptions and (pyproject_exists or setup_exists)
         legacy_pages = False
         if not is_python and repo['has_pages']:
             pages_info = await provider.get_pages_info(repo)
             if pages_info is not None:
                 legacy_pages = pages_info.get('build_type') == 'legacy'
-        has_tags = (name not in cfg.tags_exceptions
-                    and any(re.match(r'^v[0-9]', x['name']) for x in tags))
-        return Project(config=cfg,
-                       coveralls=coveralls,
-                       has_man_page=(name not in cfg.man_exceptions and man_exists),
-                       has_qa_yml=qa_exists,
-                       has_tags=has_tags,
-                       is_python=is_python,
-                       legacy_pages=legacy_pages,
-                       name=name,
-                       pages_in_ci=name not in cfg.docs_exceptions and pages_exists,
-                       repo=repo,
-                       rtd=rtd_data.get(name),
-                       stubs_only=name.endswith(('-types', '-stubs')),
-                       tests_in_ci=name not in cfg.tests_exceptions and tests_exists,
-                       failing_workflows=failing_workflows)
+        has_tags = name not in cfg.tags_exceptions and any(
+            re.match(r'^v[0-9]', x['name']) for x in tags)
+        return Project(
+            config=cfg,
+            coveralls=coveralls,
+            has_man_page=(name not in cfg.man_exceptions and man_exists),
+            has_qa_yml=qa_exists,
+            has_tags=has_tags,
+            is_python=is_python,
+            legacy_pages=legacy_pages,
+            name=name,
+            pages_in_ci=name not in cfg.docs_exceptions and pages_exists,
+            repo=repo,
+            rtd=rtd_data.get(name),
+            stubs_only=name.endswith(('-types', '-stubs')),
+            tags=tags,
+            tests_in_ci=name not in cfg.tests_exceptions and tests_exists,
+            failing_workflows=failing_workflows,
+        )
 
     async def _get_tags(self, provider: Provider, repo: Repo) -> list[dict[str, str]]:
         if repo['name'] in self._config.tags_exceptions:

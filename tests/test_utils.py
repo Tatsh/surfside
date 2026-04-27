@@ -1,4 +1,5 @@
 """Tests for ultra_todo.utils."""
+
 from __future__ import annotations
 
 from base64 import b64encode
@@ -26,23 +27,27 @@ _GH_REPOS_URL = ('https://api.github.com/user/repos'
 class TestRowDisplayedValues:
     @staticmethod
     def test_fields() -> None:
-        row = RowDisplayedValues(project_name='name',
-                                 workflows_status=':white_check_mark:',
-                                 qa_badge='qa',
-                                 has_tags='tags',
-                                 tests_badge='tests',
-                                 coverage_badge='cov',
-                                 has_man_page='man',
-                                 published_docs='docs',
-                                 type='python',
-                                 license='MIT',
-                                 open_issues='3',
-                                 last_updated='2025-01-01',
-                                 forks='2',
-                                 stars_watchers='10',
-                                 score='50')
+        row = RowDisplayedValues(
+            project_name='name',
+            workflows_status=':white_check_mark:',
+            qa_badge='qa',
+            has_tags='tags',
+            tests_badge='tests',
+            coverage_badge='cov',
+            has_man_page='man',
+            published_docs='docs',
+            type='python',
+            license='MIT',
+            open_issues='3',
+            last_updated='2025-01-01',
+            forks='2',
+            stars_watchers='10',
+            commits_since='badge',
+            score='50',
+        )
         assert row.project_name == 'name'
         assert row.score == '50'
+        assert row.commits_since == 'badge'
 
 
 class TestCommonToCells:
@@ -152,9 +157,54 @@ class TestCommonToCells:
         result = common_to_cells(project)
         assert result.workflows_status == ':x: - qa - tests'
 
+    @staticmethod
+    def test_commits_since_no_tags(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config, name='test-repo', repo=repo)
+        result = common_to_cells(project)
+        assert result.commits_since == 'n/a'
+
+    @staticmethod
+    def test_commits_since_with_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(
+            config=config,
+            name='test-repo',
+            repo=repo,
+            tags=[{
+                'name': 'v1.2.3'
+            }, {
+                'name': 'v1.2.2'
+            }],
+        )
+        result = common_to_cells(project)
+        expected = 'img.shields.io/github/commits-since/Tatsh/test-repo/v1.2.3/master'
+        assert expected in result.commits_since
+        assert 'github.com/Tatsh/test-repo/compare/v1.2.3...master' in result.commits_since
+
+    @staticmethod
+    def test_commits_since_skips_non_version_tags(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(
+            config=config,
+            name='test-repo',
+            repo=repo,
+            tags=[{
+                'name': 'docs-snapshot'
+            }, {
+                'name': 'v0.1.0'
+            }],
+        )
+        result = common_to_cells(project)
+        assert 'v0.1.0' in result.commits_since
+
+    @staticmethod
+    def test_commits_since_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:
+        config.tags_exceptions = {'test-repo'}
+        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
+        result = common_to_cells(project)
+        assert result.commits_since == 'n/a'
+
 
 class _FakeProvider(Provider):
-    """Minimal stub satisfying the Provider interface for skip-repo tests."""
+    """Minimal stub satisfying the ``Provider`` interface for skip-repo tests."""
     def __init__(self, *, can_get_tags: bool = True) -> None:
         self._can_get_tags = can_get_tags
         self._session = None  # type: ignore[assignment]
@@ -294,6 +344,7 @@ class TestGitHubProviderIterRepos:
     @staticmethod
     def _make_provider() -> GitHubProvider:
         from ultra_todo.providers import ProviderConfig
+
         return GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='gh-token'))
 
     @staticmethod
@@ -304,7 +355,8 @@ class TestGitHubProviderIterRepos:
         contents_url = repo['contents_url'].replace('/{+path}', '')
         requests_mock.get(
             f'{contents_url}/.wiswa.jsonnet',
-            json=TestGitHubProviderIterRepos._make_wiswa_content("project_type: 'python',"))
+            json=TestGitHubProviderIterRepos._make_wiswa_content("project_type: 'python',"),
+        )
         repos = [r async for r in provider.iter_repos()]
         assert len(repos) == 1
         assert repos[0]['name'] == 'test-repo'
@@ -338,7 +390,8 @@ class TestGitHubProviderIterRepos:
         contents_url = repo['contents_url'].replace('/{+path}', '')
         requests_mock.get(
             f'{contents_url}/.wiswa.jsonnet',
-            json=TestGitHubProviderIterRepos._make_wiswa_content('some_other_key: true,'))
+            json=TestGitHubProviderIterRepos._make_wiswa_content('some_other_key: true,'),
+        )
         repos = [r async for r in provider.iter_repos()]
         assert repos[0]['project_type'] == 'python'
 
@@ -350,7 +403,8 @@ class TestGitHubProviderIterRepos:
         requests_mock.get(
             _GH_REPOS_URL.format(page=1),
             json=[repo1],
-            headers={'link': '<https://api.github.com/user/repos?page=2>; rel="next"'})
+            headers={'link': '<https://api.github.com/user/repos?page=2>; rel="next"'},
+        )
         requests_mock.get(_GH_REPOS_URL.format(page=2), json=[repo2])
         for name in ('repo1', 'repo2'):
             contents_url = f'https://api.github.com/repos/Tatsh/{name}/contents'
@@ -374,11 +428,13 @@ class TestGatherData:
                               'content': wiswa_content
                           })
         readme_content = b64encode(b'# Test\n\nBadges').decode()
-        requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/readme',
-                          json={
-                              'encoding': 'base64',
-                              'content': readme_content
-                          })
+        requests_mock.get(
+            'https://api.github.com/repos/Tatsh/test-repo/readme',
+            json={
+                'encoding': 'base64',
+                'content': readme_content
+            },
+        )
         requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.OK)
         requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(f'{contents_url}/.github/workflows/qa.yml', status_code=HTTPStatus.OK)
@@ -580,17 +636,21 @@ class TestGatherData:
             contents_url = f'https://api.github.com/repos/Tatsh/{name}/contents'
             requests_mock.get(tags_url, json=[{'name': 'v1.0.0'}])
             wiswa_content = b64encode(b"project_type: 'python',").decode()
-            requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
-                              json={
-                                  'encoding': 'base64',
-                                  'content': wiswa_content
-                              })
+            requests_mock.get(
+                f'{contents_url}/.wiswa.jsonnet',
+                json={
+                    'encoding': 'base64',
+                    'content': wiswa_content
+                },
+            )
             readme_content = b64encode(b'# Test\n\nBadges').decode()
-            requests_mock.get(f'https://api.github.com/repos/Tatsh/{name}/readme',
-                              json={
-                                  'encoding': 'base64',
-                                  'content': readme_content
-                              })
+            requests_mock.get(
+                f'https://api.github.com/repos/Tatsh/{name}/readme',
+                json={
+                    'encoding': 'base64',
+                    'content': readme_content
+                },
+            )
             requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.NOT_FOUND)
             requests_mock.get(f'{contents_url}/setup.py', status_code=HTTPStatus.NOT_FOUND)
             requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
@@ -621,6 +681,7 @@ class TestGatherData:
     async def test_with_explicit_providers(config: UltraTodoConfig,
                                            requests_mock: NiquestsMocker) -> None:
         from ultra_todo.providers import ProviderConfig
+
         provider = GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='tok'))
         ut = UltraTodo('', 'rtd-token', config, providers=[provider])
         repo = make_repo()
@@ -712,18 +773,20 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get('https://readthedocs.org/api/v3/projects/',
-                          json={
-                              'results': [{
-                                  'repository': {
-                                      'url': 'https://github.com/Tatsh/test-repo.git'
-                                  },
-                                  '_links': {
-                                      'builds': builds_url
-                                  }
-                              }],
-                              'next': None
-                          })
+        requests_mock.get(
+            'https://readthedocs.org/api/v3/projects/',
+            json={
+                'results': [{
+                    'repository': {
+                        'url': 'https://github.com/Tatsh/test-repo.git'
+                    },
+                    '_links': {
+                        'builds': builds_url
+                    },
+                }],
+                'next': None,
+            },
+        )
         requests_mock.get(builds_url, json={'results': [{'id': 1, 'success': True}]})
         projects = [p async for p in ut]
         assert len(projects) == 1
@@ -755,18 +818,20 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get('https://readthedocs.org/api/v3/projects/',
-                          json={
-                              'results': [{
-                                  'repository': {
-                                      'url': 'https://github.com/Tatsh/test-repo'
-                                  },
-                                  '_links': {
-                                      'builds': builds_url
-                                  }
-                              }],
-                              'next': None
-                          })
+        requests_mock.get(
+            'https://readthedocs.org/api/v3/projects/',
+            json={
+                'results': [{
+                    'repository': {
+                        'url': 'https://github.com/Tatsh/test-repo'
+                    },
+                    '_links': {
+                        'builds': builds_url
+                    },
+                }],
+                'next': None,
+            },
+        )
         requests_mock.get(builds_url, json={'results': []})
         projects = [p async for p in ut]
         assert len(projects) == 1

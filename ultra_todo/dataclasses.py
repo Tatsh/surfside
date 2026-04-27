@@ -1,4 +1,5 @@
 """Data classes for ultra-todo."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -6,13 +7,15 @@ from dataclasses import dataclass, field
 __all__ = ('Project', 'UltraTodoConfig', 'project_is_stubs_only')
 
 from typing import TYPE_CHECKING, Any
+import re
 
 from typing_extensions import override
 
 if TYPE_CHECKING:
-
     from .providers import ProviderConfig
     from .typing import ReadTheDocsInfo, Repo
+
+_VERSION_TAG_RE = re.compile(r'^v[0-9]')
 
 
 def project_is_stubs_only(repo: Repo, name: str) -> bool:
@@ -37,6 +40,7 @@ def project_is_stubs_only(repo: Repo, name: str) -> bool:
 @dataclass
 class UltraTodoConfig:
     """Configuration for ``UltraTodo``."""
+
     coverage_exceptions: set[str]
     """Projects not required to have coverage."""
     docs_exceptions: set[str]
@@ -60,7 +64,7 @@ class UltraTodoConfig:
     github_username: str = ''
     """GitHub username whose repositories are tracked.
 
-    Deprecated: use ``providers`` instead. Kept for backward compatibility — when set and
+    Deprecated: use ``providers`` instead. Kept for backward compatibility - when set and
     ``providers`` is empty, a single GitHub provider is created automatically.
     """
     github_pages_badge_template: str = (
@@ -68,7 +72,7 @@ class UltraTodoConfig:
         'workflows/pages/pages-build-deployment/badge.svg)](https://%(lower_github_username)s.github.io/'
         '/%(project_name)s/)')
     """
-    Markdown badge template for GitHub pages deployment.
+    Markdown badge template for GitHub Pages deployment.
 
     Must have references to ``github_username``, ``project_name``, and ``lower_github_username``.
     """
@@ -83,6 +87,7 @@ class UltraTodoConfig:
 @dataclass
 class Project:
     """Project data class."""
+
     config: UltraTodoConfig
     """``UltraTodoConfig`` instance."""
     name: str
@@ -113,6 +118,8 @@ class Project:
     """If the project has tests in CI."""
     failing_workflows: tuple[str, ...] = ()
     """Names of workflows whose last run did not complete successfully."""
+    tags: list[dict[str, str]] = field(default_factory=list)
+    """Tag dictionaries as returned by the provider, in API-default order (newest first)."""
     @property
     def last_updated(self) -> str:
         """Get the last updated date."""
@@ -214,8 +221,7 @@ class Project:
         if not self.has_qa_yml:
             return ''
         if self.repo['provider_type'] == 'gitlab':
-            return (f'[![Pipeline]({self.qa_badge_uri})]'
-                    f'({self.html_url}/-/pipelines)')
+            return f'[![Pipeline]({self.qa_badge_uri})]({self.html_url}/-/pipelines)'
         return f'[![QA]({self.qa_badge_uri})]({self.html_url}/actions/workflows/qa.yml)'
 
     @property
@@ -235,8 +241,7 @@ class Project:
         if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return 'n/a'
         if self.repo['provider_type'] == 'gitlab':
-            return (f'[![Pipeline]({self.tests_badge_uri})]'
-                    f'({self.html_url}/-/pipelines)')
+            return f'[![Pipeline]({self.tests_badge_uri})]({self.html_url}/-/pipelines)'
         return f'[![Tests]({self.tests_badge_uri})]({self.html_url}/actions/workflows/tests.yml)'
 
     @property
@@ -276,7 +281,7 @@ class Project:
             return self.config.github_pages_badge_template % {
                 'github_username': u,
                 'lower_github_username': u.lower(),
-                'project_name': self.name
+                'project_name': self.name,
             }
         name = self.config.rtd_mapping.get(self.name, self.name)
         return (f'[![Documentation Status](https://readthedocs.org/projects/{name}/'
@@ -287,6 +292,28 @@ class Project:
     def type(self) -> str:
         """Project type."""
         return self.repo['project_type']
+
+    @property
+    def latest_release_tag(self) -> str | None:
+        """Get the latest version-style tag (matching ``^v[0-9]``) or ``None``."""
+        for t in self.tags:
+            if _VERSION_TAG_RE.match(t.get('name', '')):
+                return t['name']
+        return None
+
+    @property
+    def commits_since_release_badge_markdown(self) -> str:
+        """Get the shields.io commits-since-release badge Markdown."""
+        if self.name in self.config.tags_exceptions:
+            return 'n/a'
+        tag = self.latest_release_tag
+        if tag is None:
+            return 'n/a'
+        owner = self._badge_username
+        branch = self.default_branch
+        return (f'[![GitHub commits since latest release (by SemVer including pre-releases)]'
+                f'(https://img.shields.io/github/commits-since/{owner}/{self.name}/{tag}/{branch})]'
+                f'({self.html_url}/compare/{tag}...{branch})')
 
     @override
     def __hash__(self) -> int:

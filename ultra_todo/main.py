@@ -1,4 +1,5 @@
 """Entry point."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -28,7 +29,7 @@ log = logging.getLogger(__name__)
 _PROVIDER_CLASSES: dict[str, type[Provider]] = {
     'github': GitHubProvider,
     'github-enterprise': GitHubProvider,
-    'gitlab': GitLabProvider
+    'gitlab': GitLabProvider,
 }
 
 
@@ -42,8 +43,12 @@ def _build_providers(raw_providers: list[dict[str, Any]], timeout: int,
         token_username = entry.get('token_username', user)
         token = keyring.get_password(token_service, token_username) if token_service else None
         if not token:
-            log.error('No token for provider %s (service=%s, user=%s).', ptype, token_service,
-                      token_username)
+            log.error(
+                'No token for provider %s (service=%s, user=%s).',
+                ptype,
+                token_service,
+                token_username,
+            )
             raise click.Abort
         cls = _PROVIDER_CLASSES.get(ptype)
         if cls is None:
@@ -131,18 +136,37 @@ async def _run(output_file: Path) -> None:
         raise click.Abort
     ut = UltraTodo(gh_token, rtd_token, config, providers=providers, semaphore=semaphore)
     rows = [common_to_cells(project) async for project in ut]
-    table = generate_markdown_table(
-        (('Project', 'Workflows', 'QA status', 'Has tags', 'Tests status', 'Coverage',
-          'Has man page', 'Published docs', 'Type', 'License', 'Open issues', 'Last updated',
-          'Forks', 'Stars/Watchers', 'Score'), *rows))
+    table = generate_markdown_table((
+        (
+            'Project',
+            'Workflows',
+            'Commits since last release',
+            'QA status',
+            'Has tags',
+            'Tests status',
+            'Coverage',
+            'Has man page',
+            'Published docs',
+            'Type',
+            'License',
+            'Open issues',
+            'Last updated',
+            'Forks',
+            'Stars/Watchers',
+            'Score',
+        ),
+        *rows,
+    ))
     await _write_output(output_file, table)
     await _run_formatters(output_file)
 
 
 @click.command(context_settings={'help_option_names': ('-h', '--help')})
-@click.argument('output_file',
-                type=click.Path(exists=False, dir_okay=False, writable=True, path_type=Path),
-                default=str(Path(__file__).parent.parent / 'TABLE.md'))
+@click.argument(
+    'output_file',
+    type=click.Path(exists=False, dir_okay=False, writable=True, path_type=Path),
+    default=str(Path(__file__).parent.parent / 'TABLE.md'),
+)
 @click.option('-d', '--debug', is_flag=True, help='Enable debug logging.')
 def main(output_file: Path, *, debug: bool = False) -> None:
     """Generate the table."""
