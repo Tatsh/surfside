@@ -33,8 +33,6 @@ class RowDisplayedValues(NamedTuple):
     """Project name with a link to the repository."""
     workflows_status: str
     """Combined workflow status Markdown (check mark or x with failing workflow names)."""
-    commits_since: str
-    """Shields.io badge for commits since the latest release/tag."""
     qa_badge: str
     """QA badge Markdown."""
     has_tags: str
@@ -47,6 +45,10 @@ class RowDisplayedValues(NamedTuple):
     """Man page status Markdown."""
     published_docs: str
     """Published documentation badge Markdown."""
+    latest_release: str
+    """Latest version-style tag, or ``n/a``."""
+    commits_since: str
+    """Number of commits since the latest version tag (as a string), or ``n/a``."""
     type: str
     """Project type."""
     license: str
@@ -78,7 +80,8 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         A named tuple of Markdown-formatted cell values.
     """
     return RowDisplayedValues(
-        commits_since=project.commits_since_release_badge_markdown,
+        commits_since=project.commits_since_display,
+        latest_release=project.latest_release_display,
         coverage_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
                         or project.name in project.config.tests_exceptions
                         or project.name in project.config.coverage_exceptions else markdown_or_x(
@@ -255,6 +258,13 @@ class UltraTodo:
                 legacy_pages = pages_info.get('build_type') == 'legacy'
         has_tags = name not in cfg.tags_exceptions and any(
             re.match(r'^v[0-9]', x['name']) for x in tags)
+        commits_since_count: int | None = None
+        if name not in cfg.tags_exceptions:
+            for t in tags:
+                tag_name = t.get('name', '')
+                if re.match(r'^v[0-9]', tag_name):
+                    commits_since_count = await provider.commits_since(repo, tag_name)
+                    break
         return Project(
             config=cfg,
             coveralls=coveralls,
@@ -271,6 +281,7 @@ class UltraTodo:
             tags=tags,
             tests_in_ci=name not in cfg.tests_exceptions and tests_exists,
             failing_workflows=failing_workflows,
+            commits_since_count=commits_since_count,
         )
 
     async def _get_tags(self, provider: Provider, repo: Repo) -> list[dict[str, str]]:

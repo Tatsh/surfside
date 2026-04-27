@@ -520,6 +520,30 @@ class TestGitLabProviderFileOps:
         assert len(tags) == 1
         assert tags[0]['name'] == 'v1.0.0'
 
+    @staticmethod
+    async def test_commits_since_ok(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/repository/compare?from=v1.0.0&to=main',
+            json={'commits': [{
+                'id': 'a'
+            }, {
+                'id': 'b'
+            }, {
+                'id': 'c'
+            }]})
+        assert await p.commits_since(repo, 'v1.0.0') == 3
+
+    @staticmethod
+    async def test_commits_since_error(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/repository/compare?from=v1.0.0&to=main',
+            status_code=HTTPStatus.NOT_FOUND)
+        assert await p.commits_since(repo, 'v1.0.0') is None
+
 
 class TestGitHubProviderGetTags:
     @staticmethod
@@ -582,6 +606,30 @@ class TestGitHubProviderGetTags:
         requests_mock.get('https://api.github.com/repos/Tatsh/test/tags',
                           status_code=HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS)
         assert await p.can_get_tags(repo) is False
+
+    @staticmethod
+    async def test_commits_since_ok(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/compare/v1.0.0...master',
+                          json={'ahead_by': 12})
+        assert await p.commits_since(repo, 'v1.0.0') == 12
+
+    @staticmethod
+    async def test_commits_since_missing_field(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/compare/v1.0.0...master',
+                          json={})
+        assert await p.commits_since(repo, 'v1.0.0') is None
+
+    @staticmethod
+    async def test_commits_since_error(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/compare/v1.0.0...master',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert await p.commits_since(repo, 'v1.0.0') is None
 
     @staticmethod
     async def test_get_file_content_non_base64(requests_mock: NiquestsMocker) -> None:

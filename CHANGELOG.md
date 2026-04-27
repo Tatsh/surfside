@@ -11,9 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- "Commits since last release" column to the generated table, showing a shields.io badge that
-  links to the GitHub compare view between the latest `v*` tag and the default branch (or "n/a"
-  when no release tag exists)
+- "Latest release" and "Commits since" columns to the generated table, showing the latest
+  version-style tag and a numeric count of commits on the default branch since that tag
+  (each rendered as `n/a` when unavailable)
 - `__all__` exports to all modules
 - Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
   `test_project`, `test_providers`, `test_session`, `test_utils`)

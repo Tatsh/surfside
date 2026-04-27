@@ -200,23 +200,66 @@ class TestLatestReleaseTag:
         assert project.latest_release_tag == 'v0.1.0'
 
 
-class TestCommitsSinceReleaseBadgeMarkdown:
+class TestLatestReleaseDisplay:
     @staticmethod
     def test_no_tags(project: Project) -> None:
-        assert project.commits_since_release_badge_markdown == 'n/a'
+        assert project.latest_release_display == 'n/a'
 
     @staticmethod
     def test_with_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
         project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
-        markdown = project.commits_since_release_badge_markdown
-        assert 'img.shields.io/github/commits-since/Tatsh/test-repo/v1.0.0/master' in markdown
-        assert 'github.com/Tatsh/test-repo/compare/v1.0.0...master' in markdown
+        assert project.latest_release_display == 'v1.0.0'
 
     @staticmethod
     def test_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:
         config.tags_exceptions = {'test-repo'}
         project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
-        assert project.commits_since_release_badge_markdown == 'n/a'
+        assert project.latest_release_display == 'n/a'
+
+
+class TestCommitsSinceDisplay:
+    @staticmethod
+    def test_no_tags(project: Project) -> None:
+        assert project.commits_since_display == 'n/a'
+
+    @staticmethod
+    def test_with_count(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config,
+                          name='test-repo',
+                          repo=repo,
+                          tags=[{
+                              'name': 'v1.0.0'
+                          }],
+                          commits_since_count=7)
+        assert project.commits_since_display == '7'
+
+    @staticmethod
+    def test_with_zero_count(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config,
+                          name='test-repo',
+                          repo=repo,
+                          tags=[{
+                              'name': 'v1.0.0'
+                          }],
+                          commits_since_count=0)
+        assert project.commits_since_display == '0'
+
+    @staticmethod
+    def test_count_unavailable(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
+        assert project.commits_since_display == 'n/a'
+
+    @staticmethod
+    def test_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:
+        config.tags_exceptions = {'test-repo'}
+        project = Project(config=config,
+                          name='test-repo',
+                          repo=repo,
+                          tags=[{
+                              'name': 'v1.0.0'
+                          }],
+                          commits_since_count=5)
+        assert project.commits_since_display == 'n/a'
 
 
 class TestScore:

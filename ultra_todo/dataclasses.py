@@ -120,6 +120,11 @@ class Project:
     """Names of workflows whose last run did not complete successfully."""
     tags: list[dict[str, str]] = field(default_factory=list)
     """Tag dictionaries as returned by the provider, in API-default order (newest first)."""
+    commits_since_count: int | None = None
+    """Number of commits on the default branch since the latest version tag.
+
+    ``None`` when the count is unknown (no tag, tags excluded, or the comparison API failed).
+    """
     @property
     def last_updated(self) -> str:
         """Get the last updated date."""
@@ -302,18 +307,20 @@ class Project:
         return None
 
     @property
-    def commits_since_release_badge_markdown(self) -> str:
-        """Get the shields.io commits-since-release badge Markdown."""
+    def latest_release_display(self) -> str:
+        """Get the latest version-style tag for display, or ``n/a``."""
         if self.name in self.config.tags_exceptions:
             return 'n/a'
-        tag = self.latest_release_tag
-        if tag is None:
+        return self.latest_release_tag or 'n/a'
+
+    @property
+    def commits_since_display(self) -> str:
+        """Get the number of commits since the latest version tag, or ``n/a``."""
+        if self.name in self.config.tags_exceptions or self.latest_release_tag is None:
             return 'n/a'
-        owner = self._badge_username
-        branch = self.default_branch
-        return (f'[![GitHub commits since latest release (by SemVer including pre-releases)]'
-                f'(https://img.shields.io/github/commits-since/{owner}/{self.name}/{tag}/{branch})]'
-                f'({self.html_url}/compare/{tag}...{branch})')
+        if self.commits_since_count is None:
+            return 'n/a'
+        return str(self.commits_since_count)
 
     @override
     def __hash__(self) -> int:

@@ -187,6 +187,24 @@ class Provider(ABC):
         """
 
     @abstractmethod
+    async def commits_since(self, repo: Repo, tag: str) -> int | None:
+        """
+        Return the number of commits on the default branch since *tag*.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
+        tag : str
+            Tag (or release) name to compare against.
+
+        Returns
+        -------
+        int | None
+            Number of commits ahead, or ``None`` if the comparison is unavailable.
+        """
+
+    @abstractmethod
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
         """
         Return pages/deployment info, or ``None`` if not applicable.
@@ -435,6 +453,26 @@ class GitHubProvider(Provider):
         r.raise_for_status()
         result: list[dict[str, str]] = r.json()
         return result
+
+    @override
+    async def commits_since(self, repo: Repo, tag: str) -> int | None:
+        """
+        Return the number of commits ahead of *tag* on the default branch.
+
+        Returns
+        -------
+        int | None
+            Number of commits ahead, or ``None`` if the compare API call fails.
+        """
+        u = self._config.username
+        branch = repo['default_branch']
+        r = await self._session.get(
+            f'{self.api_base_url}/repos/{u}/{repo["name"]}/compare/{tag}...{branch}',
+            timeout=self._timeout)
+        if not r.ok:
+            return None
+        ahead_by = r.json().get('ahead_by')
+        return int(ahead_by) if ahead_by is not None else None
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
@@ -686,6 +724,29 @@ class GitLabProvider(Provider):
         r.raise_for_status()
         result: list[dict[str, str]] = r.json()
         return result
+
+    @override
+    async def commits_since(self, repo: Repo, tag: str) -> int | None:
+        """
+        Return the number of commits ahead of *tag* on the default branch.
+
+        Returns
+        -------
+        int | None
+            Number of commits ahead, or ``None`` if the compare API call fails.
+        """
+        pid = repo['project_id']
+        branch = repo['default_branch']
+        r = await self._session.get(f'{self.api_base_url}/projects/{pid}/repository/compare',
+                                    params={
+                                        'from': tag,
+                                        'to': branch
+                                    },
+                                    timeout=self._timeout)
+        if not r.ok:
+            return None
+        commits = r.json().get('commits', [])
+        return len(commits)
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:

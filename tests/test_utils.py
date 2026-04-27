@@ -36,18 +36,20 @@ class TestRowDisplayedValues:
             coverage_badge='cov',
             has_man_page='man',
             published_docs='docs',
+            latest_release='v1.0.0',
+            commits_since='3',
             type='python',
             license='MIT',
             open_issues='3',
             last_updated='2025-01-01',
             forks='2',
             stars_watchers='10',
-            commits_since='badge',
             score='50',
         )
         assert row.project_name == 'name'
         assert row.score == '50'
-        assert row.commits_since == 'badge'
+        assert row.latest_release == 'v1.0.0'
+        assert row.commits_since == '3'
 
 
 class TestCommonToCells:
@@ -162,6 +164,7 @@ class TestCommonToCells:
         project = Project(config=config, name='test-repo', repo=repo)
         result = common_to_cells(project)
         assert result.commits_since == 'n/a'
+        assert result.latest_release == 'n/a'
 
     @staticmethod
     def test_commits_since_with_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
@@ -174,11 +177,11 @@ class TestCommonToCells:
             }, {
                 'name': 'v1.2.2'
             }],
+            commits_since_count=4,
         )
         result = common_to_cells(project)
-        expected = 'img.shields.io/github/commits-since/Tatsh/test-repo/v1.2.3/master'
-        assert expected in result.commits_since
-        assert 'github.com/Tatsh/test-repo/compare/v1.2.3...master' in result.commits_since
+        assert result.latest_release == 'v1.2.3'
+        assert result.commits_since == '4'
 
     @staticmethod
     def test_commits_since_skips_non_version_tags(config: UltraTodoConfig, repo: Repo) -> None:
@@ -191,9 +194,18 @@ class TestCommonToCells:
             }, {
                 'name': 'v0.1.0'
             }],
+            commits_since_count=2,
         )
         result = common_to_cells(project)
-        assert 'v0.1.0' in result.commits_since
+        assert result.latest_release == 'v0.1.0'
+        assert result.commits_since == '2'
+
+    @staticmethod
+    def test_commits_since_count_unavailable(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
+        result = common_to_cells(project)
+        assert result.latest_release == 'v1.0.0'
+        assert result.commits_since == 'n/a'
 
     @staticmethod
     def test_commits_since_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:
@@ -201,6 +213,7 @@ class TestCommonToCells:
         project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
         result = common_to_cells(project)
         assert result.commits_since == 'n/a'
+        assert result.latest_release == 'n/a'
 
 
 class _FakeProvider(Provider):
@@ -253,6 +266,10 @@ class _FakeProvider(Provider):
     @override
     async def get_tags(self, repo: Repo) -> list[dict[str, str]]:
         return []
+
+    @override
+    async def commits_since(self, repo: Repo, tag: str) -> int | None:
+        return None
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
@@ -444,6 +461,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -485,6 +503,7 @@ class TestGatherData:
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           json={'build_type': 'legacy'})
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -509,6 +528,7 @@ class TestGatherData:
                               'content': wiswa_content
                           })
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -545,6 +565,7 @@ class TestGatherData:
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -581,6 +602,7 @@ class TestGatherData:
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           json={'build_type': 'workflow'})
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -615,6 +637,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/old-proj.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -667,6 +690,7 @@ class TestGatherData:
         requests_mock.get(f'{contents_url_high}/.github/workflows/qa.yml',
                           status_code=HTTPStatus.OK)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -704,6 +728,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -739,6 +764,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -773,6 +799,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get(
             'https://readthedocs.org/api/v3/projects/',
             json={
@@ -792,6 +819,120 @@ class TestGatherData:
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] == {'id': 1, 'success': True}
+
+    @staticmethod
+    async def test_commits_since_count_propagated(config: UltraTodoConfig,
+                                                  requests_mock: NiquestsMocker) -> None:
+        ut = UltraTodo('gh-token', 'rtd-token', config)
+        repo = make_repo()
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
+        requests_mock.get(repo['tags_url'],
+                          json=[{
+                              'name': 'snapshot'
+                          }, {
+                              'name': 'v2.3.4'
+                          }, {
+                              'name': 'v2.3.3'
+                          }])
+        contents_url = repo['contents_url'].replace('/{+path}', '')
+        wiswa_content = b64encode(b"project_type: 'python',").decode()
+        requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
+                          json={
+                              'encoding': 'base64',
+                              'content': wiswa_content
+                          })
+        requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.OK)
+        requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/qa.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/compare/v2.3.4...master',
+                          json={'ahead_by': 17})
+        requests_mock.get('https://readthedocs.org/api/v3/projects/',
+                          json={
+                              'results': [],
+                              'next': None
+                          })
+        projects = [p async for p in ut]
+        assert len(projects) == 1
+        assert projects[0].commits_since_count == 17
+
+    @staticmethod
+    async def test_commits_since_count_none_without_version_tag(
+            config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
+        ut = UltraTodo('gh-token', 'rtd-token', config)
+        repo = make_repo()
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
+        requests_mock.get(repo['tags_url'], json=[{'name': 'snapshot'}, {'name': 'rolling'}])
+        contents_url = repo['contents_url'].replace('/{+path}', '')
+        wiswa_content = b64encode(b"project_type: 'python',").decode()
+        requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
+                          json={
+                              'encoding': 'base64',
+                              'content': wiswa_content
+                          })
+        requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.OK)
+        requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/qa.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get('https://readthedocs.org/api/v3/projects/',
+                          json={
+                              'results': [],
+                              'next': None
+                          })
+        projects = [p async for p in ut]
+        assert len(projects) == 1
+        assert projects[0].commits_since_count is None
+        assert projects[0].has_tags is False
+
+    @staticmethod
+    async def test_commits_since_count_none_for_tags_exception(
+            config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
+        config.tags_exceptions = {'test-repo'}
+        ut = UltraTodo('gh-token', 'rtd-token', config)
+        repo = make_repo()
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
+        requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
+        contents_url = repo['contents_url'].replace('/{+path}', '')
+        wiswa_content = b64encode(b"project_type: 'python',").decode()
+        requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
+                          json={
+                              'encoding': 'base64',
+                              'content': wiswa_content
+                          })
+        requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.OK)
+        requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/qa.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
+                          status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get('https://readthedocs.org/api/v3/projects/',
+                          json={
+                              'results': [],
+                              'next': None
+                          })
+        projects = [p async for p in ut]
+        assert len(projects) == 1
+        assert projects[0].commits_since_count is None
+        assert projects[0].tags == []
 
     @staticmethod
     async def test_rtd_empty_builds(config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
@@ -818,6 +959,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get(
             'https://readthedocs.org/api/v3/projects/',
             json={
