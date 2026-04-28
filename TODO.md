@@ -34,10 +34,10 @@
   - [ ] Snap
   - [ ] Apple
 - [ ] browserchooser: Stores
-  - [ ] [Flathub](https://flathub.org/en-GB/apps/sh.tat.hwview)
-    - [ ] [Pass quality checks](https://flathub.org/en-GB/apps/sh.tat.hwview) (click Details)
+  - [ ] [Flathub](https://flathub.org/en-GB/apps/sh.tat.browserchooser)
+    - [ ] [Pass quality checks](https://flathub.org/en-GB/apps/sh.tat.browserchooser) (click Details)
     - [ ] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
-  - [ ] [MSYS2](https://packages.msys2.org/base/mingw-w64-)
+  - [ ] [MSYS2](https://packages.msys2.org/base/mingw-w64-browserchooser)
   - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/)
   - [ ] MacPorts?
   - [ ] Microsoft
@@ -47,7 +47,7 @@
       generate a single PyInstaller/AppImage binary that takes the actual command as argv[1] and
       executes it
   - [ ] vcrtool
-- [ ] baldwin: do not create hgit AppImage or pyinstaller
+  - [ ] baldwin: do not create hgit AppImage
 - [ ] hello-world-efi: assets added to release should have version number in file name
 - [x] bpmdetect: NSIS: ability to install as a normal user
 - [x] NSIS installers: ensure version info keys are set
@@ -152,15 +152,15 @@
   - [ ] gendisc
   - [ ] gmail-archiver
   - [ ] clem2itunes
-  - [ ] xirvik-tools
-  - [ ] vcrtool
+  - [x] xirvik-tools
+  - [x] vcrtool
   - [ ] ifup-systemd-resolved
   - [ ] youtube-unofficial
   - [x] instagram-archiver
   - [ ] mutt-oauth2
   - [ ] installkernel-wsl
   - [ ] ipv6-config-update
-  - [ ] usps-track
+  - [x] usps-track
   - [ ] pppps2pc
   - [ ] bpmdetect
 - [ ] dbeaver-creds: add executables (scripts) as assets to releases
@@ -187,7 +187,7 @@
   - [ ] vcrtool
   - [ ] xirvik
   - [ ] youtube-unofficial
-- [ ] PyInstaller (must be on releases page)
+- [x] PyInstaller (must be on releases page)
   - [x] baldwin (zip)
   - [x] clem2itunes
   - [x] deltona
@@ -196,7 +196,7 @@
   - [x] instagram-archiver
   - [x] macprefs
   - [x] mutt-oauth2
-  - [ ] open-in-mpv
+  - [x] open-in-mpv
   - [x] patreon-archiver
   - [x] pppps2pc
   - [x] pychoco
@@ -205,26 +205,24 @@
   - [x] xirvik
   - [x] youtube-unofficial
 - [ ] create snaps
-  - [ ] baldwin (multi-binary)
-  - [ ] clem2itunes
+  - [x] baldwin
+  - [x] clem2itunes
   - [ ] dbeaver-creds
-  - [ ] deltona (multi-binary)
-  - [ ] gendisc
-  - [ ] gmail-archiver
-  - [ ] instagram-archiver
-  - [ ] installkernel-wsl
+  - [x] deltona (multi-binary)
+  - [x] gendisc
+  - [x] gmail-archiver
+  - [x] instagram-archiver
   - [ ] ipv6-config-update
-  - [ ] livecheck
-  - [ ] mutt-oauth2
-  - [ ] open-in-mpv
+  - [x] mutt-oauth2
+  - [x] open-in-mpv
   - [x] patreon-archiver
   - [ ] pppps2pc
   - [ ] pychoco
   - [ ] re3-installer
-  - [ ] usps-track
-  - [ ] vcrtool
-  - [ ] xirvik
-  - [ ] youtube-unofficial
+  - [x] usps-track
+  - [ ] vcrtool (multi-binary)
+  - [x] xirvik
+  - [x] youtube-unofficial
 - [ ] Post tools to Terminal Trove (need videos)
   - [ ] baldwin (multi-binary)
   - [ ] clem2itunes
