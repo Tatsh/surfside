@@ -15,7 +15,7 @@ from ultra_todo.markdown import check_or_x, github_pages_status_markdown, markdo
 from ultra_todo.utils.session import build_session
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Mapping, Sequence
 
     from ultra_todo.providers import Provider
     from ultra_todo.typing import Repo
@@ -117,7 +117,7 @@ class UltraTodo:
         gh_token: str,
         rtd_token: str,
         config: UltraTodoConfig,
-        providers: list[Provider] | None = None,
+        providers: Sequence[Provider] | None = None,
         semaphore: asyncio.Semaphore | None = None,
     ) -> None:
         """
@@ -131,9 +131,9 @@ class UltraTodo:
             ReadTheDocs.org token.
         config : UltraTodoConfig
             Configuration.
-        providers : list[Provider] | None
-            Optional list of providers. When ``None``, a single :class:`GitHubProvider` is created
-            from *gh_token* and ``config.github_username``.
+        providers : Sequence[Provider] | None
+            Optional sequence of providers. When ``None``, a single :class:`GitHubProvider` is
+            created from *gh_token* and ``config.github_username``.
         semaphore : asyncio.Semaphore | None
             Shared semaphore bounding concurrent HTTP requests. When ``None``, a new one is created
             from ``config.max_concurrent_requests``.
@@ -142,7 +142,7 @@ class UltraTodo:
         self._semaphore = semaphore or asyncio.Semaphore(config.max_concurrent_requests)
         self._providers: list[Provider]
         if providers is not None:
-            self._providers = providers
+            self._providers = list(providers)
         else:
             from ultra_todo.providers import GitHubProvider, ProviderConfig  # noqa: PLC0415
 
@@ -221,7 +221,7 @@ class UltraTodo:
                 yield project
 
     async def _build_project(self, provider: Provider, repo: Repo,
-                             rtd_data: dict[str, Any]) -> Project | None:
+                             rtd_data: Mapping[str, Any]) -> Project | None:
         if await self.should_skip_repo(repo):
             return None
         cfg = self._config

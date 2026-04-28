@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 __all__ = ('main',)
-from typing import Any
+from typing import TYPE_CHECKING, Any
 import asyncio
 import dataclasses
 import getpass
@@ -24,6 +24,9 @@ from .markdown import generate_markdown_table
 from .providers import GitHubProvider, GitLabProvider, Provider, ProviderConfig
 from .utils import UltraTodo, common_to_cells
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
 log = logging.getLogger(__name__)
 
 _PROVIDER_CLASSES: dict[str, type[Provider]] = {
@@ -33,7 +36,7 @@ _PROVIDER_CLASSES: dict[str, type[Provider]] = {
 }
 
 
-def _build_providers(raw_providers: list[dict[str, Any]], timeout: int,
+def _build_providers(raw_providers: Sequence[Mapping[str, Any]], timeout: int,
                      semaphore: asyncio.Semaphore) -> list[Provider]:
     providers: list[Provider] = []
     user = getpass.getuser()
