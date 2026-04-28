@@ -293,39 +293,39 @@
       - [ ] Set equaliser
       - [ ] Upgrade firmware
       - [ ] App (CLI and GUI) to do everything the app does
-    - [ ] Ford
-      - [ ] Document API
-      - [ ] Utility to do everything the app does including starting the car
-    - [ ] DiskArbitration.framework
-      - [ ] Figure out the exact C code necessary to mount/unmount a DMG
-      - [ ] Make library
-    - [ ] Top Gear Rally N64/PC
-      - [ ] Matching decompilation project for N64 ROM
-      - [ ] Port PC version to Vulkan, matching?
-      - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
-    - [ ] Incoming
-      - [ ] Get levels and anything else interesting into noclip
-      - [ ] Port to Vulkan?
-    - [ ] Sleep Number bed
-      - [ ] Remove phone home ability
-      - [ ] Make it work offline
-      - [ ] Document Bluetooth API
-    - [ ] iHealth App
-    - [ ] Kasa app
-    - [ ] ThinQ app
-      - [ ] Figure out how API that turns TV on/off
-    - [ ] LINE
-    - [ ] myQ
-    - [ ] My PetSafe
-    - [ ] Nintendo Switch App
-    - [ ] Okta Verify
-    - [ ] SHIELD TV
-    - [ ] Tone Sphere
-      - [ ] Matching decomp?
-      - [ ] Document all data structures
-    - [ ] Tuya
-    - [ ] WeChat
-    - [ ] Whiskers
+- [ ] Ford
+  - [ ] Document API
+  - [ ] Utility to do everything the app does including starting the car
+- [ ] DiskArbitration.framework
+  - [ ] Figure out the exact C code necessary to mount/unmount a DMG
+  - [ ] Make library
+- [ ] Top Gear Rally N64/PC
+  - [ ] Matching decompilation project for N64 ROM
+  - [ ] Port PC version to Vulkan, matching?
+  - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
+- [ ] Incoming
+  - [ ] Get levels and anything else interesting into noclip
+  - [ ] Port to Vulkan?
+- [ ] Sleep Number bed
+  - [ ] Remove phone home ability
+  - [ ] Make it work offline
+  - [ ] Document Bluetooth API
+- [ ] iHealth App
+- [ ] Kasa app
+- [ ] ThinQ app
+  - [ ] Figure out how API that turns TV on/off
+- [ ] LINE
+- [ ] myQ
+- [ ] My PetSafe
+- [ ] Nintendo Switch App
+- [ ] Okta Verify
+- [ ] SHIELD TV
+- [ ] Tone Sphere
+  - [ ] Matching decomp?
+  - [ ] Document all data structures
+- [ ] Tuya
+- [ ] WeChat
+- [ ] Whiskers
 
 ## Projects to possibly revisit
 
