@@ -150,7 +150,7 @@
   - [x] youtube-unofficial
 - [ ] Missing aarch64 AppImage:
   - [ ] re3-installer
-  - [ ] pychoco
+  - [x] pychoco
   - [x] livecheck
   - [x] gendisc
   - [x] gmail-archiver
