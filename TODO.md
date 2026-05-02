@@ -19,6 +19,7 @@
     - [x] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
   - [x] [MSYS2](https://packages.msys2.org/base/mingw-w64-bpmdetect)
   - [x] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293990)
+  - [ ] WinGet: needs update since NSIS changes
   - [ ] MacPorts?
   - [ ] Microsoft
   - [ ] Snap
@@ -53,8 +54,8 @@
 - [x] NSIS installers: ensure version info keys are set
 - [x] hwview: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
-- [ ] facetime-clear-badge: copy dist/index.js to release as asset with intended name
-- [ ] itunes-clear-orphaned: copy dist/index.js to release as asset with intended name
+- [x] facetime-clear-badge: copy dist/index.js to release as asset with intended name
+- [x] itunes-clear-orphaned: copy dist/index.js to release as asset with intended name
 - [ ] freeband
   - [ ] Build AppImages
   - [ ] Build macOS versions
@@ -92,6 +93,7 @@
   - [x] [WinGet](https://github.com/microsoft/winget-pkgs/pull/293992)
 - [x] winpbcopy: NSIS: ability to install as a normal user
 - [x] winpbcopy: NSIS: fix install paths and naming
+- [ ] winpbcopy: use NSIS installer in release on WinGet instead of zip
 - [x] winprefs: Add `Unregister-SavePreferencesScheduledTasks`
 - [x] winprefs: Build C# side in CI
 - [x] winprefs: C output
@@ -117,6 +119,7 @@
 - [x] winprefs: After 0.3.0: Fix ASAN issues
 - [x] winprefs: NSIS: ability to install as normal user
 - [x] winprefs: NSIS: fix install paths and naming
+- [ ] winprefs: use NSIS installer in release on WinGet instead of zip
 - [x] xirvik-tools: add commands to install services (user-level, launchd and systemd)
 - [x] xirvik-tools: add command to download untracked files
 - [x] xirvik-tools: add `edit_torrent` API (POST to `/rtorrent/plugins/edit/action.php`)
@@ -135,8 +138,8 @@
   - [x] ifup-systemd-resolved
   - [x] ipv6-config-update
   - [x] mutt-oauth2
-  - [ ] open-in-mpv
-    - [ ] Also create crx file and publish it to release <https://github.com/puzzlers-labs/chrome-webstore-publish>
+  - [x] open-in-mpv
+    - [x] Also create crx file and publish it to release <https://github.com/puzzlers-labs/chrome-webstore-publish>
   - [x] patreon-archiver
   - [x] pppps2pc
   - [x] pychoco
@@ -148,17 +151,17 @@
 - [ ] Missing aarch64 AppImage:
   - [ ] re3-installer
   - [ ] pychoco
-  - [ ] livecheck
-  - [ ] gendisc
-  - [ ] gmail-archiver
-  - [ ] clem2itunes
+  - [x] livecheck
+  - [x] gendisc
+  - [x] gmail-archiver
+  - [x] clem2itunes
   - [x] xirvik-tools
   - [x] vcrtool
   - [ ] ifup-systemd-resolved
-  - [ ] youtube-unofficial
+  - [x] youtube-unofficial
   - [x] instagram-archiver
-  - [ ] mutt-oauth2
-  - [ ] installkernel-wsl
+  - [x] mutt-oauth2
+  - [x] installkernel-wsl
   - [ ] ipv6-config-update
   - [x] usps-track
   - [ ] pppps2pc
@@ -207,7 +210,7 @@
 - [ ] create snaps
   - [x] baldwin
   - [x] clem2itunes
-  - [ ] dbeaver-creds
+  - [x] dbeaver-creds
   - [x] deltona (multi-binary)
   - [x] gendisc
   - [x] gmail-archiver
