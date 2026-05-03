@@ -1,7 +1,9 @@
 # Ultra FOSS to-do list
 
 - [x] all JS/TS projects: enable 'javascript-typescript' language in CodeQL workflow
-- [x] all Python projects: remove hoverxref from docs/conf.py
+- [x] all Python projects: remove hoverxref from `docs/conf.py`.
+- [ ] all Python projects: intersphinx configuration; all should have Python at minimum
+- [ ] all Python projects: fix the icon in `docs/conf.py`: `gitlab` -> `github`.
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
   - [ ] Apple?
