@@ -154,7 +154,7 @@
 - [ ] Missing aarch64 AppImage:
   - [ ] ifup-systemd-resolved
   - [ ] ipv6-config-update
-  - [ ] re3-installer
+  - [x] re3-installer
   - [x] bpmdetect
   - [x] clem2itunes
   - [x] gendisc
@@ -224,11 +224,11 @@
   - [x] mutt-oauth2
   - [x] open-in-mpv
   - [x] patreon-archiver
-  - [ ] pppps2pc
-  - [ ] pychoco
-  - [ ] re3-installer
+  - [x] pppps2pc
+  - [x] pychoco
+  - [x] re3-installer
   - [x] usps-track
-  - [ ] vcrtool (multi-binary)
+  - [x] vcrtool (multi-binary)
   - [x] xirvik
   - [x] youtube-unofficial
 - [ ] Post tools to Terminal Trove (need videos)
