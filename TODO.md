@@ -128,9 +128,10 @@
 - [ ] yt-dlp: [migrate youtube-dl PRs to yt-dlp](https://github.com/Tatsh/me/issues/14)
 - [ ] bincookie: submit to vcpkg
   - [ ] automate the updating
-- [ ] AppImage (must be on releases page)
+- [x] AppImage (must be on releases page)
   - [x] baldwin
-  - [ ] bpmdetect - does not start?
+  - [x] bpmdetect
+    - [x] does not work
   - [x] clem2itunes
   - [x] deltona (zip)
   - [x] gendisc
@@ -151,25 +152,26 @@
   - [x] xirvik
   - [x] youtube-unofficial
 - [ ] Missing aarch64 AppImage:
+  - [ ] ifup-systemd-resolved
+  - [ ] ipv6-config-update
   - [ ] re3-installer
-  - [x] pychoco
-  - [x] livecheck
+  - [x] bpmdetect
+  - [x] clem2itunes
   - [x] gendisc
   - [x] gmail-archiver
-  - [x] clem2itunes
-  - [x] xirvik-tools
-  - [x] vcrtool
-  - [ ] ifup-systemd-resolved
-  - [x] youtube-unofficial
   - [x] instagram-archiver
-  - [x] mutt-oauth2
   - [x] installkernel-wsl
-  - [ ] ipv6-config-update
+  - [x] livecheck
+  - [x] mutt-oauth2
+  - [x] pppps2pc
+  - [x] pychoco
   - [x] usps-track
-  - [ ] pppps2pc
-  - [ ] bpmdetect
+  - [x] vcrtool
+  - [x] xirvik-tools
+  - [x] youtube-unofficial
 - [ ] dbeaver-creds: add executables (scripts) as assets to releases
 - [ ] winpbcopy: 32-bit binaries with support level set to XP
+- [x] bpmdetect: Windows aarch64 binaries
 - [ ] winpbcopy: aarch64 binaries
 - [ ] winprefs: aarch64 binaries
 - [ ] winprefs: 32-bit binaries with support level set to XP
@@ -211,6 +213,7 @@
   - [x] youtube-unofficial
 - [ ] create snaps
   - [x] baldwin
+  - [x] bpmdetect
   - [x] clem2itunes
   - [x] dbeaver-creds
   - [x] deltona (multi-binary)
