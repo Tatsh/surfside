@@ -155,9 +155,9 @@
   - [x] vcrtool
   - [x] xirvik
   - [x] youtube-unofficial
-- [ ] Missing aarch64 AppImage:
-  - [ ] ifup-systemd-resolved
-  - [ ] ipv6-config-update
+- [x] Missing aarch64 AppImage:
+  - [x] ifup-systemd-resolved
+  - [x] ipv6-config-update
   - [x] re3-installer
   - [x] bpmdetect
   - [x] clem2itunes
@@ -174,11 +174,11 @@
   - [x] xirvik-tools
   - [x] youtube-unofficial
 - [ ] dbeaver-creds: add executables (scripts) as assets to releases
-- [ ] winpbcopy: 32-bit binaries with support level set to XP
+- [x] winpbcopy: 32-bit binaries with support level set to XP
 - [x] bpmdetect: Windows aarch64 binaries
-- [ ] winpbcopy: aarch64 binaries
-- [ ] winprefs: aarch64 binaries
-- [ ] winprefs: 32-bit binaries with support level set to XP
+- [x] winpbcopy: aarch64 binaries
+- [x] winprefs: aarch64 binaries
+- [x] winprefs: 32-bit binaries with support level set to XP
 - [ ] Submit to AppImage hub
   - [ ] baldwin (bw command only)
   - [ ] bpmdetect
@@ -215,7 +215,7 @@
   - [x] vcrtool
   - [x] xirvik
   - [x] youtube-unofficial
-- [ ] create snaps
+- [x] create snaps
   - [x] baldwin
   - [x] bpmdetect
   - [x] clem2itunes
@@ -224,7 +224,6 @@
   - [x] gendisc
   - [x] gmail-archiver
   - [x] instagram-archiver
-  - [ ] ipv6-config-update
   - [x] mutt-oauth2
   - [x] open-in-mpv
   - [x] patreon-archiver
@@ -305,39 +304,39 @@
       - [ ] Set equaliser
       - [ ] Upgrade firmware
       - [ ] App (CLI and GUI) to do everything the app does
-- [ ] Ford
-  - [ ] Document API
-  - [ ] Utility to do everything the app does including starting the car
-- [ ] DiskArbitration.framework
-  - [ ] Figure out the exact C code necessary to mount/unmount a DMG
-  - [ ] Make library
-- [ ] Top Gear Rally N64/PC
-  - [ ] Matching decompilation project for N64 ROM
-  - [ ] Port PC version to Vulkan, matching?
-  - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
-- [ ] Incoming
-  - [ ] Get levels and anything else interesting into noclip
-  - [ ] Port to Vulkan?
-- [ ] Sleep Number bed
-  - [ ] Remove phone home ability
-  - [ ] Make it work offline
-  - [ ] Document Bluetooth API
-- [ ] iHealth App
-- [ ] Kasa app
-- [ ] ThinQ app
-  - [ ] Figure out how API that turns TV on/off
-- [ ] LINE
-- [ ] myQ
-- [ ] My PetSafe
-- [ ] Nintendo Switch App
-- [ ] Okta Verify
-- [ ] SHIELD TV
-- [ ] Tone Sphere
-  - [ ] Matching decomp?
-  - [ ] Document all data structures
-- [ ] Tuya
-- [ ] WeChat
-- [ ] Whiskers
+  - [ ] Ford
+    - [ ] Document API
+    - [ ] Utility to do everything the app does including starting the car
+  - [ ] DiskArbitration.framework
+    - [ ] Figure out the exact C code necessary to mount/unmount a DMG
+    - [ ] Make library
+  - [ ] Top Gear Rally N64/PC
+    - [ ] Matching decompilation project for N64 ROM
+    - [ ] Port PC version to Vulkan, matching?
+    - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
+  - [ ] Incoming
+    - [ ] Get levels and anything else interesting into noclip
+    - [ ] Port to Vulkan?
+  - [ ] Sleep Number bed
+    - [ ] Remove phone home ability
+    - [ ] Make it work offline
+    - [ ] Document Bluetooth API
+  - [ ] iHealth App
+  - [ ] Kasa app
+  - [ ] ThinQ app
+    - [ ] Figure out how API that turns TV on/off
+  - [ ] LINE
+  - [ ] myQ
+  - [ ] My PetSafe
+  - [ ] Nintendo Switch App
+  - [ ] Okta Verify
+  - [ ] SHIELD TV
+  - [ ] Tone Sphere
+    - [ ] Matching decomp?
+    - [ ] Document all data structures
+  - [ ] Tuya
+  - [ ] WeChat
+  - [ ] Whiskers
 
 ## Projects to possibly revisit
 
