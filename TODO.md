@@ -6,7 +6,8 @@
 - [ ] all Python projects: fix the icon in `docs/conf.py`: `gitlab` -> `github`.
 - [ ] all projects: audits
   - [ ] ensure SECURITY.md matches current version
-  - [ ] C/C++: if tests.yml exists and there's coverage, Tests and Coverage badge should be in README.md
+  - [ ] C/C++: if tests.yml exists and there's coverage, Tests and Coverage badge should be in
+        README.md
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
   - [ ] Apple?
