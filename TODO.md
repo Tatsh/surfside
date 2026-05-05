@@ -2,11 +2,11 @@
 
 - [x] all JS/TS projects: enable 'javascript-typescript' language in CodeQL workflow
 - [x] all Python projects: remove hoverxref from `docs/conf.py`.
-- [ ] all Python projects: intersphinx configuration; all should have Python at minimum
-- [ ] all Python projects: fix the icon in `docs/conf.py`: `gitlab` -> `github`.
-- [ ] all projects: audits
-  - [ ] ensure SECURITY.md matches current version
-  - [ ] C/C++: if tests.yml exists and there's coverage, Tests and Coverage badge should be in
+- [x] all Python projects: intersphinx configuration; all should have Python at minimum
+- [x] all Python projects: fix the icon in `docs/conf.py`: `gitlab` -> `github`.
+- [x] all projects: audits
+  - [x] ensure SECURITY.md matches current version
+  - [x] C/C++: if tests.yml exists and there's coverage, Tests and Coverage badge should be in
         README.md
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
@@ -50,23 +50,23 @@
   - [ ] Microsoft
   - [ ] Snap
   - [ ] Apple
-- [ ] deltona and other projects with multiple entry points: generic way provided by wiswa to
+- [x] deltona and other projects with multiple entry points: generic way provided by wiswa to
       generate a single PyInstaller/AppImage binary that takes the actual command as argv[1] and
       executes it
-  - [ ] vcrtool
-  - [ ] baldwin: do not create hgit AppImage
-- [ ] hello-world-efi: assets added to release should have version number in file name
+  - [x] vcrtool
+  - [x] baldwin: do not create hgit AppImage
+- [x] hello-world-efi: assets added to release should have version number in file name
 - [x] bpmdetect: NSIS: ability to install as a normal user
 - [x] NSIS installers: ensure version info keys are set
 - [x] hwview: finish device tree and dialog functionality, release first version
 - [x] facetime-clear-badge: is this released on NPM?
 - [x] facetime-clear-badge: copy dist/index.js to release as asset with intended name
 - [x] itunes-clear-orphaned: copy dist/index.js to release as asset with intended name
-- [ ] freeband
-  - [ ] Build AppImages
-  - [ ] Build macOS versions
-  - [ ] Build windows versions
-    - [ ] Manually get required the dependencies in CMake due to bug
+- [x] freeband
+  - [x] Build AppImages
+  - [x] Build macOS versions
+  - [x] Build windows versions
+    - [x] Manually get required the dependencies in CMake due to bug
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
 - [x] gmail-archiver: make into proper Python package
 - [x] itunes-clear-orphaned: is this released on NPM?
