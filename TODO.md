@@ -173,7 +173,7 @@
   - [x] vcrtool
   - [x] xirvik-tools
   - [x] youtube-unofficial
-- [ ] dbeaver-creds: add executables (scripts) as assets to releases
+- [x] dbeaver-creds: add executables (scripts) as assets to releases
 - [x] winpbcopy: 32-bit binaries with support level set to XP
 - [x] bpmdetect: Windows aarch64 binaries
 - [x] winpbcopy: aarch64 binaries
@@ -183,6 +183,7 @@
   - [ ] baldwin (bw command only)
   - [ ] bpmdetect
   - [ ] clem2itunes
+  - [ ] dbeaver-creds
   - [ ] gendisc
   - [ ] gmail-archiver
   - [ ] instagram-archiver
