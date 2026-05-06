@@ -87,7 +87,7 @@
 - [ ] tatsh: make a proper readme.md for profile page
 - [ ] tatsh.github.io: show something here. Use React, etc
 - [x] unattend: synchronise with upstream
-  - [ ] cron GH actions to automate it
+  - [x] cron GH actions to automate it
 - [x] upkeep: make tests pass when run via Portage
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: add conditionals for Linux build in CMakeLists
 - [x] vapoursynth-fsrcnn-ncnn-vulkan: fix setting include path for both system and non-system libs
