@@ -231,7 +231,8 @@ class TestCommitsSinceDisplay:
                               'name': 'v1.0.0'
                           }],
                           commits_since_count=7)
-        assert project.commits_since_display == '7'
+        assert project.commits_since_display == (
+            '[7](https://github.com/Tatsh/test-repo/compare/v1.0.0...HEAD)')
 
     @staticmethod
     def test_with_zero_count(config: UltraTodoConfig, repo: Repo) -> None:
@@ -242,7 +243,22 @@ class TestCommitsSinceDisplay:
                               'name': 'v1.0.0'
                           }],
                           commits_since_count=0)
-        assert project.commits_since_display == '0'
+        assert project.commits_since_display == (
+            '[0](https://github.com/Tatsh/test-repo/compare/v1.0.0...HEAD)')
+
+    @staticmethod
+    def test_gitlab_compare_url(config: UltraTodoConfig, repo: Repo) -> None:
+        repo['provider_type'] = 'gitlab'
+        repo['html_url'] = 'https://gitlab.com/Tatsh/test-repo'
+        project = Project(config=config,
+                          name='test-repo',
+                          repo=repo,
+                          tags=[{
+                              'name': 'v1.0.0'
+                          }],
+                          commits_since_count=3)
+        assert project.commits_since_display == (
+            '[3](https://gitlab.com/Tatsh/test-repo/-/compare/v1.0.0...HEAD)')
 
     @staticmethod
     def test_count_unavailable(config: UltraTodoConfig, repo: Repo) -> None:

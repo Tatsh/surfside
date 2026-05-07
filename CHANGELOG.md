@@ -12,8 +12,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - "Latest release" and "Commits since" columns to the generated table, showing the latest
-  version-style tag and a numeric count of commits on the default branch since that tag
-  (each rendered as `n/a` when unavailable)
+  version-style tag and a count of commits on the default branch since that tag rendered as
+  a Markdown link to the provider compare page (each rendered as `n/a` when unavailable)
 - `__all__` exports to all modules
 - Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
   `test_project`, `test_providers`, `test_session`, `test_utils`)

@@ -48,7 +48,7 @@ class RowDisplayedValues(NamedTuple):
     latest_release: str
     """Latest version-style tag, or ``n/a``."""
     commits_since: str
-    """Number of commits since the latest version tag (as a string), or ``n/a``."""
+    """Markdown link with the number of commits since the latest version tag, or ``n/a``."""
     type: str
     """Project type."""
     license: str

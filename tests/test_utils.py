@@ -181,7 +181,8 @@ class TestCommonToCells:
         )
         result = common_to_cells(project)
         assert result.latest_release == 'v1.2.3'
-        assert result.commits_since == '4'
+        assert result.commits_since == (
+            '[4](https://github.com/Tatsh/test-repo/compare/v1.2.3...HEAD)')
 
     @staticmethod
     def test_commits_since_skips_non_version_tags(config: UltraTodoConfig, repo: Repo) -> None:
@@ -198,7 +199,8 @@ class TestCommonToCells:
         )
         result = common_to_cells(project)
         assert result.latest_release == 'v0.1.0'
-        assert result.commits_since == '2'
+        assert result.commits_since == (
+            '[2](https://github.com/Tatsh/test-repo/compare/v0.1.0...HEAD)')
 
     @staticmethod
     def test_commits_since_count_unavailable(config: UltraTodoConfig, repo: Repo) -> None:

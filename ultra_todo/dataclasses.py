@@ -315,12 +315,23 @@ class Project:
 
     @property
     def commits_since_display(self) -> str:
-        """Get the number of commits since the latest version tag, or ``n/a``."""
+        """
+        Get the commits-since count as a Markdown link to the provider compare page.
+
+        Returns
+        -------
+        str
+            Markdown of the form ``[N](url)`` where ``url`` points to the compare page from the
+            latest version-style tag to ``HEAD``, or ``n/a`` when there is no applicable tag or
+            count.
+        """
         if self.name in self.config.tags_exceptions or self.latest_release_tag is None:
             return 'n/a'
         if self.commits_since_count is None:
             return 'n/a'
-        return str(self.commits_since_count)
+        compare = '/-/compare/' if self.repo['provider_type'] == 'gitlab' else '/compare/'
+        return (f'[{self.commits_since_count}]'
+                f'({self.html_url}{compare}{self.latest_release_tag}...HEAD)')
 
     @override
     def __hash__(self) -> int:
