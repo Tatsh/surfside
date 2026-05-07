@@ -17,6 +17,7 @@ browserchooser
 bsky
 cdrommsf
 clem
+cmakelists
 codesign
 colorlog
 commitizen
@@ -61,6 +62,7 @@ fsrcnn
 functools
 gendisc
 genindex
+gitpython
 globaltoc
 hgit
 hoverxref
@@ -103,6 +105,7 @@ mkwineprefix
 modindex
 monkeypatch
 mpris
+msvc
 msys
 myproject
 mypy
