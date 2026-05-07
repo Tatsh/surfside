@@ -278,8 +278,7 @@ class TestCommitsSinceDisplay:
                               'name': 'v1.0.0'
                           }],
                           commits_since_count=0)
-        assert project.commits_since_display == (
-            '[0](https://github.com/Tatsh/test-repo/compare/v1.0.0...HEAD)')
+        assert project.commits_since_display == '0'
 
     @staticmethod
     def test_gitlab_compare_url(config: UltraTodoConfig, repo: Repo) -> None:

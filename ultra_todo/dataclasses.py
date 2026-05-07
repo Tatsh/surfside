@@ -349,6 +349,8 @@ class Project:
             return 'n/a'
         if self.commits_since_count is None:
             return 'n/a'
+        if self.commits_since_count == 0:
+            return '0'
         compare = '/-/compare/' if self.repo['provider_type'] == 'gitlab' else '/compare/'
         return (f'[{self.commits_since_count}]'
                 f'({self.html_url}{compare}{self.latest_release_tag}...HEAD)')

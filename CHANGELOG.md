@@ -15,7 +15,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   cell renders the latest version-style tag as a Markdown link to the provider release page
   when a release exists, falling back to the tag page otherwise. The "Commits since" cell
   renders the count of commits on the default branch since that tag as a Markdown link to the
-  provider compare page (each rendered as `n/a` when unavailable)
+  provider compare page when the count is positive, or as a plain `0` when there are no commits
+  ahead of the tag (each rendered as `n/a` when unavailable)
 - `__all__` exports to all modules
 - Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
   `test_project`, `test_providers`, `test_session`, `test_utils`)
