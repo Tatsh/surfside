@@ -164,6 +164,7 @@ softprops
 soupsieve
 spawnlp
 sphinxcontrib
+starrers
 tatsh
 tccx
 testpaths
