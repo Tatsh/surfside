@@ -18,12 +18,12 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping, Sequence
 
     from ultra_todo.providers import Provider
-    from ultra_todo.typing import Repo
+    from ultra_todo.typing import FailingWorkflow, Repo
 
 log = logging.getLogger(__name__)
 
 _GatherResult: TypeAlias = tuple[bool, bool, bool, bool, bool, bool, dict[str, Any] | None,
-                                 list[dict[str, str]], tuple[str, ...]]
+                                 list[dict[str, str]], tuple['FailingWorkflow', ...]]
 
 
 class RowDisplayedValues(NamedTuple):
@@ -99,7 +99,8 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
                         github_pages_status_markdown(project) if not project.is_python else
                         markdown_or_x(project.rtd_badge_markdown, project.rtd_badge_markdown)),
         qa_badge=(project.qa_badge_markdown if project.has_qa_yml else 'n/a'),
-        workflows_status=(':x: ' + ' '.join(f'- {w}' for w in project.failing_workflows)
+        workflows_status=(':x: ' + ' '.join(f'- [{w.name}]({w.url})'
+                                            for w in project.failing_workflows)
                           if project.failing_workflows else ':white_check_mark:'),
         score=str(round(project.score)),
         stars_watchers=project.stars_watchers_display,

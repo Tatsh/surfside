@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import asyncio
 
 from ultra_todo.providers import GitHubProvider, GitLabProvider, ProviderConfig
+from ultra_todo.typing import FailingWorkflow
 
 if TYPE_CHECKING:
     from conftest import NiquestsMocker
@@ -212,12 +213,12 @@ class TestGitHubProviderFileOps:
                               }]
                           })
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
             json={'workflow_runs': [{
                 'conclusion': 'success'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/2/runs?per_page=1',
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/2/runs?per_page=1&status=completed',
             json={'workflow_runs': [{
                 'conclusion': 'success'
             }]})
@@ -235,7 +236,7 @@ class TestGitHubProviderFileOps:
                 'path': '.github/workflows/qa.yml'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
             json={'workflow_runs': []})
         assert await p.all_workflows_successful(repo) == ()
 
@@ -261,17 +262,17 @@ class TestGitHubProviderFileOps:
                               }]
                           })
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
             json={'workflow_runs': [{
                 'conclusion': 'cancelled'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/2/runs?per_page=1',
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/2/runs?per_page=1&status=completed',
             json={'workflow_runs': [{
                 'conclusion': 'skipped'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/3/runs?per_page=1',
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/3/runs?per_page=1&status=completed',
             json={'workflow_runs': [{
                 'conclusion': 'neutral'
             }]})
@@ -290,14 +291,18 @@ class TestGitHubProviderFileOps:
                 'path': '.github/workflows/qa.yml'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
-            json={'workflow_runs': [{
-                'conclusion': 'timed_out'
-            }]})
-        assert await p.all_workflows_successful(repo) == ('QA',)
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
+            json={
+                'workflow_runs': [{
+                    'conclusion': 'timed_out',
+                    'html_url': 'https://github.com/Tatsh/test/actions/runs/100'
+                }]
+            })
+        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
+            name='QA', url='https://github.com/Tatsh/test/actions/runs/100'),)
 
     @staticmethod
-    async def test_all_workflows_successful_in_progress_is_failure(
+    async def test_all_workflows_successful_running_runs_ignored(
             requests_mock: NiquestsMocker) -> None:
         p = TestGitHubProviderFileOps._make_provider()
         repo = TestGitHubProviderFileOps._make_repo()
@@ -309,11 +314,14 @@ class TestGitHubProviderFileOps:
                 'path': '.github/workflows/qa.yml'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
-            json={'workflow_runs': [{
-                'conclusion': None
-            }]})
-        assert await p.all_workflows_successful(repo) == ('QA',)
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
+            json={
+                'workflow_runs': [{
+                    'conclusion': 'success',
+                    'html_url': 'https://github.com/Tatsh/test/actions/runs/200'
+                }]
+            })
+        assert await p.all_workflows_successful(repo) == ()
 
     @staticmethod
     async def test_all_workflows_successful_one_failure(requests_mock: NiquestsMocker) -> None:
@@ -327,11 +335,15 @@ class TestGitHubProviderFileOps:
                 'path': '.github/workflows/qa.yml'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
-            json={'workflow_runs': [{
-                'conclusion': 'failure'
-            }]})
-        assert await p.all_workflows_successful(repo) == ('QA',)
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
+            json={
+                'workflow_runs': [{
+                    'conclusion': 'failure',
+                    'html_url': 'https://github.com/Tatsh/test/actions/runs/300'
+                }]
+            })
+        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
+            name='QA', url='https://github.com/Tatsh/test/actions/runs/300'),)
 
     @staticmethod
     async def test_all_workflows_successful_list_error(requests_mock: NiquestsMocker) -> None:
@@ -339,7 +351,8 @@ class TestGitHubProviderFileOps:
         repo = TestGitHubProviderFileOps._make_repo()
         requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
                           status_code=HTTPStatus.NOT_FOUND)
-        assert await p.all_workflows_successful(repo) == ('test',)
+        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
+            name='test', url='https://github.com/Tatsh/test/actions'),)
 
     @staticmethod
     async def test_all_workflows_successful_runs_error(requests_mock: NiquestsMocker) -> None:
@@ -353,9 +366,10 @@ class TestGitHubProviderFileOps:
                 'path': '.github/workflows/qa.yml'
             }]})
         requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1',
+            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
             status_code=HTTPStatus.INTERNAL_SERVER_ERROR)
-        assert await p.all_workflows_successful(repo) == ('QA',)
+        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
+            name='QA', url='https://github.com/Tatsh/test/actions/workflows/qa.yml'),)
 
 
 class TestGitLabProviderProperties:

@@ -1,9 +1,19 @@
 """Typing helpers."""
 from __future__ import annotations
 
-from typing import Any, Literal, TypeAlias, TypedDict
+from typing import Any, Literal, NamedTuple, TypeAlias, TypedDict
 
-__all__ = ('ProjectType', 'ProviderType', 'ReadTheDocsInfo', 'Repo', 'RepoOwner')
+__all__ = ('FailingWorkflow', 'ProjectType', 'ProviderType', 'ReadTheDocsInfo', 'Repo', 'RepoOwner')
+
+
+class FailingWorkflow(NamedTuple):
+    """A workflow whose most recent run did not succeed, plus a link to the run."""
+
+    name: str
+    """Workflow display name (or repository name when listing workflows itself failed)."""
+    url: str
+    """Markdown link target: the failed run page when known, otherwise the workflow or
+    actions page on the provider."""
 
 
 class RepoOwner(TypedDict):

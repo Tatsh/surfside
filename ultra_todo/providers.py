@@ -15,6 +15,7 @@ import re
 
 from typing_extensions import override
 
+from .typing import FailingWorkflow
 from .utils.session import build_github_session, build_session
 
 if TYPE_CHECKING:
@@ -255,9 +256,12 @@ class Provider(ABC):
         """
 
     @abstractmethod
-    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
+    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
         """
-        Return names of workflows whose last run has a failing conclusion.
+        Return failing workflows with links to their most recent completed runs.
+
+        Runs that are still in progress, queued, or otherwise not completed are ignored;
+        the most recent **completed** run is the one classified.
 
         Parameters
         ----------
@@ -266,10 +270,12 @@ class Provider(ABC):
 
         Returns
         -------
-        tuple[str, ...]
-            An empty tuple when every workflow's most recent run concluded with ``'success'``,
-            ``'cancelled'``, ``'skipped'``, or ``'neutral'``. Otherwise, the names of the
-            failing workflows.
+        tuple[FailingWorkflow, ...]
+            An empty tuple when every workflow's most recent completed run concluded with
+            ``'success'``, ``'cancelled'``, ``'skipped'``, or ``'neutral'``. Otherwise, a
+            tuple of :py:class:`~ultra_todo.typing.FailingWorkflow` entries pairing the
+            workflow name with a URL that points to the failed run (or to the workflow page
+            when the run is unavailable).
         """
 
     async def ci_workflow_exists(self, repo: Repo, name: str) -> bool:
@@ -529,9 +535,13 @@ class GitHubProvider(Provider):
         return result
 
     @override
-    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
+    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
         """
-        Return names of workflows whose last run has a failing conclusion.
+        Return failing workflows with links to their most recent completed runs.
+
+        The runs endpoint is queried with ``status=completed`` so that workflows currently
+        running, queued, or waiting are not classified; the most recent **completed** run is
+        what determines success or failure.
 
         Parameters
         ----------
@@ -540,9 +550,10 @@ class GitHubProvider(Provider):
 
         Returns
         -------
-        tuple[str, ...]
-            An empty tuple when all workflows have non-failing conclusions, otherwise the
-            names of the failing workflows.
+        tuple[FailingWorkflow, ...]
+            An empty tuple when all workflows' most recent completed runs have non-failing
+            conclusions, otherwise the failing workflows paired with a URL pointing to the
+            failed run (or to the workflow page when the run is unavailable).
         """
         u = self._config.username
         r = await self._session.get(
@@ -550,23 +561,28 @@ class GitHubProvider(Provider):
             params={'per_page': '100'},
             timeout=self._timeout)
         if not r.ok:
-            return (repo['name'],)
-        failing: list[str] = []
+            return (FailingWorkflow(name=repo['name'], url=f'{repo["html_url"]}/actions'),)
+        failing: list[FailingWorkflow] = []
         for wf in r.json().get('workflows', []):
             path = wf.get('path', '')
             if not (path.startswith('.github/workflows/') and path.endswith('.yml')):
                 continue
+            workflow_url = f'{repo["html_url"]}/actions/workflows/{path.rsplit("/", 1)[-1]}'
             rr = await self._session.get(
                 f'{self.api_base_url}/repos/{u}/{repo["name"]}/actions/workflows/'
                 f'{wf["id"]}/runs',
-                params={'per_page': '1'},
+                params={
+                    'per_page': '1',
+                    'status': 'completed'
+                },
                 timeout=self._timeout)
             if not rr.ok:
-                failing.append(wf.get('name', path))
+                failing.append(FailingWorkflow(name=wf.get('name', path), url=workflow_url))
                 continue
             runs = rr.json().get('workflow_runs', [])
             if runs and runs[0].get('conclusion') not in _SUCCESSFUL_CONCLUSIONS:
-                failing.append(wf.get('name', path))
+                run_url = runs[0].get('html_url') or workflow_url
+                failing.append(FailingWorkflow(name=wf.get('name', path), url=run_url))
         return tuple(failing)
 
     @override
@@ -828,7 +844,7 @@ class GitLabProvider(Provider):
         return None
 
     @override
-    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
+    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
         """
         Return an empty tuple --- workflow status is not queried for GitLab repos.
 
@@ -839,7 +855,7 @@ class GitLabProvider(Provider):
 
         Returns
         -------
-        tuple[str, ...]
+        tuple[FailingWorkflow, ...]
             Always an empty tuple.
         """
         return ()

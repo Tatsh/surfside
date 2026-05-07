@@ -11,6 +11,7 @@ from conftest import make_repo
 from typing_extensions import override
 from ultra_todo.dataclasses import Project, UltraTodoConfig
 from ultra_todo.providers import GitHubProvider, Provider
+from ultra_todo.typing import FailingWorkflow
 from ultra_todo.utils import RowDisplayedValues, UltraTodo, common_to_cells
 
 if TYPE_CHECKING:
@@ -147,18 +148,30 @@ class TestCommonToCells:
 
     @staticmethod
     def test_workflows_status_single_failure(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(config=config, failing_workflows=('qa',), name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.workflows_status == ':x: - qa'
-
-    @staticmethod
-    def test_workflows_status_multiple_failures(config: UltraTodoConfig, repo: Repo) -> None:
         project = Project(config=config,
-                          failing_workflows=('qa', 'tests'),
+                          failing_workflows=(FailingWorkflow(
+                              name='qa', url='https://github.com/Tatsh/test-repo/actions/runs/1'),),
                           name='test-repo',
                           repo=repo)
         result = common_to_cells(project)
-        assert result.workflows_status == ':x: - qa - tests'
+        assert result.workflows_status == (
+            ':x: - [qa](https://github.com/Tatsh/test-repo/actions/runs/1)')
+
+    @staticmethod
+    def test_workflows_status_multiple_failures(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(
+            config=config,
+            failing_workflows=(FailingWorkflow(
+                name='qa', url='https://github.com/Tatsh/test-repo/actions/runs/1'),
+                               FailingWorkflow(
+                                   name='tests',
+                                   url='https://github.com/Tatsh/test-repo/actions/runs/2')),
+            name='test-repo',
+            repo=repo)
+        result = common_to_cells(project)
+        assert result.workflows_status == (
+            ':x: - [qa](https://github.com/Tatsh/test-repo/actions/runs/1)'
+            ' - [tests](https://github.com/Tatsh/test-repo/actions/runs/2)')
 
     @staticmethod
     def test_commits_since_no_tags(config: UltraTodoConfig, repo: Repo) -> None:
@@ -287,7 +300,7 @@ class _FakeProvider(Provider):
         return None
 
     @override
-    async def all_workflows_successful(self, repo: Repo) -> tuple[str, ...]:
+    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
         return ()
 
 

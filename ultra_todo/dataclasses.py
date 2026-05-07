@@ -13,7 +13,7 @@ from typing_extensions import override
 
 if TYPE_CHECKING:
     from .providers import ProviderConfig
-    from .typing import ReadTheDocsInfo, Repo
+    from .typing import FailingWorkflow, ReadTheDocsInfo, Repo
 
 _VERSION_TAG_RE = re.compile(r'^v[0-9]')
 
@@ -116,8 +116,8 @@ class Project:
     """If the project is a stubs-only project."""
     tests_in_ci: bool = False
     """If the project has tests in CI."""
-    failing_workflows: tuple[str, ...] = ()
-    """Names of workflows whose last run did not complete successfully."""
+    failing_workflows: tuple[FailingWorkflow, ...] = ()
+    """Workflows whose last run did not complete successfully, paired with run URLs."""
     tags: list[dict[str, str]] = field(default_factory=list)
     """Tag dictionaries as returned by the provider, in API-default order (newest first)."""
     commits_since_count: int | None = None
