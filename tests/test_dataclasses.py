@@ -312,6 +312,72 @@ class TestCommitsSinceDisplay:
         assert project.commits_since_display == 'n/a'
 
 
+class TestOpenIssuesDisplay:
+    @staticmethod
+    def test_positive_count_github(project: Project) -> None:
+        assert project.open_issues_display == ('[3](https://github.com/Tatsh/test-repo/issues)')
+
+    @staticmethod
+    def test_zero_count(config: UltraTodoConfig) -> None:
+        repo = make_repo(open_issues_count=0)
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.open_issues_display == '0'
+
+    @staticmethod
+    def test_no_issues(config: UltraTodoConfig) -> None:
+        repo = make_repo(has_issues=False)
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.open_issues_display == 'n/a'
+
+    @staticmethod
+    def test_gitlab(config: UltraTodoConfig) -> None:
+        repo = make_repo(html_url='https://gitlab.com/Tatsh/test-repo',
+                         open_issues_count=7,
+                         provider_type='gitlab')
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.open_issues_display == ('[7](https://gitlab.com/Tatsh/test-repo/-/issues)')
+
+
+class TestForksDisplay:
+    @staticmethod
+    def test_positive_count_github(project: Project) -> None:
+        assert project.forks_display == '[2](https://github.com/Tatsh/test-repo/forks)'
+
+    @staticmethod
+    def test_zero_count(config: UltraTodoConfig) -> None:
+        repo = make_repo(forks_count=0)
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.forks_display == '0'
+
+    @staticmethod
+    def test_gitlab(config: UltraTodoConfig) -> None:
+        repo = make_repo(forks_count=4,
+                         html_url='https://gitlab.com/Tatsh/test-repo',
+                         provider_type='gitlab')
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.forks_display == ('[4](https://gitlab.com/Tatsh/test-repo/-/forks)')
+
+
+class TestStarsWatchersDisplay:
+    @staticmethod
+    def test_positive_count_github(project: Project) -> None:
+        assert project.stars_watchers_display == (
+            '[10](https://github.com/Tatsh/test-repo/stargazers)')
+
+    @staticmethod
+    def test_zero_count(config: UltraTodoConfig) -> None:
+        repo = make_repo(watchers_count=0)
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.stars_watchers_display == '0'
+
+    @staticmethod
+    def test_gitlab(config: UltraTodoConfig) -> None:
+        repo = make_repo(html_url='https://gitlab.com/Tatsh/test-repo', provider_type='gitlab')
+        project = Project(config=config, name='test-repo', repo=repo)
+        assert project.stars_watchers_display == (
+            '[10](https://gitlab.com/Tatsh/test-repo/-/starrers)')
+
+
 class TestScore:
     @staticmethod
     def test_minimal_score(project: Project) -> None:

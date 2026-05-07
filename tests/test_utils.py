@@ -60,8 +60,9 @@ class TestCommonToCells:
         assert 'test-repo' in result.project_name
         assert result.type == 'python'
         assert result.license == 'MIT'
-        assert result.forks == '2'
-        assert result.stars_watchers == '10'
+        assert result.forks == ('[2](https://github.com/Tatsh/test-repo/forks)')
+        assert result.open_issues == ('[3](https://github.com/Tatsh/test-repo/issues)')
+        assert result.stars_watchers == ('[10](https://github.com/Tatsh/test-repo/stargazers)')
 
     @staticmethod
     def test_stubs_only_coverage_na(config: UltraTodoConfig) -> None:

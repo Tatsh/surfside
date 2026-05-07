@@ -54,13 +54,13 @@ class RowDisplayedValues(NamedTuple):
     license: str
     """License identifier."""
     open_issues: str
-    """Open issues count."""
+    """Markdown link to the issues page with the open-issue count as the label."""
     last_updated: str
     """Last updated date."""
     forks: str
-    """Fork count."""
+    """Markdown link to the forks page with the fork count as the label."""
     stars_watchers: str
-    """Stars and watchers count."""
+    """Markdown link to the stargazers page with the watchers count as the label."""
     score: str
     """Computed project score."""
 
@@ -86,14 +86,14 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
                         or project.name in project.config.tests_exceptions
                         or project.name in project.config.coverage_exceptions else markdown_or_x(
                             project.coverage_badge_markdown, project.coverage_badge_markdown)),
-        forks=str(project.forks),
+        forks=project.forks_display,
         has_man_page=('n/a' if project_is_stubs_only(project.repo, project.name) or project.name
                       in project.config.man_exceptions else check_or_x(project.has_man_page)),
         has_tags='n/a'
         if project.name in project.config.tags_exceptions else check_or_x(project.has_tags),
         last_updated=project.last_updated,
         license=project.license,
-        open_issues=str(project.open_issues) if project.has_issues else 'n/a',
+        open_issues=project.open_issues_display,
         project_name=f'[{project.name}]({project.html_url})',
         published_docs=('n/a' if project.name in project.config.docs_exceptions else
                         github_pages_status_markdown(project) if not project.is_python else
@@ -102,7 +102,7 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         workflows_status=(':x: ' + ' '.join(f'- {w}' for w in project.failing_workflows)
                           if project.failing_workflows else ':white_check_mark:'),
         score=str(round(project.score)),
-        stars_watchers=str(project.watchers),
+        stars_watchers=project.stars_watchers_display,
         tests_badge=('n/a' if project_is_stubs_only(project.repo, project.name)
                      or project.name in project.config.tests_exceptions else markdown_or_x(
                          project.tests_badge_markdown, project.tests_badge_markdown)),

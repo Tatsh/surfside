@@ -334,6 +334,66 @@ class Project:
         return f'[{tag}]({self.html_url}{segment}{tag})'
 
     @property
+    def open_issues_display(self) -> str:
+        """
+        Get the open-issue count as a Markdown link to the issues page.
+
+        Returns ``n/a`` when issues are disabled on the repository, ``0`` when issues are
+        enabled but none are open, and a Markdown link otherwise.
+
+        Returns
+        -------
+        str
+            ``n/a``, ``0``, or Markdown of the form ``[count](url)`` linking to the provider
+            issues page.
+        """
+        if not self.has_issues:
+            return 'n/a'
+        if self.open_issues == 0:
+            return '0'
+        segment = '/-/issues' if self.repo['provider_type'] == 'gitlab' else '/issues'
+        return f'[{self.open_issues}]({self.html_url}{segment})'
+
+    @property
+    def forks_display(self) -> str:
+        """
+        Get the fork count as a Markdown link to the forks page.
+
+        The count is rendered as a plain string when the fork count is zero, since the forks
+        page is uninformative without any forks.
+
+        Returns
+        -------
+        str
+            Markdown of the form ``[count](url)`` linking to the provider forks page, or the
+            plain count when zero.
+        """
+        if self.forks == 0:
+            return '0'
+        segment = '/-/forks' if self.repo['provider_type'] == 'gitlab' else '/forks'
+        return f'[{self.forks}]({self.html_url}{segment})'
+
+    @property
+    def stars_watchers_display(self) -> str:
+        """
+        Get the watchers count as a Markdown link to the stargazers page.
+
+        The count is rendered as a plain string when the watcher count is zero, since the
+        stargazers page is uninformative without any stargazers. GitLab calls the equivalent
+        page "starrers".
+
+        Returns
+        -------
+        str
+            Markdown of the form ``[count](url)`` linking to the provider stargazers
+            (``/-/starrers`` on GitLab) page, or the plain count when zero.
+        """
+        if self.watchers == 0:
+            return '0'
+        segment = '/-/starrers' if self.repo['provider_type'] == 'gitlab' else '/stargazers'
+        return f'[{self.watchers}]({self.html_url}{segment})'
+
+    @property
     def commits_since_display(self) -> str:
         """
         Get the commits-since count as a Markdown link to the provider compare page.

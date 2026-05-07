@@ -17,6 +17,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   renders the count of commits on the default branch since that tag as a Markdown link to the
   provider compare page when the count is positive, or as a plain `0` when there are no commits
   ahead of the tag (each rendered as `n/a` when unavailable)
+- The "Forks", "Stars/Watchers", and "Open issues" columns now render their counts as Markdown
+  links to the provider forks, stargazers (or starrers on GitLab), and issues pages
+  respectively when the count is positive, falling back to the plain count when zero. The
+  "Open issues" cell still renders `n/a` when the repository has issues disabled
 - `__all__` exports to all modules
 - Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
   `test_project`, `test_providers`, `test_session`, `test_utils`)
