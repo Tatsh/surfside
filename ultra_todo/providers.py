@@ -205,6 +205,24 @@ class Provider(ABC):
         """
 
     @abstractmethod
+    async def release_exists(self, repo: Repo, tag: str) -> bool:
+        """
+        Return ``True`` when a published release is associated with *tag*.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
+        tag : str
+            Tag name to check.
+
+        Returns
+        -------
+        bool
+            ``True`` if a release object exists for the tag.
+        """
+
+    @abstractmethod
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
         """
         Return pages/deployment info, or ``None`` if not applicable.
@@ -473,6 +491,22 @@ class GitHubProvider(Provider):
             return None
         ahead_by = r.json().get('ahead_by')
         return int(ahead_by) if ahead_by is not None else None
+
+    @override
+    async def release_exists(self, repo: Repo, tag: str) -> bool:
+        """
+        Return ``True`` when a GitHub release is associated with *tag*.
+
+        Returns
+        -------
+        bool
+            ``True`` if the release-by-tag endpoint returns a release.
+        """
+        u = self._config.username
+        r = await self._session.get(
+            f'{self.api_base_url}/repos/{u}/{repo["name"]}/releases/tags/{tag}',
+            timeout=self._timeout)
+        return r.ok
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
@@ -747,6 +781,21 @@ class GitLabProvider(Provider):
             return None
         commits = r.json().get('commits', [])
         return len(commits)
+
+    @override
+    async def release_exists(self, repo: Repo, tag: str) -> bool:
+        """
+        Return ``True`` when a GitLab release is associated with *tag*.
+
+        Returns
+        -------
+        bool
+            ``True`` if the release-by-tag endpoint returns a release.
+        """
+        pid = repo['project_id']
+        r = await self._session.get(f'{self.api_base_url}/projects/{pid}/releases/{tag}',
+                                    timeout=self._timeout)
+        return r.ok
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:

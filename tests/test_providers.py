@@ -544,6 +544,22 @@ class TestGitLabProviderFileOps:
             status_code=HTTPStatus.NOT_FOUND)
         assert await p.commits_since(repo, 'v1.0.0') is None
 
+    @staticmethod
+    async def test_release_exists_true(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/releases/v1.0.0',
+                          json={'tag_name': 'v1.0.0'})
+        assert await p.release_exists(repo, 'v1.0.0') is True
+
+    @staticmethod
+    async def test_release_exists_false(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/releases/v1.0.0',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert await p.release_exists(repo, 'v1.0.0') is False
+
 
 class TestGitHubProviderGetTags:
     @staticmethod
@@ -630,6 +646,22 @@ class TestGitHubProviderGetTags:
         requests_mock.get('https://api.github.com/repos/Tatsh/test/compare/v1.0.0...master',
                           status_code=HTTPStatus.NOT_FOUND)
         assert await p.commits_since(repo, 'v1.0.0') is None
+
+    @staticmethod
+    async def test_release_exists_true(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/releases/tags/v1.0.0',
+                          json={'tag_name': 'v1.0.0'})
+        assert await p.release_exists(repo, 'v1.0.0') is True
+
+    @staticmethod
+    async def test_release_exists_false(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/releases/tags/v1.0.0',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert await p.release_exists(repo, 'v1.0.0') is False
 
     @staticmethod
     async def test_get_file_content_non_base64(requests_mock: NiquestsMocker) -> None:

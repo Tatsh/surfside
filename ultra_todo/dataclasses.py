@@ -125,6 +125,8 @@ class Project:
 
     ``None`` when the count is unknown (no tag, tags excluded, or the comparison API failed).
     """
+    latest_release_has_release: bool = False
+    """Whether the latest version-style tag has a published release object."""
     @property
     def last_updated(self) -> str:
         """Get the last updated date."""
@@ -308,10 +310,28 @@ class Project:
 
     @property
     def latest_release_display(self) -> str:
-        """Get the latest version-style tag for display, or ``n/a``."""
+        """
+        Get the latest version-style tag as a Markdown link, or ``n/a``.
+
+        The link points to the provider release page when a release exists for the tag, or to
+        the tag page otherwise.
+
+        Returns
+        -------
+        str
+            Markdown of the form ``[tag](url)`` or ``n/a``.
+        """
         if self.name in self.config.tags_exceptions:
             return 'n/a'
-        return self.latest_release_tag or 'n/a'
+        tag = self.latest_release_tag
+        if tag is None:
+            return 'n/a'
+        is_gitlab = self.repo['provider_type'] == 'gitlab'
+        if self.latest_release_has_release:
+            segment = '/-/releases/' if is_gitlab else '/releases/tag/'
+        else:
+            segment = '/-/tags/' if is_gitlab else '/tree/'
+        return f'[{tag}]({self.html_url}{segment}{tag})'
 
     @property
     def commits_since_display(self) -> str:

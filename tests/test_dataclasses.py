@@ -206,9 +206,44 @@ class TestLatestReleaseDisplay:
         assert project.latest_release_display == 'n/a'
 
     @staticmethod
-    def test_with_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
+    def test_with_version_tag_no_release(config: UltraTodoConfig, repo: Repo) -> None:
         project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
-        assert project.latest_release_display == 'v1.0.0'
+        assert project.latest_release_display == (
+            '[v1.0.0](https://github.com/Tatsh/test-repo/tree/v1.0.0)')
+
+    @staticmethod
+    def test_with_version_tag_with_release(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config,
+                          name='test-repo',
+                          repo=repo,
+                          tags=[{
+                              'name': 'v1.0.0'
+                          }],
+                          latest_release_has_release=True)
+        assert project.latest_release_display == (
+            '[v1.0.0](https://github.com/Tatsh/test-repo/releases/tag/v1.0.0)')
+
+    @staticmethod
+    def test_with_version_tag_gitlab_release(config: UltraTodoConfig, repo: Repo) -> None:
+        repo['provider_type'] = 'gitlab'
+        repo['html_url'] = 'https://gitlab.com/Tatsh/test-repo'
+        project = Project(config=config,
+                          name='test-repo',
+                          repo=repo,
+                          tags=[{
+                              'name': 'v1.0.0'
+                          }],
+                          latest_release_has_release=True)
+        assert project.latest_release_display == (
+            '[v1.0.0](https://gitlab.com/Tatsh/test-repo/-/releases/v1.0.0)')
+
+    @staticmethod
+    def test_with_version_tag_gitlab_no_release(config: UltraTodoConfig, repo: Repo) -> None:
+        repo['provider_type'] = 'gitlab'
+        repo['html_url'] = 'https://gitlab.com/Tatsh/test-repo'
+        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
+        assert project.latest_release_display == (
+            '[v1.0.0](https://gitlab.com/Tatsh/test-repo/-/tags/v1.0.0)')
 
     @staticmethod
     def test_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:

@@ -46,7 +46,7 @@ class RowDisplayedValues(NamedTuple):
     published_docs: str
     """Published documentation badge Markdown."""
     latest_release: str
-    """Latest version-style tag, or ``n/a``."""
+    """Markdown link to the release or tag page for the latest version-style tag, or ``n/a``."""
     commits_since: str
     """Markdown link with the number of commits since the latest version tag, or ``n/a``."""
     type: str
@@ -259,11 +259,13 @@ class UltraTodo:
         has_tags = name not in cfg.tags_exceptions and any(
             re.match(r'^v[0-9]', x['name']) for x in tags)
         commits_since_count: int | None = None
+        latest_release_has_release = False
         if name not in cfg.tags_exceptions:
             for t in tags:
                 tag_name = t.get('name', '')
                 if re.match(r'^v[0-9]', tag_name):
                     commits_since_count = await provider.commits_since(repo, tag_name)
+                    latest_release_has_release = await provider.release_exists(repo, tag_name)
                     break
         return Project(
             config=cfg,
@@ -282,6 +284,7 @@ class UltraTodo:
             tests_in_ci=name not in cfg.tests_exceptions and tests_exists,
             failing_workflows=failing_workflows,
             commits_since_count=commits_since_count,
+            latest_release_has_release=latest_release_has_release,
         )
 
     async def _get_tags(self, provider: Provider, repo: Repo) -> list[dict[str, str]]:

@@ -180,7 +180,7 @@ class TestCommonToCells:
             commits_since_count=4,
         )
         result = common_to_cells(project)
-        assert result.latest_release == 'v1.2.3'
+        assert result.latest_release == ('[v1.2.3](https://github.com/Tatsh/test-repo/tree/v1.2.3)')
         assert result.commits_since == (
             '[4](https://github.com/Tatsh/test-repo/compare/v1.2.3...HEAD)')
 
@@ -198,7 +198,7 @@ class TestCommonToCells:
             commits_since_count=2,
         )
         result = common_to_cells(project)
-        assert result.latest_release == 'v0.1.0'
+        assert result.latest_release == ('[v0.1.0](https://github.com/Tatsh/test-repo/tree/v0.1.0)')
         assert result.commits_since == (
             '[2](https://github.com/Tatsh/test-repo/compare/v0.1.0...HEAD)')
 
@@ -206,7 +206,7 @@ class TestCommonToCells:
     def test_commits_since_count_unavailable(config: UltraTodoConfig, repo: Repo) -> None:
         project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
         result = common_to_cells(project)
-        assert result.latest_release == 'v1.0.0'
+        assert result.latest_release == ('[v1.0.0](https://github.com/Tatsh/test-repo/tree/v1.0.0)')
         assert result.commits_since == 'n/a'
 
     @staticmethod
@@ -272,6 +272,10 @@ class _FakeProvider(Provider):
     @override
     async def commits_since(self, repo: Repo, tag: str) -> int | None:
         return None
+
+    @override
+    async def release_exists(self, repo: Repo, tag: str) -> bool:
+        return False
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
@@ -856,6 +860,8 @@ class TestGatherData:
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/compare/v2.3.4...master',
                           json={'ahead_by': 17})
+        requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/releases/tags/v2.3.4',
+                          json={'tag_name': 'v2.3.4'})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -864,6 +870,7 @@ class TestGatherData:
         projects = [p async for p in ut]
         assert len(projects) == 1
         assert projects[0].commits_since_count == 17
+        assert projects[0].latest_release_has_release is True
 
     @staticmethod
     async def test_commits_since_count_none_without_version_tag(
