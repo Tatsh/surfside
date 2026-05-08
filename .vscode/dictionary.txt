@@ -1,4 +1,3 @@
-Ångström
 anyio
 appauthor
 appdir
@@ -168,6 +167,7 @@ starrers
 tatsh
 tccx
 testpaths
+tetris
 tnfoview
 tomlkit
 tomllib
@@ -198,3 +198,4 @@ xirvik
 yapf
 yapfignore
 yarnrc
+Ångström
