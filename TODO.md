@@ -8,6 +8,7 @@
   - [x] ensure SECURITY.md matches current version
   - [x] C/C++: if tests.yml exists and there's coverage, Tests and Coverage badge should be in
         README.md
+- [ ] all projects: use shared composite/reusable workflows
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
   - [ ] Apple?
@@ -67,6 +68,7 @@
   - [x] Build macOS versions
   - [x] Build windows versions
     - [x] Manually get required the dependencies in CMake due to bug
+  - [ ] use the icon in win32/ for app bundle, EXE, XDG
 - [x] gentoo-livecheck: move livecheck stuff in upkeep to here as a normal Python package
 - [x] gmail-archiver: make into proper Python package
 - [x] itunes-clear-orphaned: is this released on NPM?
@@ -338,6 +340,7 @@
   - [ ] Tuya
   - [ ] WeChat
   - [ ] Whiskers
+- [ ] mpv-netrc: improve detailed description with installation, etc
 
 ## Projects to possibly revisit
 
