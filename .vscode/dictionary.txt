@@ -168,6 +168,7 @@ tatsh
 tccx
 testpaths
 tetris
+thps
 tnfoview
 tomlkit
 tomllib

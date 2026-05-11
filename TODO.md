@@ -317,30 +317,52 @@
     - [ ] Matching decompilation project for N64 ROM
     - [ ] Port PC version to Vulkan, matching?
     - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
-  - [ ] Incoming
-    - [ ] Get levels and anything else interesting into noclip
-    - [ ] Port to Vulkan?
+    - [ ] Add option to noclip to use PC textures
+  - [ ] Incoming decomp and reimplementation
+  - [ ] noclip additions
+    - [ ] Interstate 76, 82
+    - [ ] Max Payne / Max Payne 2
+    - [ ] The Sims 2, 3, 4 neighbourhoods
+    - [ ] THPS 1 (N64 + PC)
+    - [ ] THPS 2 (PC)
+    - [ ] THPS 3 (PS2, Xbox, PC)
+      - [ ] Include other versions to get different ad textures
+    - [ ] Amplitude, FreQuency
+    - [ ] Amplitude (PS4)
+    - [ ] Extreme-G / 2
+    - [ ] Monopoly (Xbox 360)
+    - [ ] Incoming
+    - [ ] C&C Renegade
   - [ ] Sleep Number bed
     - [ ] Remove phone home ability
     - [ ] Make it work offline
     - [ ] Document Bluetooth API
   - [ ] iHealth App
+    - [ ] Document Bluetooth API
+    - [ ] Make it work offline
+    - [ ] Remove phone home ability
   - [ ] Kasa app
+    - [ ] Make it work offline
+    - [ ] Remove phone home ability
   - [ ] ThinQ app
     - [ ] Figure out how API that turns TV on/off
   - [ ] LINE
   - [ ] myQ
+    - [ ] Make it work without phoning home
   - [ ] My PetSafe
+    - [ ] Make it work without phoning home
   - [ ] Nintendo Switch App
   - [ ] Okta Verify
   - [ ] SHIELD TV
   - [ ] Tone Sphere
+    - [ ] Save all assets that get downloaded on launch
     - [ ] Matching decomp?
     - [ ] Document all data structures
+    - [ ] Simulator?
   - [ ] Tuya
+    - [ ] Make it work without phoning home
   - [ ] WeChat
-  - [ ] Whiskers
-- [ ] mpv-netrc: improve detailed description with installation, etc
+- [x] mpv-netrc: improve detailed description with installation, etc
 
 ## Projects to possibly revisit
 
