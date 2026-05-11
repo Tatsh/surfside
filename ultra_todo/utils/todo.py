@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 _GatherResult: TypeAlias = tuple[bool, bool, bool, bool, bool, bool, dict[str, Any] | None,
-                                 list[dict[str, str]], tuple['FailingWorkflow', ...]]
+                                 list[dict[str, str]], tuple['FailingWorkflow', ...], int]
 
 
 class RowDisplayedValues(NamedTuple):
@@ -55,6 +55,8 @@ class RowDisplayedValues(NamedTuple):
     """License identifier."""
     open_issues: str
     """Markdown link to the issues page with the open-issue count as the label."""
+    open_pull_requests: str
+    """Markdown link to the pull requests page with the open-PR count as the label."""
     last_updated: str
     """Last updated date."""
     forks: str
@@ -94,6 +96,7 @@ def common_to_cells(project: Project) -> RowDisplayedValues:
         last_updated=project.last_updated,
         license=project.license,
         open_issues=project.open_issues_display,
+        open_pull_requests=project.open_pull_requests_display,
         project_name=f'[{project.name}]({project.html_url})',
         published_docs=('n/a' if project.name in project.config.docs_exceptions else
                         github_pages_status_markdown(project) if not project.is_python else
@@ -237,6 +240,7 @@ class UltraTodo:
             coveralls,
             tags,
             failing_workflows,
+            open_pull_requests_count,
         ) = cast(
             '_GatherResult',
             await asyncio.gather(
@@ -249,6 +253,7 @@ class UltraTodo:
                 provider.get_coveralls_data(repo),
                 self._get_tags(provider, repo),
                 provider.all_workflows_successful(repo),
+                provider.open_pull_requests_count(repo),
             ),
         )
         is_python = name not in cfg.python_exceptions and (pyproject_exists or setup_exists)
@@ -286,6 +291,7 @@ class UltraTodo:
             failing_workflows=failing_workflows,
             commits_since_count=commits_since_count,
             latest_release_has_release=latest_release_has_release,
+            open_pull_requests_count=open_pull_requests_count,
         )
 
     async def _get_tags(self, provider: Provider, repo: Repo) -> list[dict[str, str]]:

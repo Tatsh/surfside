@@ -5,6 +5,7 @@ from base64 import b64encode
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 import asyncio
+import re
 
 from ultra_todo.providers import GitHubProvider, GitLabProvider, ProviderConfig
 from ultra_todo.typing import FailingWorkflow
@@ -574,6 +575,38 @@ class TestGitLabProviderFileOps:
                           status_code=HTTPStatus.NOT_FOUND)
         assert await p.release_exists(repo, 'v1.0.0') is False
 
+    @staticmethod
+    async def test_open_pull_requests_count_from_header(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/merge_requests?state=opened&per_page=1',
+            json=[{
+                'iid': 1
+            }],
+            headers={'X-Total': '4'})
+        assert await p.open_pull_requests_count(repo) == 4
+
+    @staticmethod
+    async def test_open_pull_requests_count_fallback_to_len(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/merge_requests?state=opened&per_page=1',
+            json=[{
+                'iid': 1
+            }])
+        assert await p.open_pull_requests_count(repo) == 1
+
+    @staticmethod
+    async def test_open_pull_requests_count_error(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get(
+            'https://gitlab.com/api/v4/projects/42/merge_requests?state=opened&per_page=1',
+            status_code=HTTPStatus.NOT_FOUND)
+        assert await p.open_pull_requests_count(repo) == 0
+
 
 class TestGitHubProviderGetTags:
     @staticmethod
@@ -687,6 +720,22 @@ class TestGitHubProviderGetTags:
                               'content': 'plain text'
                           })
         assert await p.get_file_content(repo, 'file.txt') == b'plain text'
+
+    @staticmethod
+    async def test_open_pull_requests_count_ok(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get(re.compile(r'https://api\.github\.com/search/issues.*'),
+                          json={'total_count': 7})
+        assert await p.open_pull_requests_count(repo) == 7
+
+    @staticmethod
+    async def test_open_pull_requests_count_error(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get(re.compile(r'https://api\.github\.com/search/issues.*'),
+                          status_code=HTTPStatus.UNPROCESSABLE_ENTITY)
+        assert await p.open_pull_requests_count(repo) == 0
 
     @staticmethod
     async def test_get_pages_info_api_error(requests_mock: NiquestsMocker) -> None:

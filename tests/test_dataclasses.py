@@ -31,6 +31,24 @@ class TestProjectProperties:
         assert project.open_issues == 0
 
     @staticmethod
+    def test_open_issues_subtracts_prs_for_github(config: UltraTodoConfig) -> None:
+        repo = make_repo(open_issues_count=5)
+        project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=2)
+        assert project.open_issues == 3
+
+    @staticmethod
+    def test_open_issues_subtracts_prs_clamped(config: UltraTodoConfig) -> None:
+        repo = make_repo(open_issues_count=1)
+        project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=5)
+        assert project.open_issues == 0
+
+    @staticmethod
+    def test_open_issues_gitlab_no_subtract(config: UltraTodoConfig) -> None:
+        repo = make_repo(open_issues_count=7, provider_type='gitlab')
+        project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=4)
+        assert project.open_issues == 7
+
+    @staticmethod
     def test_has_pages(project: Project) -> None:
         assert project.has_pages is False
 
@@ -336,6 +354,25 @@ class TestOpenIssuesDisplay:
                          provider_type='gitlab')
         project = Project(config=config, name='test-repo', repo=repo)
         assert project.open_issues_display == ('[7](https://gitlab.com/Tatsh/test-repo/-/issues)')
+
+
+class TestOpenPullRequestsDisplay:
+    @staticmethod
+    def test_zero_count(project: Project) -> None:
+        assert project.open_pull_requests_display == '0'
+
+    @staticmethod
+    def test_positive_count_github(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=4)
+        assert project.open_pull_requests_display == (
+            '[4](https://github.com/Tatsh/test-repo/pulls)')
+
+    @staticmethod
+    def test_positive_count_gitlab(config: UltraTodoConfig) -> None:
+        repo = make_repo(html_url='https://gitlab.com/Tatsh/test-repo', provider_type='gitlab')
+        project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=2)
+        assert project.open_pull_requests_display == (
+            '[2](https://gitlab.com/Tatsh/test-repo/-/merge_requests)')
 
 
 class TestForksDisplay:

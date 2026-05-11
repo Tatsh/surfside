@@ -127,6 +127,8 @@ class Project:
     """
     latest_release_has_release: bool = False
     """Whether the latest version-style tag has a published release object."""
+    open_pull_requests_count: int = 0
+    """Number of open pull (or merge) requests."""
     @property
     def last_updated(self) -> str:
         """Get the last updated date."""
@@ -139,8 +141,22 @@ class Project:
 
     @property
     def open_issues(self) -> int:
-        """Get the number of open issues."""
-        return self.repo['open_issues_count'] if self.repo['has_issues'] else 0
+        """
+        Get the number of open issues, excluding pull requests.
+
+        Returns
+        -------
+        int
+            Number of open issues. ``0`` when issues are disabled. For GitHub providers, the
+            ``open_issues_count`` field returned by the repos API includes pull requests, so
+            the open pull request count is subtracted.
+        """
+        if not self.repo['has_issues']:
+            return 0
+        total = self.repo['open_issues_count']
+        if self.repo['provider_type'] in {'github', 'github-enterprise'}:
+            return max(total - self.open_pull_requests_count, 0)
+        return total
 
     @property
     def has_pages(self) -> bool:
@@ -353,6 +369,23 @@ class Project:
             return '0'
         segment = '/-/issues' if self.repo['provider_type'] == 'gitlab' else '/issues'
         return f'[{self.open_issues}]({self.html_url}{segment})'
+
+    @property
+    def open_pull_requests_display(self) -> str:
+        """
+        Get the open pull request count as a Markdown link to the pulls/merge requests page.
+
+        Returns
+        -------
+        str
+            ``0`` when there are no open pull requests, otherwise Markdown of the form
+            ``[count](url)`` linking to the provider pulls (``/-/merge_requests`` on GitLab)
+            page.
+        """
+        if self.open_pull_requests_count == 0:
+            return '0'
+        segment = ('/-/merge_requests' if self.repo['provider_type'] == 'gitlab' else '/pulls')
+        return f'[{self.open_pull_requests_count}]({self.html_url}{segment})'
 
     @property
     def forks_display(self) -> str:

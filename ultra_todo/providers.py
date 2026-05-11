@@ -256,6 +256,22 @@ class Provider(ABC):
         """
 
     @abstractmethod
+    async def open_pull_requests_count(self, repo: Repo) -> int:
+        """
+        Return the number of open pull (or merge) requests.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
+
+        Returns
+        -------
+        int
+            Number of open pull requests, or ``0`` if unavailable.
+        """
+
+    @abstractmethod
     async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
         """
         Return failing workflows with links to their most recent completed runs.
@@ -513,6 +529,28 @@ class GitHubProvider(Provider):
             f'{self.api_base_url}/repos/{u}/{repo["name"]}/releases/tags/{tag}',
             timeout=self._timeout)
         return r.ok
+
+    @override
+    async def open_pull_requests_count(self, repo: Repo) -> int:
+        """
+        Return the count of open pull requests via the GitHub search API.
+
+        Returns
+        -------
+        int
+            Number of open pull requests, or ``0`` if the search call fails.
+        """
+        u = self._config.username
+        r = await self._session.get(f'{self.api_base_url}/search/issues',
+                                    params={
+                                        'q': f'repo:{u}/{repo["name"]} is:pr is:open',
+                                        'per_page': '1'
+                                    },
+                                    timeout=self._timeout)
+        if not r.ok:
+            return 0
+        total = r.json().get('total_count', 0)
+        return int(total)
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
@@ -812,6 +850,29 @@ class GitLabProvider(Provider):
         r = await self._session.get(f'{self.api_base_url}/projects/{pid}/releases/{tag}',
                                     timeout=self._timeout)
         return r.ok
+
+    @override
+    async def open_pull_requests_count(self, repo: Repo) -> int:
+        """
+        Return the count of open merge requests via the GitLab ``merge_requests`` API.
+
+        Returns
+        -------
+        int
+            Number of open merge requests, or ``0`` if the API call fails.
+        """
+        pid = repo['project_id']
+        r = await self._session.get(f'{self.api_base_url}/projects/{pid}/merge_requests',
+                                    params={
+                                        'state': 'opened',
+                                        'per_page': '1'
+                                    },
+                                    timeout=self._timeout)
+        if not r.ok:
+            return 0
+        if (total := r.headers.get('X-Total')) is not None:
+            return int(total)
+        return len(r.json())
 
     @override
     async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:

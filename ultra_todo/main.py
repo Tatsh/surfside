@@ -154,6 +154,7 @@ async def _run(output_file: Path) -> None:
             'Type',
             'License',
             'Open issues',
+            'Open PRs',
             'Last updated',
             'Forks',
             'Stars/Watchers',

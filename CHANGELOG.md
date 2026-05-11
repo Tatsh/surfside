@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- "Open PRs" column to the generated table, rendered as a Markdown link to the provider pull
+  requests (GitHub) or merge requests (GitLab) page when the count is positive, falling back to
+  the plain count when zero
 - "Latest release" and "Commits since" columns to the generated table. The "Latest release"
   cell renders the latest version-style tag as a Markdown link to the provider release page
   when a release exists, falling back to the tag page otherwise. The "Commits since" cell
@@ -61,6 +64,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Default config generation in `main.py` where `{{...}}` (set containing a dict comprehension) was
   incorrectly used instead of `{...}` (dict comprehension)
+- "Open issues" column in the generated table now reflects only open issues. On GitHub
+  repositories it previously included open pull requests, since GitHub's `open_issues_count`
+  field counts both issues and pull requests
 
 ## [0.0.1] - 2025-00-00
 

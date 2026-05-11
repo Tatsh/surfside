@@ -42,6 +42,7 @@ class TestRowDisplayedValues:
             type='python',
             license='MIT',
             open_issues='3',
+            open_pull_requests='1',
             last_updated='2025-01-01',
             forks='2',
             stars_watchers='10',
@@ -63,7 +64,14 @@ class TestCommonToCells:
         assert result.license == 'MIT'
         assert result.forks == ('[2](https://github.com/Tatsh/test-repo/forks)')
         assert result.open_issues == ('[3](https://github.com/Tatsh/test-repo/issues)')
+        assert result.open_pull_requests == '0'
         assert result.stars_watchers == ('[10](https://github.com/Tatsh/test-repo/stargazers)')
+
+    @staticmethod
+    def test_open_pull_requests_populated(config: UltraTodoConfig, repo: Repo) -> None:
+        project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=2)
+        result = common_to_cells(project)
+        assert result.open_pull_requests == ('[2](https://github.com/Tatsh/test-repo/pulls)')
 
     @staticmethod
     def test_stubs_only_coverage_na(config: UltraTodoConfig) -> None:
@@ -303,6 +311,10 @@ class _FakeProvider(Provider):
     async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
         return ()
 
+    @override
+    async def open_pull_requests_count(self, repo: Repo) -> int:
+        return 0
+
 
 class TestShouldSkipRepo:
     @staticmethod
@@ -481,6 +493,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -523,6 +536,7 @@ class TestGatherData:
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           json={'build_type': 'legacy'})
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -548,6 +562,7 @@ class TestGatherData:
                               'content': wiswa_content
                           })
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -585,6 +600,7 @@ class TestGatherData:
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -622,6 +638,7 @@ class TestGatherData:
         requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
                           json={'build_type': 'workflow'})
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -657,6 +674,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/old-proj.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -710,6 +728,7 @@ class TestGatherData:
         requests_mock.get(f'{contents_url_high}/.github/workflows/qa.yml',
                           status_code=HTTPStatus.OK)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -748,6 +767,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -784,6 +804,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
@@ -819,6 +840,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get(
             'https://readthedocs.org/api/v3/projects/',
@@ -872,6 +894,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/compare/v2.3.4...master',
                           json={'ahead_by': 17})
         requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/releases/tags/v2.3.4',
@@ -911,6 +934,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -947,6 +971,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -982,6 +1007,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
+        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get(
             'https://readthedocs.org/api/v3/projects/',
