@@ -61,6 +61,7 @@ fsrcnn
 functools
 gendisc
 genindex
+ghidra
 gitpython
 globaltoc
 hgit

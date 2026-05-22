@@ -317,7 +317,6 @@
     - [ ] Matching decompilation project for N64 ROM
     - [ ] Port PC version to Vulkan, matching?
     - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
-    - [ ] Add option to noclip to use PC textures
   - [ ] Incoming decomp and reimplementation
   - [ ] noclip additions
     - [ ] Interstate 76, 82
@@ -333,6 +332,7 @@
     - [ ] Monopoly (Xbox 360)
     - [ ] Incoming
     - [ ] C&C Renegade
+    - [ ] Top Gear Rally: add PC textures, toggle option
   - [ ] Sleep Number bed
     - [ ] Remove phone home ability
     - [ ] Make it work offline
@@ -363,17 +363,10 @@
     - [ ] Make it work without phoning home
   - [ ] WeChat
 - [x] mpv-netrc: improve detailed description with installation, etc
-
-## Projects to possibly revisit
-
 - [ ] battery_stat - finish and package
 - [x] cssq - move into deltona
-- [ ] dvdxchap
-- [ ] imessage-remote - convert to JXA, release on npm
 - [ ] itunesnp - convert to JXA, release on npm
-- [ ] kate-templates & kdevelop-templates - convert to VS Code extension containing snippets
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
-- [ ] landesk-cleaner - remove dependency on lunchy, use launchctl directly, put into ports
 - [ ] leveldb-py - make more useful, finish and package, get into stores, put into ports
 - [ ] libipa - finalise
 - [ ] mkisofs-md5 - figure out difference between this and mkisofs
@@ -383,5 +376,5 @@
 - [ ] scenechange - maintenance
 - [ ] setpermsdaemon - redo in C++
 - [ ] sims3-tools - extract Sims3Pack files so the .net app s3pi is not required
-- [ ] tccx - reverse engineer with IDA
+- [ ] tccx - reverse engineer with GhidraMCP
 - [ ] tnfoview - update to Qt 6, clean up, render lines properly, get into stores
