@@ -39,8 +39,8 @@
   - [ ] Snap
   - [ ] Apple
 - [x] freeband
-  - [ ] use the icon in win32/ for app bundle, EXE, XDG
-- [ ] vacuum-mail-app: NPM package, etc just like itunes-clear-orphaned
+  - [x] use the icon in win32/ for app bundle, EXE, XDG
+- [x] vacuum-mail-app: NPM package, etc just like itunes-clear-orphaned
 - [x] open-in-mpv: installer for Windows (downloads mpv if not in PATH, etc)
   - [ ] Figure out why it does not work on Windows from the browser
 - [ ] tatsh-overlay: add test phases to all relevant ebuilds
@@ -100,8 +100,6 @@
   - [ ] youtube-unofficial
 - [ ] livecheck: fix all current issues in tatsh-overlay (packages passed to -e)
 - [ ] tatsh-overlay: bring over Home Assistant packages
-- [ ] tatsh-overlay: [low priority issues](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahelp-wanted%20label%3Alow-priority)
-- [ ] tatsh-overlay: [other todos](https://github.com/Tatsh/tatsh-overlay/issues?q=is%3Aissue%20state%3Aopen%20sort%3Acreated-asc%20-label%3Aupstream-issue%20-label%3Alow-priority%20author%3A%40me)
 - [ ] tatsh-overlay: package [AnythingLLM server version](https://github.com/Mintplex-Labs/anything-llm/blob/master/BARE_METAL.md)
 - [ ] tatsh-overlay: package ComfyUI?
 - [ ] ultra-todo: first public release
@@ -179,15 +177,14 @@
     - [ ] Make it work without phoning home
   - [ ] WeChat
 - [ ] battery_stat - finish and package
-- [ ] itunesnp - convert to JXA, release on npm
+- [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
 - [ ] leveldb-py - make more useful, finish and package, get into stores, put into ports
 - [ ] libipa - finalise
 - [ ] mkisofs-md5 - figure out difference between this and mkisofs
 - [ ] mpris-tweeter - redo in C++, post to other social networks, package, etc
-- [ ] quassel-itunes-np - convert to TypeScript, release on npm
 - [ ] quickpvr - finish and package, put into ports
-- [ ] scenechange - maintenance
+- [x] scenechange - maintenance
 - [ ] setpermsdaemon - redo in C++
 - [ ] sims3-tools - extract Sims3Pack files so the .net app s3pi is not required
 - [ ] tccx - reverse engineer with GhidraMCP
