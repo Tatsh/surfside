@@ -85,6 +85,7 @@ kwin
 landesk
 lastexitcode
 launchable
+leccp
 leveldb
 lextudio
 libera

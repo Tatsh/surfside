@@ -24,6 +24,7 @@
     - [ ] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
   - [ ] [MSYS2](https://packages.msys2.org/base/mingw-w64-)
   - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/)
+  - [ ] macOS bug: after clicking on a device, it de-selects automatically
   - [ ] MacPorts?
   - [ ] Microsoft
   - [ ] Snap
@@ -34,6 +35,8 @@
     - [ ] [Release newest version](https://docs.flathub.org/docs/for-app-authors/maintenance)
   - [ ] [MSYS2](https://packages.msys2.org/base/mingw-w64-browserchooser)
   - [ ] [WinGet](https://github.com/microsoft/winget-pkgs/pull/)
+  - [ ] Fix Windows support
+  - [ ] Fix macOS support
   - [ ] MacPorts?
   - [ ] Microsoft
   - [ ] Snap
@@ -98,6 +101,7 @@
   - [ ] wiswa
   - [ ] xirvik
   - [ ] youtube-unofficial
+  - [ ] JXA tools for macOS
 - [ ] livecheck: fix all current issues in tatsh-overlay (packages passed to -e)
 - [ ] tatsh-overlay: bring over Home Assistant packages
 - [ ] tatsh-overlay: package [AnythingLLM server version](https://github.com/Mintplex-Labs/anything-llm/blob/master/BARE_METAL.md)
@@ -120,9 +124,10 @@
       - [ ] Speak to chat
       - [ ] Set equaliser
       - [ ] Upgrade firmware
-      - [ ] App (CLI and GUI) to do everything the app does
+    - [ ] Document REST API
+    - [ ] App (CLI and GUI) to do everything the app does
   - [ ] Ford
-    - [ ] Document API
+    - [ ] Fully document protocol
     - [ ] Utility to do everything the app does including starting the car
   - [ ] DiskArbitration.framework
     - [ ] Figure out the exact C code necessary to mount/unmount a DMG
@@ -148,26 +153,36 @@
     - [ ] C&C Renegade
     - [ ] Top Gear Rally: add PC textures, toggle option
   - [ ] Sleep Number bed
+    - [ ] Fully document protocols
     - [ ] Remove phone home ability
     - [ ] Make it work offline
     - [ ] Document Bluetooth API
   - [ ] iHealth App
+    - [ ] Fully document protocols
     - [ ] Document Bluetooth API
     - [ ] Make it work offline
     - [ ] Remove phone home ability
   - [ ] Kasa app
+    - [ ] Fully document protocols
     - [ ] Make it work offline
     - [ ] Remove phone home ability
-  - [ ] ThinQ app
-    - [ ] Figure out how API that turns TV on/off
+  - [x] ThinQ app
+    - [x] Figure out how API that turns TV on/off
+    - [ ] Package cross-platform Python package for doing LECCP/WoL setup and functions
+    - [ ] Add wake-on-lan support to Home Assistant LG plugin
+    - [ ] Add LECCP support to Home Assistant LG plugin
   - [ ] LINE
+    - [ ] Fully document protocols
   - [ ] myQ
     - [ ] Make it work without phoning home
   - [ ] My PetSafe
     - [ ] Make it work without phoning home
   - [ ] Nintendo Switch App
+    - [ ] Fully document protocols
   - [ ] Okta Verify
+    - [ ] Fully document protocols
   - [ ] SHIELD TV
+    - [ ] Fully document protocols
   - [ ] Tone Sphere
     - [ ] Save all assets that get downloaded on launch
     - [ ] Matching decomp?
@@ -176,6 +191,9 @@
   - [ ] Tuya
     - [ ] Make it work without phoning home
   - [ ] WeChat
+  - [ ] Rb Plus
+    - [ ] Tweak: replace URI for .rb content
+    - [ ] Set up replacement store
 - [ ] battery_stat - finish and package
 - [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
