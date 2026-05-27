@@ -120,12 +120,20 @@
 - [ ] Reverse engineering
   - [ ] Sony headphones app
     - [ ] Document all of the proprietary Bluetooth protocols for all models supported in the app
-      - [ ] Noise cancellation toggle
+      - [x] Noise cancellation toggle / Ambient sound type
+      - [x] Set equaliser including custom bands
+      - [x] Check for latest/Upgrade firmware
+      - [x] DSEE Extreme toggle
+      - [ ] Multipoint
       - [ ] Speak to chat
-      - [ ] Set equaliser
-      - [ ] Upgrade firmware
-    - [ ] Document REST API
-    - [ ] App (CLI and GUI) to do everything the app does
+      - [ ] Adaptive Sound Control
+      - [ ] Reset settings
+      - [ ] Backup/restore settings
+      - [ ] Set 'Automatic Power off' setting
+      - [ ] Change voice guidance language, toggle
+      - [ ] NC/AMB button custom action
+    - [x] Document REST API (preliminary)
+    - [ ] App (CLI and GUI) to do everything the app does locally
   - [ ] Ford
     - [ ] Fully document protocol
     - [ ] Utility to do everything the app does including starting the car
@@ -172,28 +180,33 @@
     - [ ] Add wake-on-lan support to Home Assistant LG plugin
     - [ ] Add LECCP support to Home Assistant LG plugin
   - [ ] LINE
-    - [ ] Fully document protocols
+    - [ ] Fully document protocols (preliminary)
   - [ ] myQ
-    - [ ] Make it work without phoning home
+    - [ ] Fully document protocols (preliminary)
+    - [ ] Secret to make it not get throttled or have to go through CloudFlare
   - [ ] My PetSafe
-    - [ ] Make it work without phoning home
-  - [ ] Nintendo Switch App
-    - [ ] Fully document protocols
+    - [ ] Fully document protocols (preliminary)
+  - [x] Nintendo Switch App
+    - [x] Fully document protocols (preliminary)
+    - [ ] pyznca package, private for now (plan is made)
   - [ ] Okta Verify
-    - [ ] Fully document protocols
+    - [ ] Fully document protocols (preliminary)
   - [ ] SHIELD TV
-    - [ ] Fully document protocols
+    - [ ] Fully document protocols (preliminary)
   - [ ] Tone Sphere
+    - [ ] Fully document protocols (preliminary)
     - [ ] Save all assets that get downloaded on launch
     - [ ] Matching decomp?
     - [ ] Document all data structures
     - [ ] Simulator?
   - [ ] Tuya
-    - [ ] Make it work without phoning home
+    - [ ] Fully document protocols (preliminary)
   - [ ] WeChat
+    - [ ] Fully document protocols (preliminary)
   - [ ] Rb Plus
-    - [ ] Tweak: replace URI for .rb content
-    - [ ] Set up replacement store
+    - [ ] Finish documentation on the APIs used
+    - [ ] bfcodec: make it generate prodlist and mulist (mulist may be all that is necessary now)
+    - [ ] Create easy way to install all the .rb files
 - [ ] battery_stat - finish and package
 - [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
