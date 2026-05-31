@@ -134,9 +134,38 @@
       - [ ] NC/AMB button custom action
     - [x] Document REST API (preliminary)
     - [ ] App (CLI and GUI) to do everything the app does locally
-  - [ ] Ford
-    - [ ] Fully document protocol
-    - [ ] Utility to do everything the app does including starting the car
+  - [x] Ford
+    - [x] Fully document protocol
+      - [x] Sign in
+      - [x] Remote start
+      - [x] Extend remote start
+      - [x] Schedule remote start (add)
+      - [x] Toggle a remote start time entry
+      - [x] Toggle automatic software updates to the car
+      - [x] Set time for automatic software updates
+      - [x] Get release notes
+      - [x] Get car fuel level
+      - [x] Get car next departure
+      - [x] Get car image
+      - [x] List cars in garage
+      - [x] Get messages
+      - [x] Get account information
+      - [x] Save account information
+      - [x] Get tyre pressure
+      - [x] Get odometer
+      - [x] Get oil life
+      - [x] Get washer fluid info
+      - [x] Service planner - upcoming
+      - [x] Service planner - recent history
+      - [x] Get preferred dealer
+      - [x] Get information for roadside assistance
+      - [x] Get alert history
+      - [x] View alert history entry
+      - [x] Get vehicle details (nickname, VIN, plate)
+      - [x] Set vehicle details (nickname, plate)
+      - [x] Invite driver
+      - [x] List drivers
+    - [x] Utility to do everything the app does including starting the car
   - [ ] DiskArbitration.framework
     - [ ] Figure out the exact C code necessary to mount/unmount a DMG
     - [ ] Make library

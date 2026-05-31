@@ -126,6 +126,7 @@ pychoco
 pydantic
 pydbus
 pydocstyle
+pyfordpass
 pyinstaller
 pylint
 pylock
