@@ -55,6 +55,7 @@ foxundermoon
 freeband
 fromdateiso
 functools
+gadgetbridge
 gendisc
 genindex
 ghidra
@@ -170,6 +171,7 @@ tryfirst
 tuya
 ubyte
 udvare
+unlocker
 vcrtool
 vendored
 venv

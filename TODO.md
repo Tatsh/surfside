@@ -196,12 +196,13 @@
     - [ ] Document Bluetooth API
   - [ ] iHealth App
     - [ ] Fully document protocols
-    - [ ] Document Bluetooth API
-    - [ ] Make it work offline
-    - [ ] Remove phone home ability
+    - [x] Document Bluetooth API for pulse oximeters and blood pressure monitors
+      - [ ] Confirm these work
+      - [ ] Create app
+      - [ ] Add information to gadgetbridge
   - [ ] Kasa app
     - [ ] Fully document protocols
-    - [ ] Make it work offline
+    - [ ] Make it work offline?
     - [ ] Remove phone home ability
   - [x] ThinQ app
     - [x] Figure out how API that turns TV on/off
@@ -210,9 +211,11 @@
     - [ ] Add LECCP support to Home Assistant LG plugin
   - [ ] LINE
     - [ ] Fully document protocols (preliminary)
-  - [ ] myQ
-    - [ ] Fully document protocols (preliminary)
-    - [ ] Secret to make it not get throttled or have to go through CloudFlare
+  - [x] myQ
+    - [x] Fully document garage door opener protocols (preliminary)
+    - [x] Secret to make it not get throttled or have to go through CloudFlare
+      - Uses Play Protect and other security measures for its token exchange. Nearly impossible
+        to implement in Python.
   - [ ] My PetSafe
     - [ ] Fully document protocols (preliminary)
   - [x] Nintendo Switch App
@@ -222,18 +225,17 @@
     - [ ] Fully document protocols (preliminary)
   - [ ] SHIELD TV
     - [ ] Fully document protocols (preliminary)
-  - [ ] Tone Sphere
-    - [ ] Fully document protocols (preliminary)
-    - [ ] Save all assets that get downloaded on launch
-    - [ ] Matching decomp?
-    - [ ] Document all data structures
-    - [ ] Simulator?
+  - [x] Tone Sphere
+    - [x] Fully document protocols (preliminary)
+    - [x] Save all assets that get downloaded on launch
+    - [x] Document all data structures
+    - [x] Game unpacker
+    - [x] Save unlocker
   - [ ] Tuya
     - [ ] Fully document protocols (preliminary)
   - [ ] WeChat
     - [ ] Fully document protocols (preliminary)
   - [ ] Rb Plus
-    - [ ] Finish documentation on the APIs used
     - [ ] bfcodec: make it generate prodlist and mulist (mulist may be all that is necessary now)
     - [ ] Create easy way to install all the .rb files
 - [ ] battery_stat - finish and package
