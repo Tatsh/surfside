@@ -129,7 +129,7 @@
       - [ ] Adaptive Sound Control
       - [ ] Reset settings
       - [ ] Backup/restore settings
-      - [ ] Set 'Automatic Power off' setting
+      - [x] Set 'Automatic Power off' setting
       - [ ] Change voice guidance language, toggle
       - [ ] NC/AMB button custom action
     - [x] Document REST API (preliminary)
@@ -166,8 +166,8 @@
       - [x] Invite driver
       - [x] List drivers
     - [x] Utility to do everything the app does including starting the car
-  - [ ] DiskArbitration.framework
-    - [ ] Figure out the exact C code necessary to mount/unmount a DMG
+  - [x] DiskImages.framework / hdiutil
+    - [x] Figure out the exact C code necessary to mount/unmount a DMG
     - [ ] Make library
   - [ ] Top Gear Rally N64/PC
     - [ ] Matching decompilation project for N64 ROM
@@ -209,15 +209,20 @@
     - [ ] Package cross-platform Python package for doing LECCP/WoL setup and functions
     - [ ] Add wake-on-lan support to Home Assistant LG plugin
     - [ ] Add LECCP support to Home Assistant LG plugin
-  - [ ] LINE
-    - [ ] Fully document protocols (preliminary)
+  - [ ] LINE (desktop)
+    - [ ] Document protocols
+      - [ ] Sign in (QR code)
+      - [x] Get friend list
+      - [ ] Get key-chain for decryption
+      - [ ] Get messages (decryption included)
+        - [ ] Text
+        - [ ] Images
+      - [ ] Send messages
   - [x] myQ
     - [x] Fully document garage door opener protocols (preliminary)
     - [x] Secret to make it not get throttled or have to go through CloudFlare
       - Uses Play Protect and other security measures for its token exchange. Nearly impossible
         to implement in Python.
-  - [ ] My PetSafe
-    - [ ] Fully document protocols (preliminary)
   - [x] Nintendo Switch App
     - [x] Fully document protocols (preliminary)
     - [ ] pyznca package, private for now (plan is made)
@@ -235,19 +240,30 @@
     - [ ] Fully document protocols (preliminary)
   - [ ] WeChat
     - [ ] Fully document protocols (preliminary)
-  - [ ] Rb Plus
-    - [ ] bfcodec: make it generate prodlist and mulist (mulist may be all that is necessary now)
-    - [ ] Create easy way to install all the .rb files
+  - [x] Rb Plus
+    - [x] bfcodec: make it generate mulist (mulist may be all that is necessary now)
+    - [x] Create easy way to install all the .rb files
+  - [ ] jubeat new version
+    - [ ] Crack/dump latest version
+    - [ ] Figure out all URLs for downloads on first launch
+    - [ ] Free DLC and unlock all songs
 - [ ] battery_stat - finish and package
 - [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
 - [ ] leveldb-py - make more useful, finish and package, get into stores, put into ports
 - [ ] libipa - finalise
-- [ ] mkisofs-md5 - figure out difference between this and mkisofs
+- [x] mkisofs-md5 - figure out difference between this and mkisofs
+  - Old fork uses MD5 for the `-duplicates-once` flag. The latest versions use SHA-3-512.
+  - Old fork uses a different method for CJK/NLS in Joliet file system. The latest version uses
+    `libsiconv`/UTF.
+  - Old fork has build system support for Cygwin/MSYS.
 - [ ] mpris-tweeter - redo in C++, post to other social networks, package, etc
 - [ ] quickpvr - finish and package, put into ports
 - [x] scenechange - maintenance
 - [ ] setpermsdaemon - redo in C++
 - [ ] sims3-tools - extract Sims3Pack files so the .net app s3pi is not required
 - [ ] tccx - reverse engineer with GhidraMCP
+  - Cannot write own entries without disabling SIP or having a jailbreak.
+  - [x] Rename and document all `FUN_`\* functions
+  - [ ] Complete write-up
 - [ ] tnfoview - update to Qt 6, clean up, render lines properly, get into stores
