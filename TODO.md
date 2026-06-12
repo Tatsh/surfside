@@ -48,7 +48,8 @@
   - [ ] Figure out why it does not work on Windows from the browser
 - [ ] tatsh-overlay: add test phases to all relevant ebuilds
 - [ ] tatsh: make a proper readme.md for profile page
-- [ ] tatsh.github.io: show something here. Use React, etc
+- [ ] tat.sh: showcase all my projects, CV, etc
+- [ ] tatsh.github.io: redirect to tat.sh?
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: update readme
 - [ ] VapourSynth-Real-ESRGAN-ncnn-vulkan: build in CI for all platforms, upload releases
 - [ ] winpbcopy: add to MSYS2 packages, WinGet
@@ -103,20 +104,19 @@
   - [ ] youtube-unofficial
   - [ ] JXA tools for macOS
 - [ ] livecheck: fix all current issues in tatsh-overlay (packages passed to -e)
-- [ ] tatsh-overlay: bring over Home Assistant packages
+- [ ] tat.sh: update Home Assistant
 - [ ] tatsh-overlay: package [AnythingLLM server version](https://github.com/Mintplex-Labs/anything-llm/blob/master/BARE_METAL.md)
 - [ ] tatsh-overlay: package ComfyUI?
 - [ ] ultra-todo: first public release
 - [ ] big 3: create scraper, scrape, unregister
 - [ ] gd: register, create scraper, scrape, unregister
 - [ ] mdd: register, update scraper, scrape, unregister
-- [ ] scrape [HS yearbook](https://www.classmates.com/siteui/yearbooks/4182905036)
+- [ ] scrape [HS yearbooks](https://www.classmates.com/siteui/yearbooks/4182905036)
 - [ ] tat.sh: set up automatic gmail archiving
 - [ ] Home devops
   - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)
   - [ ] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
 - [ ] Create dead simple PDF viewer for Android
-- [ ] Teams app in native Qt and no web views
 - [ ] Reverse engineering
   - [ ] Sony headphones app
     - [ ] Document all of the proprietary Bluetooth protocols for all models supported in the app
@@ -173,7 +173,6 @@
     - [ ] Matching decompilation project for N64 ROM
     - [ ] Port PC version to Vulkan, matching?
     - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
-  - [ ] Incoming decomp and reimplementation
   - [ ] noclip additions
     - [ ] Interstate 76, 82
     - [ ] Max Payne / Max Payne 2
@@ -188,7 +187,10 @@
     - [ ] Monopoly (Xbox 360)
     - [ ] Incoming
     - [ ] C&C Renegade
-    - [ ] Top Gear Rally: add PC textures, toggle option
+    - [ ] Top Gear Rally
+      - [ ] Menu screen models (arcade machine, memory card, etc) rotating
+      - [ ] Car models
+      - [ ] PC textures with toggle option
   - [ ] Sleep Number bed
     - [ ] Fully document protocols
     - [ ] Remove phone home ability
@@ -200,10 +202,6 @@
       - [ ] Confirm these work
       - [ ] Create app
       - [ ] Add information to gadgetbridge
-  - [ ] Kasa app
-    - [ ] Fully document protocols
-    - [ ] Make it work offline?
-    - [ ] Remove phone home ability
   - [x] ThinQ app
     - [x] Figure out how API that turns TV on/off
     - [ ] Package cross-platform Python package for doing LECCP/WoL setup and functions
@@ -228,16 +226,12 @@
     - [ ] pyznca package, private for now (plan is made)
   - [ ] Okta Verify
     - [ ] Fully document protocols (preliminary)
-  - [ ] SHIELD TV
-    - [ ] Fully document protocols (preliminary)
   - [x] Tone Sphere
     - [x] Fully document protocols (preliminary)
     - [x] Save all assets that get downloaded on launch
     - [x] Document all data structures
     - [x] Game unpacker
     - [x] Save unlocker
-  - [ ] Tuya
-    - [ ] Fully document protocols (preliminary)
   - [ ] WeChat
     - [ ] Fully document protocols (preliminary)
   - [x] Rb Plus
@@ -245,8 +239,15 @@
     - [x] Create easy way to install all the .rb files
   - [ ] jubeat new version
     - [ ] Crack/dump latest version
-    - [ ] Figure out all URLs for downloads on first launch
+      - [ ] `jubeat` (shim) - fix Clutch
+      - [x] `UnityFramework`
+    - [x] Figure out all URLs for downloads on first launch
+    - [x] Save all assets
+    - [x] Decrypt/unpack all assets
     - [ ] Free DLC and unlock all songs
+    - [ ] Game unpacker/downloader script
+    - [ ] Server re-implementation
+      - [ ] Re-signed IPA with modified servers
 - [ ] battery_stat - finish and package
 - [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
@@ -257,7 +258,6 @@
   - Old fork uses a different method for CJK/NLS in Joliet file system. The latest version uses
     `libsiconv`/UTF.
   - Old fork has build system support for Cygwin/MSYS.
-- [ ] mpris-tweeter - redo in C++, post to other social networks, package, etc
 - [ ] quickpvr - finish and package, put into ports
 - [x] scenechange - maintenance
 - [ ] setpermsdaemon - redo in C++
