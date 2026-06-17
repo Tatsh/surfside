@@ -1,11 +1,11 @@
 # Ultra FOSS to-do list
 
 - [ ] all projects: use shared composite/reusable workflows
-- [ ] Remove i686 jobs
-  - [ ] freeband
-  - [ ] re3-installer
-  - [ ] winpbcopy
-  - [ ] winprefs
+- [x] Remove i686 jobs
+  - [x] freeband
+  - [x] re3-installer
+  - [x] winpbcopy
+  - [x] winprefs
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
   - [ ] Apple?
