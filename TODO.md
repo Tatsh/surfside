@@ -1,6 +1,11 @@
 # Ultra FOSS to-do list
 
 - [ ] all projects: use shared composite/reusable workflows
+- [ ] Remove i686 jobs
+  - [ ] freeband
+  - [ ] re3-installer
+  - [ ] winpbcopy
+  - [ ] winprefs
 - [ ] all projects producing binaries: code signing
   - [ ] Microsoft
   - [ ] Apple?
@@ -168,24 +173,79 @@
     - [x] Utility to do everything the app does including starting the car
   - [x] DiskImages.framework / hdiutil
     - [x] Figure out the exact C code necessary to mount/unmount a DMG
-    - [ ] Make library
+    - [x] Make library
   - [ ] Top Gear Rally N64/PC
     - [ ] Matching decompilation project for N64 ROM
     - [ ] Port PC version to Vulkan, matching?
     - [ ] Use N64 textures in the PC version so the PC version has Nintendo logo, etc
+    - [ ] Car models at starting line including ones that are not normally used like Beachball
+          and Milk Truck
+      - [ ] Make them move with rail system
   - [ ] noclip additions
     - [ ] Interstate 76, 82
     - [ ] Max Payne / Max Payne 2
     - [ ] The Sims 2, 3, 4 neighbourhoods
     - [ ] THPS 1 (N64 + PC)
+      - [ ] Warehouse
+      - [ ] School
     - [ ] THPS 2 (PC)
+      - [ ] Hangar
+      - [ ] School II
     - [ ] THPS 3 (PS2, Xbox, PC)
+      - [ ] Canada
+      - [ ] Airport
       - [ ] Include other versions to get different ad textures
-    - [ ] Amplitude, FreQuency
-    - [ ] Amplitude (PS4)
+    - [ ] Amplitude
+      - [ ] Animated intro screen
+      - [ ] Level select screen
+      - [ ] Song levels with videos, etc such as 'Cool Baby' and 'The Rock Show'
+    - [ ] FreQuency
+      - [ ] Animated intro screen
+      - [ ] Example song level
+    - [ ] Amplitude (PS4) example song level
     - [ ] Extreme-G / 2
-    - [ ] Monopoly (Xbox 360)
+    - [ ] Monopoly (2004, Xbox 360)
+      - [x] Unpack BIG file
+      - [x] Unpack .rpk files
+      - [x] Decode formats
+        - [x] anim -> JSON
+        - [x] bin -> JSON/text (various types)
+        - [x] butt -> plain text
+        - [x] fntx -> png
+        - [x] hybr -> plain text
+        - [x] int -> plain text
+        - [x] mixr -> JSON
+        - [x] npm7 -> JSON/obj/mtl/PNG preview
+        - [x] pamc -> JSON
+        - [x] sku -> plain text
+        - [x] vanb -> JSON
+        - [x] vp6 -> readable as-is
+        - [x] xmap -> png
+        - [x] Decode audio (.mus, .sdt)
+      - [ ] Extractor that takes ISO or directory and unpacks everything to smallest units and
+            converts to common formats or JSON.
+      - [ ] Scenes in noclip
+        - [ ] Classic
+        - [ ] Future
+        - [ ] Cardboard
+        - [ ] Cheese
+        - [ ] Deco
+        - [ ] Ice
+        - [ ] Jungle
+        - [ ] Sweet
+        - [ ] Worldwide
+      - [ ] Mr Monopoly at corner of Go in waiting animation/pose
+      - [ ] Dice on the board
+      - [ ] 4 game pieces, Houses and hotels, full property ownership markers, in random places on
+            load
+      - [ ] Jail model on the Jail spot
     - [ ] Incoming
+      - [ ] Kenya
+      - [ ] Arctic
+      - [ ] North Atlantic Ocean
+      - [ ] California
+      - [ ] Moon
+      - [ ] Planet in Crab Nebula
     - [ ] C&C Renegade
     - [ ] Top Gear Rally
       - [ ] Menu screen models (arcade machine, memory card, etc) rotating
@@ -238,16 +298,18 @@
     - [x] bfcodec: make it generate mulist (mulist may be all that is necessary now)
     - [x] Create easy way to install all the .rb files
   - [ ] jubeat new version
-    - [ ] Crack/dump latest version
-      - [ ] `jubeat` (shim) - fix Clutch
+    - [x] Crack/dump latest version
+      - [x] `jubeat` (shim)
       - [x] `UnityFramework`
     - [x] Figure out all URLs for downloads on first launch
     - [x] Save all assets
+    - [ ] Save all on-demand assets especially fumen files
     - [x] Decrypt/unpack all assets
-    - [ ] Free DLC and unlock all songs
-    - [ ] Game unpacker/downloader script
+    - [x] Game unpacker/downloader script
     - [ ] Server re-implementation
-      - [ ] Re-signed IPA with modified servers
+      - [ ] Make all songs and difficulties unlocked
+    - [ ] Re-signed IPA with modified servers
+    - [ ] Re-signed APK with modified servers
 - [ ] battery_stat - finish and package
 - [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
@@ -262,8 +324,8 @@
 - [x] scenechange - maintenance
 - [ ] setpermsdaemon - redo in C++
 - [ ] sims3-tools - extract Sims3Pack files so the .net app s3pi is not required
-- [ ] tccx - reverse engineer with GhidraMCP
+- [x] tccx - reverse engineer with GhidraMCP
   - Cannot write own entries without disabling SIP or having a jailbreak.
   - [x] Rename and document all `FUN_`\* functions
-  - [ ] Complete write-up
+  - [x] Complete write-up
 - [ ] tnfoview - update to Qt 6, clean up, render lines properly, get into stores
