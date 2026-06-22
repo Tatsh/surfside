@@ -181,81 +181,124 @@
     - [ ] Car models at starting line including ones that are not normally used like Beachball
           and Milk Truck
       - [ ] Make them move with rail system
-  - [ ] noclip additions
-    - [ ] Interstate 76, 82
-    - [ ] Max Payne / Max Payne 2
-    - [ ] The Sims 2, 3, 4 neighbourhoods
-    - [ ] THPS 1 (N64 + PC)
-      - [ ] Warehouse
-      - [ ] School
-    - [ ] THPS 2 (PC)
-      - [ ] Hangar
-      - [ ] School II
-    - [ ] THPS 3 (PS2, Xbox, PC)
-      - [ ] Canada
-      - [ ] Airport
-      - [ ] Include other versions to get different ad textures
-    - [ ] Amplitude
-      - [ ] Animated intro screen
-      - [ ] Level select screen
+  - [ ] Amplitude
+    - [ ] Ghidra
+      - [x] Rename and document all FUN\_\* functions
+      - [ ] Fix all params (pThis, int p[A-Z])
+      - [ ] Rename and document all globals (DAT\_\*)
+      - [ ] Figure out all structures including all vtables
+      - [x] Add classes and namespaces
+      - [ ] Add tags to all functions
+    - [ ] Game unpacker
+    - [ ] noclip
+      - [ ] Animated intro/level select/etc screen (all sections in one) with the portals the camera
+            flies through
       - [ ] Song levels with videos, etc such as 'Cool Baby' and 'The Rock Show'
-    - [ ] FreQuency
+  - [ ] FreQuency
+    - [ ] Ghidra
+      - [ ] Rename and document all FUN\_\* functions
+      - [ ] Fix all params (pThis, int p[A-Z])
+      - [ ] Rename and document all globals (DAT\_\*)
+      - [ ] Figure out all structures including all vtables
+      - [ ] Add classes and namespaces
+      - [ ] Add tags to all functions
+    - [ ] Game unpacker
+    - [ ] noclip
       - [ ] Animated intro screen
       - [ ] Example song level
-    - [ ] Amplitude (PS4) example song level
-    - [ ] Extreme-G / 2
-    - [ ] Monopoly (2004, Xbox 360)
-      - [x] Unpack BIG file
-      - [x] Unpack .rpk files
-      - [x] Decode formats
-        - [x] anim -> JSON
-        - [x] bin -> JSON/text (various types)
-        - [x] butt -> plain text
-        - [x] fntx -> png
-        - [x] hybr -> plain text
-        - [x] int -> plain text
-        - [x] mixr -> JSON
-        - [x] npm7 -> JSON/obj/mtl/PNG preview
-        - [x] pamc -> JSON
-        - [x] sku -> plain text
-        - [x] vanb -> JSON
-        - [x] vp6 -> readable as-is
-        - [x] xmap -> png
-        - [x] Decode audio (.mus, .sdt)
-      - [ ] Extractor that takes ISO or directory and unpacks everything to smallest units and
-            converts to common formats or JSON.
-      - [ ] Scenes in noclip
-        - [ ] Classic
-        - [ ] Future
-        - [ ] Cardboard
-        - [ ] Cheese
-        - [ ] Deco
-        - [ ] Ice
-        - [ ] Jungle
-        - [ ] Sweet
-        - [ ] Worldwide
-      - [ ] Mr Monopoly at corner of Go in waiting animation/pose
-      - [ ] Dice on the board
-      - [ ] 4 game pieces, Houses and hotels, full property ownership markers, in random places on
-            load
-      - [ ] Jail model on the Jail spot
-    - [ ] Incoming
+  - [ ] Monopoly (2004, Xbox 360, PS3)
+    - [x] Unpack BIG file
+    - [x] Unpack .rpk files
+    - [x] Decode formats
+      - [x] anim -> JSON
+      - [x] bin -> JSON/text (various types)
+      - [x] butt -> plain text
+      - [x] fntx -> png
+      - [x] hybr -> plain text
+      - [x] int -> plain text
+      - [x] mixr -> JSON
+      - [x] npm7 -> JSON/obj/mtl/PNG preview
+      - [x] pamc -> JSON
+      - [x] sku -> plain text
+      - [x] vanb -> JSON
+      - [x] vp6 -> readable as-is
+      - [x] xmap -> png
+      - [x] Decode audio (.mus, .sdt)
+    - [ ] Extractor that takes ISO or directory and unpacks everything to smallest units and
+          converts to common formats or JSON.
+      - [ ] PS2
+      - [ ] PS3
+      - [ ] Wii
+      - [ ] Xbox 360
+  - [ ] noclip
+    - [ ] Classic
+    - [ ] Future
+    - [ ] Cardboard
+    - [ ] Cheese
+    - [ ] Deco
+    - [ ] Ice
+    - [ ] Jungle
+    - [ ] Sweet
+    - [ ] Worldwide
+    - [ ] Mr Monopoly at corner of Go in waiting animation/pose
+    - [ ] Dice on the board
+    - [ ] 4 game pieces, Houses and hotels, full property ownership markers, in random places on
+          load
+    - [ ] Jail model on the Jail spot
+  - [ ] Incoming
+    - [ ] Game extractor for all versions
+      - [ ] PC
+      - [ ] Dreamcast
+    - [ ] Ghidra
+      - [ ] Rename and document all FUN\_\* functions
+      - [ ] Fix all params (pThis, int p[A-Z])
+      - [ ] Rename and document all globals (DAT\_\*)
+      - [ ] Figure out all structures including all vtables
+      - [ ] Add classes and namespaces
+      - [ ] Add tags to all functions
+    - [ ] noclip
       - [ ] Kenya
       - [ ] Arctic
       - [ ] North Atlantic Ocean
       - [ ] California
       - [ ] Moon
       - [ ] Planet in Crab Nebula
-    - [ ] C&C Renegade
-    - [ ] Top Gear Rally
+  - [ ] Top Gear Rally
+    - [ ] Ghidra
+      - [ ] Game extractor
+        - [ ] PC
+        - [ ] N64
+      - [ ] PC
+        - [ ] Rename and document all FUN\_\* functions
+        - [ ] Fix all params (pThis, int p[A-Z])
+        - [ ] Rename and document all globals (DAT\_\*)
+        - [ ] Figure out all structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all functions
+      - [ ] N64
+        - [ ] Rename and document all FUN\_\* functions
+        - [ ] Fix all params (pThis, int p[A-Z])
+        - [ ] Rename and document all globals (DAT\_\*)
+        - [ ] Figure out all structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all functions
+    - [ ] noclip
       - [ ] Menu screen models (arcade machine, memory card, etc) rotating
       - [ ] Car models
       - [ ] PC textures with toggle option
+
+  - [ ] Ghidra
+    - [ ] Rename and document all FUN\_\* functions
+    - [ ] Fix all params (pThis, int p[A-Z])
+    - [ ] Rename and document all globals (DAT\_\*)
+    - [ ] Figure out all structures including all vtables
+    - [ ] Add classes and namespaces
+    - [ ] Add tags to all functions
+  - [ ] noclip: all levels
   - [ ] Sleep Number bed
-    - [ ] Fully document protocols
-    - [ ] Remove phone home ability
-    - [ ] Make it work offline
+    - [ ] Make it work offline (hardware modification + other)
     - [ ] Document Bluetooth API
+      - [ ] Add information to gadgetbridge
   - [ ] iHealth App
     - [ ] Fully document protocols
     - [x] Document Bluetooth API for pulse oximeters and blood pressure monitors
@@ -267,6 +310,7 @@
     - [ ] Package cross-platform Python package for doing LECCP/WoL setup and functions
     - [ ] Add wake-on-lan support to Home Assistant LG plugin
     - [ ] Add LECCP support to Home Assistant LG plugin
+      - [ ] Add information to gadgetbridge
   - [ ] LINE (desktop)
     - [ ] Document protocols
       - [ ] Sign in (QR code)
@@ -310,6 +354,95 @@
       - [ ] Make all songs and difficulties unlocked
     - [ ] Re-signed IPA with modified servers
     - [ ] Re-signed APK with modified servers
+  - [ ] noclip additions
+    - [ ] Extreme-G / 2
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+    - [ ] Interstate 76
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all renamed functions
+    - [ ] Interstate 82
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all renamed functions
+    - [ ] Max Payne
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all renamed functions
+    - [ ] Max Payne 2
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all renamed functions
+    - [ ] THPS 1 (N64, PS1) with texture toggle?
+      - [ ] Extract textures
+        - [ ] N64
+        - [ ] PS1
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+      - [ ] Warehouse
+      - [ ] School
+    - [ ] THPS 2 (PC, PS1, N64) with texture toggle?
+      - [ ] Extract textures
+        - [ ] PC
+        - [ ] PS1
+        - [ ] N64
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+      - [ ] Hangar
+      - [ ] School II
+    - [ ] THPS 3 (PS2, Xbox, PC, N64, PS1) with texture toggle?
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all renamed functions
+      - [ ] Airport
+      - [ ] Canada
+    - [ ] Amplitude (PS4) example song level?
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all renamed functions
+    - [ ] C&C Renegade
+      - [ ] Ghidra
+        - [ ] Rename and document all FUN\_\* functions related to graphics handling
+        - [ ] Fix all params (pThis, int p[A-Z]) on renamed functions
+        - [ ] Rename and document all related globals (DAT\_\*)
+        - [ ] Figure out all related structures including all vtables
+        - [ ] Add classes and namespaces
+        - [ ] Add tags to all renamed functions
+
 - [ ] battery_stat - finish and package
 - [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store

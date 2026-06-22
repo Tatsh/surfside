@@ -37,6 +37,7 @@ debugpy
 docstrings
 doctree
 doctrees
+dreamcast
 dsee
 dunder
 ebuilds
@@ -182,6 +183,7 @@ vendored
 venv
 vers
 virtualenv
+vtables
 wakatime
 winpbcopy
 winprefs
