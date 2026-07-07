@@ -120,7 +120,7 @@
 - [ ] tat.sh: set up automatic gmail archiving
 - [ ] Home devops
   - [ ] [Restore Wireguard functionality](https://github.com/Tatsh/me/issues/17)
-  - [ ] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
+  - [x] [Make routing work when internet goes down](https://github.com/Tatsh/me/issues/20)
 - [ ] Create dead simple PDF viewer for Android
 - [ ] Reverse engineering
   - [ ] Sony headphones app
@@ -286,15 +286,6 @@
       - [ ] Menu screen models (arcade machine, memory card, etc) rotating
       - [ ] Car models
       - [ ] PC textures with toggle option
-
-  - [ ] Ghidra
-    - [ ] Rename and document all FUN\_\* functions
-    - [ ] Fix all params (pThis, int p[A-Z])
-    - [ ] Rename and document all globals (DAT\_\*)
-    - [ ] Figure out all structures including all vtables
-    - [ ] Add classes and namespaces
-    - [ ] Add tags to all functions
-  - [ ] noclip: all levels
   - [ ] Sleep Number bed
     - [ ] Make it work offline (hardware modification + other)
     - [ ] Document Bluetooth API
@@ -442,7 +433,6 @@
         - [ ] Figure out all related structures including all vtables
         - [ ] Add classes and namespaces
         - [ ] Add tags to all renamed functions
-
 - [ ] battery_stat - finish and package
 - [x] itunesnp - convert to JXA, release on npm
 - [ ] kwin-lock-window-placement - update for Plasma 6, update readme, release on NPM and the KDE store
@@ -461,4 +451,4 @@
   - Cannot write own entries without disabling SIP or having a jailbreak.
   - [x] Rename and document all `FUN_`\* functions
   - [x] Complete write-up
-- [ ] tnfoview - update to Qt 6, clean up, render lines properly, get into stores
+- [x] tnfoview - update to Qt 6, clean up, render lines properly, new release

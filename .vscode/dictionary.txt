@@ -64,6 +64,7 @@ gendisc
 genindex
 ghidra
 globaltoc
+handoff
 hoverxref
 htmlcov
 hwview
@@ -90,6 +91,7 @@ libipa
 libjsonnet
 libsiconv
 libsonnet
+libtether
 linters
 livecheck
 macprefs
@@ -161,6 +163,7 @@ softprops
 soupsieve
 sphinxcontrib
 starrers
+statusline
 tatsh
 tccx
 testpaths
