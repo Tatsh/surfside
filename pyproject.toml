@@ -52,7 +52,7 @@ dependencies = [
   "niquests>=3.20.0",
   "platformdirs>=4.10.0",
   "tomlkit>=0.14.0",
-  "typing-extensions>=4.15.0",
+  "typing-extensions>=4.16.0",
 ]
 description = "Command line tool to generate a table of project statuses."
 keywords = ["command line", "project management", "productivity", "todo", "task"]
