@@ -115,7 +115,6 @@ niquests
 noclip
 norecursedirs
 notarytool
-npmjs
 nsis
 numpy
 onefile
@@ -128,6 +127,7 @@ platformdirs
 plistlib
 popleft
 pppps
+preapproved
 preemptively
 prodvers
 pycache
@@ -159,7 +159,6 @@ shellcheck
 shellformat
 signtool
 snapcraft
-softprops
 soupsieve
 sphinxcontrib
 starrers
@@ -179,6 +178,8 @@ tostring
 tryfirst
 ubyte
 udvare
+undraft
+undrafted
 unlocker
 vanb
 vcrtool
@@ -188,12 +189,15 @@ vers
 virtualenv
 vtables
 wakatime
+winget
 winpbcopy
 winprefs
 wiswa
 wiswa's
+worktree
 xcrun
 xirvik
 yapf
 yapfignore
 yarnrc
+zizmor

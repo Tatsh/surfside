@@ -100,17 +100,17 @@ class Provider(ABC):
     @property
     @abstractmethod
     def provider_type(self) -> ProviderType:
-        """Return the provider type identifier."""
+        """The provider type identifier."""
 
     @property
     @abstractmethod
     def web_base_url(self) -> str:
-        """Return the base URL for human-facing links."""
+        """The base URL for human-facing links."""
 
     @property
     @abstractmethod
     def api_base_url(self) -> str:
-        """Return the base URL for API calls."""
+        """The base URL for API calls."""
 
     @abstractmethod
     def iter_repos(self) -> AsyncIterator[Repo]:
@@ -341,13 +341,13 @@ class GitHubProvider(Provider):
     @property
     @override
     def provider_type(self) -> ProviderType:
-        """Return ``'github'`` or ``'github-enterprise'``."""
+        """``'github'`` or ``'github-enterprise'``."""
         return 'github-enterprise' if self._config.base_url else 'github'
 
     @property
     @override
     def web_base_url(self) -> str:
-        """Return the web base URL for this GitHub instance."""
+        """The web base URL for this GitHub instance."""
         if self._config.base_url:
             return self._config.base_url.removesuffix('/api/v3').rstrip('/')
         return 'https://github.com'
@@ -355,7 +355,7 @@ class GitHubProvider(Provider):
     @property
     @override
     def api_base_url(self) -> str:
-        """Return the API base URL for this GitHub instance."""
+        """The API base URL for this GitHub instance."""
         if self._config.base_url:
             url = self._config.base_url.rstrip('/')
             return url if url.endswith('/api/v3') else f'{url}/api/v3'
@@ -647,19 +647,19 @@ class GitLabProvider(Provider):
     @property
     @override
     def provider_type(self) -> ProviderType:
-        """Return ``'gitlab'``."""
+        """``'gitlab'``."""
         return 'gitlab'
 
     @property
     @override
     def web_base_url(self) -> str:
-        """Return the web base URL for this GitLab instance."""
+        """The web base URL for this GitLab instance."""
         return (self._config.base_url or 'https://gitlab.com').rstrip('/')
 
     @property
     @override
     def api_base_url(self) -> str:
-        """Return the v4 API base URL for this GitLab instance."""
+        """The v4 API base URL for this GitLab instance."""
         return f'{self.web_base_url}/api/v4'
 
     @override

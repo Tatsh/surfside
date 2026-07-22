@@ -84,7 +84,7 @@ class UltraTodoConfig:
     """Maximum number of in-flight HTTP requests at any time."""
 
 
-@dataclass
+@dataclass  # ruff:ignore[too-many-public-methods]
 class Project:
     """Project data class."""
 
@@ -131,18 +131,18 @@ class Project:
     """Number of open pull (or merge) requests."""
     @property
     def last_updated(self) -> str:
-        """Get the last updated date."""
+        """The last updated date."""
         return self.repo['pushed_at']
 
     @property
     def default_branch(self) -> str:
-        """Get the default branch."""
+        """The default branch."""
         return self.repo['default_branch']
 
     @property
     def open_issues(self) -> int:
         """
-        Get the number of open issues, excluding pull requests.
+        The number of open issues, excluding pull requests.
 
         Returns
         -------
@@ -170,57 +170,57 @@ class Project:
 
     @property
     def size(self) -> int:
-        """Get the size of the repository."""
+        """The size of the repository."""
         return self.repo['size']
 
     @property
     def stars(self) -> int:
-        """Get the number of stars."""
+        """The number of stars."""
         return self.repo['stargazers_count']
 
     @property
     def forks(self) -> int:
-        """Get the number of forks."""
+        """The number of forks."""
         return self.repo['forks_count']
 
     @property
     def watchers(self) -> int:
-        """Get the number of watchers."""
+        """The number of watchers."""
         return self.repo['watchers_count']
 
     @property
     def license(self) -> str:
-        """Get the license."""
+        """The license."""
         return (self.repo['license'] or {}).get('spdx_id', 'unknown')
 
     @property
     def tags_url(self) -> str:
-        """Get the tags URL."""
+        """The tags URL."""
         return self.repo['tags_url']
 
     @property
     def contents_url(self) -> str:
-        """Get the contents URL."""
+        """The contents URL."""
         return self.repo['contents_url'].replace('/{+path}', '')
 
     @property
     def html_url(self) -> str:
-        """Get the HTML URL."""
+        """The HTML URL."""
         return self.repo['html_url']
 
     @property
     def owner_login(self) -> str:
-        """Get the owner name."""
+        """The owner name."""
         return self.repo['owner']['login']
 
     @property
     def provider_type(self) -> str:
-        """Get the provider type."""
+        """The provider type."""
         return self.repo['provider_type']
 
     @property
     def covered_percent(self) -> int | None:
-        """Get the covered percent from coveralls data."""
+        """The covered percent from coveralls data."""
         if self.coveralls:
             return self.coveralls.get('covered_percent')
         return None
@@ -231,7 +231,7 @@ class Project:
 
     @property
     def qa_badge_uri(self) -> str:
-        """Get the QA badge URI."""
+        """The QA badge URI."""
         if not self.has_qa_yml:
             return ''
         if self.repo['provider_type'] == 'gitlab':
@@ -240,7 +240,7 @@ class Project:
 
     @property
     def qa_badge_markdown(self) -> str:
-        """Get the QA badge markdown."""
+        """The QA badge markdown."""
         if not self.has_qa_yml:
             return ''
         if self.repo['provider_type'] == 'gitlab':
@@ -249,7 +249,7 @@ class Project:
 
     @property
     def tests_badge_uri(self) -> str:
-        """Get the tests badge URI."""
+        """The tests badge URI."""
         if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
             return ''
         if self.repo['provider_type'] == 'gitlab':
@@ -258,7 +258,7 @@ class Project:
 
     @property
     def tests_badge_markdown(self) -> str:
-        """Get the tests badge markdown."""
+        """The tests badge markdown."""
         if not self.tests_in_ci:
             return ''
         if self.name in self.config.tests_exceptions or project_is_stubs_only(self.repo, self.name):
@@ -281,7 +281,7 @@ class Project:
 
     @property
     def coverage_badge_markdown(self) -> str:
-        """Get the coverage badge markdown."""
+        """The coverage badge markdown."""
         if not self.coveralls:
             return ''
         if (self.name in self.config.tests_exceptions
@@ -298,7 +298,7 @@ class Project:
 
     @property
     def rtd_badge_markdown(self) -> str:
-        """Get the ReadTheDocs badge markdown."""
+        """The ReadTheDocs badge markdown."""
         if not self.is_python or project_is_stubs_only(self.repo, self.name):
             u = self._badge_username
             return self.config.github_pages_badge_template % {
@@ -318,7 +318,7 @@ class Project:
 
     @property
     def latest_release_tag(self) -> str | None:
-        """Get the latest version-style tag (matching ``^v[0-9]``) or ``None``."""
+        """The latest version-style tag (matching ``^v[0-9]``) or ``None``."""
         for t in self.tags:
             if _VERSION_TAG_RE.match(t.get('name', '')):
                 return t['name']
@@ -327,7 +327,7 @@ class Project:
     @property
     def latest_release_display(self) -> str:
         """
-        Get the latest version-style tag as a Markdown link, or ``n/a``.
+        The latest version-style tag as a Markdown link, or ``n/a``.
 
         The link points to the provider release page when a release exists for the tag, or to
         the tag page otherwise.
@@ -352,7 +352,7 @@ class Project:
     @property
     def open_issues_display(self) -> str:
         """
-        Get the open-issue count as a Markdown link to the issues page.
+        The open-issue count as a Markdown link to the issues page.
 
         Returns ``n/a`` when issues are disabled on the repository, ``0`` when issues are
         enabled but none are open, and a Markdown link otherwise.
@@ -373,7 +373,7 @@ class Project:
     @property
     def open_pull_requests_display(self) -> str:
         """
-        Get the open pull request count as a Markdown link to the pulls/merge requests page.
+        The open pull request count as a Markdown link to the pulls/merge requests page.
 
         Returns
         -------
@@ -390,7 +390,7 @@ class Project:
     @property
     def forks_display(self) -> str:
         """
-        Get the fork count as a Markdown link to the forks page.
+        The fork count as a Markdown link to the forks page.
 
         The count is rendered as a plain string when the fork count is zero, since the forks
         page is uninformative without any forks.
@@ -409,7 +409,7 @@ class Project:
     @property
     def stars_watchers_display(self) -> str:
         """
-        Get the watchers count as a Markdown link to the stargazers page.
+        The watchers count as a Markdown link to the stargazers page.
 
         The count is rendered as a plain string when the watcher count is zero, since the
         stargazers page is uninformative without any stargazers. GitLab calls the equivalent
@@ -429,7 +429,7 @@ class Project:
     @property
     def commits_since_display(self) -> str:
         """
-        Get the commits-since count as a Markdown link to the provider compare page.
+        The commits-since count as a Markdown link to the provider compare page.
 
         Returns
         -------

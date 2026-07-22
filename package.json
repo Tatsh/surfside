@@ -1,4 +1,9 @@
 {
+  "_wiswa": {
+    "commandLine": "wiswa -d",
+    "lastRun": "2026-07-22T03:24:52Z",
+    "version": "d793b2a"
+  },
   "contributors": ["Andrew Udvare <audvare@gmail.com>"],
   "cspell": {
     "cache": {
@@ -70,7 +75,7 @@
     "showFound": true
   },
   "name": "ultra-todo",
-  "packageManager": "yarn@4.14.1",
+  "packageManager": "yarn@4.17.1",
   "prettier": {
     "endOfLine": "lf",
     "iniSpaceAroundEquals": true,
@@ -96,7 +101,7 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git@github.com:Tatsh/ultra-todo.git"
+    "url": "git+https://github.com/Tatsh/ultra-todo.git"
   },
   "scripts": {
     "check-formatting": "prettier --check . && uv run yapf --diff --parallel --recursive . && markdownlint-cli2 --config package.json --configPointer /markdownlint-cli2",
