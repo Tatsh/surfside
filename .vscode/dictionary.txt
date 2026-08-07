@@ -92,6 +92,7 @@ netrc
 niquests
 norecursedirs
 notarytool
+nullglob
 numpy
 onefile
 oneline
@@ -131,6 +132,7 @@ sdist
 setattr
 shellcheck
 shellformat
+shopt
 signtool
 snapcraft
 soupsieve

@@ -3,6 +3,11 @@ jobs:
     env:
       WINDOWS_SIGNING_CERT: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
       APPLE_SIGNING_CERT: ${{ secrets.APPLE_SIGNING_CERTIFICATE }}
+    permissions:
+      actions: 'write'
+      attestations: 'write'
+      contents: 'read'
+      id-token: 'write'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -18,6 +23,11 @@ jobs:
         uses: 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
         with:
           python-version: '3.13'
+      - if: runner.os == 'Windows'
+        name: 'Shorten uv cache path'
+        run: |
+          Add-Content -Path $env:GITHUB_ENV -Value 'UV_CACHE_DIR=C:\uv'
+        shell: 'pwsh'
       - name: 'Install dependencies (uv)'
         run: |
           uv sync
@@ -196,13 +206,6 @@ jobs:
           New-Item -ItemType Directory -Name _out
           Compress-Archive -Path $env:DIST_PATH -DestinationPath "_out/ultra-todo-$env:REF_NAME-$env:SUFFIX.zip"
         shell: pwsh
-      - if: github.ref_type == 'tag'
-        name: Create or update draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" --draft --notes '' _out/*.zip ||
-            gh release upload "$GITHUB_REF_NAME" _out/*.zip --clobber
     strategy:
       matrix:
         include:
@@ -215,6 +218,38 @@ jobs:
           - os: 'windows-latest'
             dist_path: 'dist/*.exe'
             suffix: 'win-x86_64'
+  release-assets:
+    concurrency:
+      group: release-assets-${{ github.ref }}
+      queue: max
+    if: github.ref_type == 'tag'
+    needs:
+      - 'build'
+    permissions:
+      contents: 'write'
+    runs-on: 'ubuntu-latest'
+    steps:
+      - name: 'Download build artifacts'
+        uses: 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        with:
+          merge-multiple: true
+          path: '_release_assets'
+          pattern: ultra-todo-binaries-*
+      - name: 'Create or update draft release'
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        shell: 'bash'
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --draft --notes ''
+          shopt -s nullglob
+          assets=(_release_assets/*)
+          if [ -z "${assets[0]-}" ]; then
+            echo 'No build artifacts to attach.'
+            exit 0
+          fi
+          gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
 name: 'PyInstaller'
 'on':
   push:
@@ -228,8 +263,4 @@ name: 'PyInstaller'
       - 'poetry.lock'
     tags:
       - 'v*.*.*'
-permissions:
-  actions: 'write'
-  attestations: 'write'
-  contents: 'write'
-  id-token: 'write'
+permissions: {}
