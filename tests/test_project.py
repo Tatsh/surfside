@@ -1,9 +1,10 @@
 """Tests for ultra_todo.project."""
 from __future__ import annotations
 
+import pytest
+
 from conftest import make_repo
 from ultra_todo.dataclasses import project_is_stubs_only
-import pytest
 
 
 @pytest.mark.parametrize(('name', 'project_type', 'expected'), [('my-types', 'python', True),

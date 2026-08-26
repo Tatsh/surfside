@@ -14,8 +14,9 @@ from ultra_todo.utils.session import (
 )
 
 if TYPE_CHECKING:
-    from conftest import NiquestsMocker
     from pytest_mock import MockerFixture
+
+    from conftest import NiquestsMocker
 
 
 def _sleep_durations(mock: AsyncMock) -> list[float]:

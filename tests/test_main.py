@@ -4,8 +4,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
 
-from ultra_todo.main import main
 import pytest
+
+from ultra_todo.main import main
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
 
     from click.testing import CliRunner
     from pytest_mock import MockerFixture
+
     from ultra_todo.dataclasses import Project
 
 

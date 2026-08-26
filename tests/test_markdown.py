@@ -1,6 +1,8 @@
 """Tests for ultra_todo.markdown."""
 from __future__ import annotations
 
+import pytest
+
 from conftest import make_repo
 from ultra_todo.dataclasses import Project, UltraTodoConfig
 from ultra_todo.markdown import (
@@ -9,7 +11,6 @@ from ultra_todo.markdown import (
     github_pages_status_markdown,
     markdown_or_x,
 )
-import pytest
 
 
 class TestCheckOrX:

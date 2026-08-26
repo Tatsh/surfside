@@ -206,6 +206,18 @@ jobs:
           New-Item -ItemType Directory -Name _out
           Compress-Archive -Path $env:DIST_PATH -DestinationPath "_out/ultra-todo-$env:REF_NAME-$env:SUFFIX.zip"
         shell: pwsh
+      # The archives, not the binaries, are what a release carries. Every matrix job builds a
+      # binary under the same name, so uploading those directly would collide once merged and
+      # silently drop every architecture but the last. An archive carries the version and the
+      # architecture in its own name, and keeps the executable bit and any notarisation that a
+      # bare release asset would lose.
+      - if: github.ref_type == 'tag'
+        name: 'Upload release archives'
+        uses: 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        with:
+          if-no-files-found: error
+          name: ultra-todo-release-${{ matrix.suffix }}
+          path: '_out/*.zip'
     strategy:
       matrix:
         include:
@@ -234,7 +246,7 @@ jobs:
         with:
           merge-multiple: true
           path: '_release_assets'
-          pattern: ultra-todo-binaries-*
+          pattern: ultra-todo-release-*
       - name: 'Create or update draft release'
         env:
           GH_REPO: ${{ github.repository }}

@@ -7,8 +7,9 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 import re
 
-from conftest import make_repo
 from typing_extensions import override
+
+from conftest import make_repo
 from ultra_todo.dataclasses import Project, UltraTodoConfig
 from ultra_todo.providers import GitHubProvider, Provider
 from ultra_todo.typing import FailingWorkflow

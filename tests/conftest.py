@@ -9,14 +9,16 @@ from click.testing import CliRunner
 from niquests_cache import AsyncCachedSession
 from niquests_mock import MockRouter
 from niquests_mock.router import build_response
-from ultra_todo.dataclasses import Project, UltraTodoConfig
 import pytest
+
+from ultra_todo.dataclasses import Project, UltraTodoConfig
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from niquests import Response
     from niquests.models import PreparedRequest
+
     from ultra_todo.typing import Repo
 
 if os.getenv('_PYTEST_RAISE', '0') != '0':  # pragma no cover
