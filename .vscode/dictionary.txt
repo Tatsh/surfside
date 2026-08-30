@@ -1,3 +1,4 @@
+Ångström
 anyio
 appauthor
 appdir
@@ -100,7 +101,6 @@ pavelzw
 pipx
 platformdirs
 plistlib
-popleft
 pppps
 preapproved
 preemptively
@@ -118,6 +118,7 @@ pypi
 pyproject
 pytest
 pythonhosted
+rbpcharts
 regen
 resp
 ripcd
@@ -173,4 +174,3 @@ yapf
 yapfignore
 yarnrc
 zizmor
-Ångström
