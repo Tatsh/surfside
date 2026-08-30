@@ -4,11 +4,11 @@ requires = ["hatchling"]
 
 [dependency-groups]
 dev = [
-  "commitizen>=4.17.1",
+  "commitizen>=4.18.0",
   "cz-path>=0.0.7",
   "mypy>=2.3.1",
-  "ruff==0.16.4",
-  "ty>=0.0.73",
+  "ruff>=0.16.4",
+  "ty>=0.0.74",
   "yapf>=0.43.0",
 ]
 docs = [
