@@ -101,6 +101,7 @@ pavelzw
 pipx
 platformdirs
 plistlib
+popleft
 pppps
 preapproved
 preemptively
