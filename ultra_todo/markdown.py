@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 def check_or_x(
-        value: bool,  # noqa: FBT001
+        value: bool,  # ruff: ignore[boolean-type-hint-positional-argument]
         repo_name: str = '',
         na_exceptions: Container[str] | None = None) -> str:
     """

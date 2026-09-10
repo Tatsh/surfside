@@ -16,30 +16,31 @@ from ultra_todo.markdown import (
 class TestCheckOrX:
     @staticmethod
     @pytest.mark.parametrize(('value', 'expected'), [(True, ':white_check_mark:'), (False, ':x:')])
-    def test_basic(value: bool, expected: str) -> None:  # noqa: FBT001
-        assert check_or_x(value) == expected
+    def test_basic(*, value: bool, expected: str) -> None:
+        assert check_or_x(value=value) == expected
 
     @staticmethod
     def test_na_exceptions() -> None:
-        assert check_or_x(True, 'my-repo', {'my-repo'}) == 'n/a'  # noqa: FBT003
+        assert check_or_x(value=True, repo_name='my-repo', na_exceptions={'my-repo'}) == 'n/a'
 
     @staticmethod
     def test_na_exceptions_not_in_set() -> None:
-        assert check_or_x(True, 'other-repo', {'my-repo'}) == ':white_check_mark:'  # noqa: FBT003
+        assert check_or_x(value=True, repo_name='other-repo',
+                          na_exceptions={'my-repo'}) == ':white_check_mark:'
 
     @staticmethod
     def test_no_repo_name_ignores_exceptions() -> None:
-        assert check_or_x(False, na_exceptions={'my-repo'}) == ':x:'  # noqa: FBT003
+        assert check_or_x(value=False, na_exceptions={'my-repo'}) == ':x:'
 
 
 class TestMarkdownOrX:
     @staticmethod
     def test_truthy_returns_string() -> None:
-        assert markdown_or_x('badge-text', True) == 'badge-text'  # noqa: FBT003
+        assert markdown_or_x('badge-text', v=True) == 'badge-text'
 
     @staticmethod
     def test_falsy_returns_x() -> None:
-        assert markdown_or_x('badge-text', False) == ':x:'  # noqa: FBT003
+        assert markdown_or_x('badge-text', v=False) == ':x:'
 
     @staticmethod
     def test_empty_string_returns_x() -> None:

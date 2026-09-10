@@ -1,4 +1,3 @@
-Ångström
 anyio
 appauthor
 appdir
@@ -8,6 +7,7 @@ appname
 asyncio
 autodoc
 automodule
+autouse
 bascom
 bfcodec
 bincookie
@@ -89,11 +89,13 @@ mypy
 namedtuples
 netrc
 niquests
+noone
 noqa
 norecursedirs
 notarytool
 nullglob
 numpy
+numpydoc
 onefile
 oneline
 pathlib
@@ -101,7 +103,7 @@ pavelzw
 pipx
 platformdirs
 plistlib
-popleft
+popen
 pppps
 preapproved
 preemptively
@@ -119,7 +121,6 @@ pypi
 pyproject
 pytest
 pythonhosted
-rbpcharts
 regen
 resp
 ripcd
@@ -175,3 +176,4 @@ yapf
 yapfignore
 yarnrc
 zizmor
+Ångström

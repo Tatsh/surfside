@@ -12,7 +12,8 @@ from ultra_todo.dataclasses import project_is_stubs_only
                                                                 ('my-lib', 'python', False),
                                                                 ('my-types', 'typescript', False),
                                                                 ('my-stubs', 'other', False)])
-def test_project_is_stubs_only(name: str, project_type: str,
-                               expected: bool) -> None:  # noqa: FBT001
+def test_project_is_stubs_only(
+        name: str, project_type: str,
+        expected: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
     repo = make_repo(name=name, project_type=project_type)
     assert project_is_stubs_only(repo, name) is expected

@@ -347,8 +347,9 @@ class TestShouldSkipRepo:
 
 class TestUltraTodoInit:
     @staticmethod
-    def test_init_sets_sessions(config: UltraTodoConfig,
-                                requests_mock: NiquestsMocker) -> None:  # noqa: ARG004
+    def test_init_sets_sessions(
+            config: UltraTodoConfig,
+            requests_mock: NiquestsMocker) -> None:  # ruff: ignore[unused-static-method-argument]
         ut = UltraTodo('gh-token', 'rtd-token', config)
         assert ut.gh_session.headers['Authorization'] == 'token gh-token'
         assert ut.rtd_session.headers['Authorization'] == 'token rtd-token'

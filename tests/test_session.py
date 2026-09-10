@@ -280,7 +280,7 @@ async def test_readthedocs_session_rate_limit_waits(mocker: MockerFixture,
     mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
     mocker.patch('ultra_todo.utils.session.monotonic', side_effect=[0.0, 61.0])
     session = build_readthedocs_session(asyncio.Semaphore(1))
-    session._timestamps.extend([0.0] * 60)  # noqa: SLF001
+    session._timestamps.extend([0.0] * 60)  # ruff: ignore[private-member-access]
     requests_mock.get('https://readthedocs.org/api/v3/projects/x', status_code=HTTPStatus.OK)
     response = await session.get('https://readthedocs.org/api/v3/projects/x')
     assert response.status_code == HTTPStatus.OK

@@ -29,11 +29,12 @@ class _EmptyUltraTodo:
 
 
 def _setup_mocks(
-        mocker: MockerFixture,
-        tmp_path: Path,
-        *,
-        gh_token: str | None = 'gh-token',  # noqa: S107
-        rtd_token: str | None = 'rtd-token') -> Path:  # noqa: S107
+    mocker: MockerFixture,
+    tmp_path: Path,
+    *,
+    gh_token: str | None = 'gh-token',  # ruff: ignore[hardcoded-password-default]
+    rtd_token: str | None = 'rtd-token'  # ruff: ignore[hardcoded-password-default]
+) -> Path:
     config_dir = tmp_path / 'config'
     config_dir.mkdir()
     config_file = config_dir / 'config.toml'
@@ -161,10 +162,12 @@ def test_main_skips_formatters_when_yarn_missing(mocker: MockerFixture, runner: 
     mock_run.assert_not_called()
 
 
-def _setup_provider_config(tmp_path: Path,
-                           *,
-                           provider_type: str = 'github',
-                           token_service: str = 'gh-svc') -> Path:  # noqa: S107
+def _setup_provider_config(
+        tmp_path: Path,
+        *,
+        provider_type: str = 'github',
+        token_service: str = 'gh-svc'  # ruff: ignore[hardcoded-password-default]
+) -> Path:
     config_dir = tmp_path / 'config'
     config_dir.mkdir()
     config_file = config_dir / 'config.toml'

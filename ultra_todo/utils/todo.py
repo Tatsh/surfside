@@ -148,7 +148,9 @@ class UltraTodo:
         if providers is not None:
             self._providers = list(providers)
         else:
-            from ultra_todo.providers import GitHubProvider, ProviderConfig  # noqa: PLC0415
+            from ultra_todo.providers import (  # ruff: ignore[import-outside-top-level, unsorted-imports]
+                GitHubProvider, ProviderConfig,
+            )
 
             self._providers = [
                 GitHubProvider(
