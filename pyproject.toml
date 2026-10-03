@@ -4,12 +4,12 @@ requires = ["hatchling"]
 
 [dependency-groups]
 dev = [
-  "commitizen>=4.18.0",
+  "commitizen>=4.19.0",
   "cz-path>=0.0.7",
   "mypy>=2.3.1",
-  "ruff==0.16.8",
-  "ty>=0.0.78",
-  "yapf>=0.43.0",
+  "ruff==0.16.9",
+  "ty>=0.0.84",
+  "yapf>=0.43.0"
 ]
 docs = [
   "autodoc-pydantic>=2.2.0",
@@ -20,15 +20,15 @@ docs = [
   "sphinx-click>=6.2.0",
   "sphinx-datatables>=1.0.0",
   "sphinx-immaterial>=0.13.9",
-  "sphinx>=9.1.0; python_version >= \"3.13\"",
+  "sphinx>=9.1.0; python_version >= \"3.13\""
 ]
 tests = [
   "mock>=5.2.0",
-  "niquests-mock>=0.5.0",
+  "niquests-mock>=0.5.1",
   "pytest-asyncio>=1.4.0",
   "pytest-cov>=7.1.0",
   "pytest-mock>=3.15.1",
-  "pytest>=9.1.1",
+  "pytest>=9.1.1"
 ]
 
 [project]
@@ -41,18 +41,18 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
-  "Typing :: Typed",
+  "Typing :: Typed"
 ]
 dependencies = [
-  "anyio>=4.15.0",
+  "anyio>=4.15.1",
   "bascom>=0.2.0",
   "click>=8.5.0",
   "keyring>=25.7.0",
   "niquests-cache>=0.2.4",
-  "niquests>=3.21.1",
-  "platformdirs>=4.11.7",
+  "niquests>=3.21.2",
+  "platformdirs>=4.11.14",
   "tomlkit>=0.15.1",
-  "typing-extensions>=4.16.0",
+  "typing-extensions>=4.16.0"
 ]
 description = "Command line tool to generate a table of project statuses."
 keywords = ["command line", "project management", "productivity", "todo", "task"]
@@ -87,7 +87,7 @@ version_files = [
   "docs/index.rst",
   "man/ultra_todo.1",
   "package.json",
-  "ultra_todo/__init__.py",
+  "ultra_todo/__init__.py"
 ]
 version_provider = "pep621"
 
@@ -99,7 +99,7 @@ omit = [
   "tests/*/test_*.py",
   "tests/test_*.py",
   "ultra_todo/__main__.py",
-  "typing.py",
+  "typing.py"
 ]
 show_missing = true
 
@@ -111,7 +111,7 @@ omit = [
   "tests/*/test_*.py",
   "tests/test_*.py",
   "ultra_todo/__main__.py",
-  "typing.py",
+  "typing.py"
 ]
 
 [tool.doc8]
@@ -177,7 +177,7 @@ ignore = [
   "missing-trailing-comma",
   "multi-line-summary-first-line",
   "subprocess-without-shell-equals-true",
-  "suspicious-subprocess-import",
+  "suspicious-subprocess-import"
 ]
 preview = true
 

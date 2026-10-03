@@ -169,7 +169,6 @@ winpbcopy
 winprefs
 wiswa
 wiswa's
-worktree
 xcrun
 xirvik
 yapf
