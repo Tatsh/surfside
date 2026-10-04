@@ -59,6 +59,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `badge_exceptions` from `UltraTodoConfig`
 - `requests` runtime dependency, `requests-mock` test dependency, and `types-requests` dev
   dependency (superseded by `niquests` + `niquests-mock`)
+- Support for Python 3.10. Python 3.11 or later is now required.
 
 ### Fixed
 
