@@ -72,6 +72,7 @@ launchable
 lextudio
 libera
 libjsonnet
+librsvg
 libsonnet
 libtether
 linters
@@ -126,6 +127,7 @@ resp
 ripcd
 ripgreprc
 rstcheck
+rsvg
 satphone
 sbclaude
 scenechange
