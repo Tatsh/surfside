@@ -1,0 +1,101 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
+from typing import TYPE_CHECKING
+import io
+import sqlite3
+
+from alembic import command
+from alembic.script import ScriptDirectory
+from sqlalchemy import text
+
+from ultra_todo import migrations
+from ultra_todo.web.db import Database, alembic_config
+from ultra_todo.web.models import Event, Project
+
+if TYPE_CHECKING:
+    from pytest_mock import MockerFixture
+
+TABLES = [
+    'alembic_version', 'authchallenge', 'authsession', 'credential', 'event', 'project',
+    'projectsnapshot', 'user', 'workflow', 'workflowrun'
+]
+
+
+def table_names(path: Path) -> list[str]:
+    with sqlite3.connect(path) as connection:
+        rows = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+    connection.close()
+    return sorted(name for (name,) in rows)
+
+
+def test_alembic_config_points_at_bundled_migrations() -> None:
+    config = alembic_config('postgresql+asyncpg://user:p%40ss@host/db')
+    assert config.get_main_option('sqlalchemy.url') == 'postgresql+asyncpg://user:p%40ss@host/db'
+    script = ScriptDirectory.from_config(config)
+    assert Path(script.dir) == Path(migrations.__file__).parent
+    assert script.get_current_head() == '0001'
+
+
+async def test_database_upgrade_uses_shared_connection(tmp_path: Path) -> None:
+    path = tmp_path / 'shared.sqlite'
+    db = Database(f'sqlite+aiosqlite:///{path}')
+    await db.upgrade()
+    await db.dispose()
+    assert table_names(path) == TABLES
+
+
+def test_migrations_upgrade_and_downgrade(tmp_path: Path) -> None:
+    path = tmp_path / 'standalone.sqlite'
+    config = alembic_config(f'sqlite+aiosqlite:///{path}')
+    command.upgrade(config, 'head')
+    assert table_names(path) == TABLES
+    command.downgrade(config, 'base')
+    assert table_names(path) == ['alembic_version']
+
+
+def test_migrations_use_environment_url(tmp_path: Path, mocker: MockerFixture) -> None:
+    path = tmp_path / 'env.sqlite'
+    mocker.patch.dict('os.environ', {'ULTRA_TODO_DATABASE_URL': f'sqlite+aiosqlite:///{path}'})
+    config = alembic_config('')
+    command.upgrade(config, 'head')
+    assert table_names(path) == TABLES
+
+
+def test_migrations_offline_sql(tmp_path: Path) -> None:
+    config = alembic_config(f'sqlite+aiosqlite:///{tmp_path / "offline.sqlite"}')
+    config.output_buffer = io.StringIO()
+    command.upgrade(config, 'head', sql=True)
+    sql = config.output_buffer.getvalue()
+    assert 'CREATE TABLE project' in sql
+    assert "INSERT INTO alembic_version (version_num) VALUES ('0001')" in sql
+    assert not (tmp_path / 'offline.sqlite').exists()
+
+
+async def test_utc_datetime_round_trip(tmp_path: Path) -> None:
+    db = Database(f'sqlite+aiosqlite:///{tmp_path / "models.sqlite"}')
+    await db.upgrade()
+    naive_time = datetime(2026, 1, 1, 12)  # ruff: ignore[call-datetime-without-tzinfo]
+    aware_time = datetime(2026, 1, 1, 14, tzinfo=timezone(timedelta(hours=2)))
+    async with db.sessionmaker() as session:
+        session.add_all(
+            (Event(created_at=naive_time, id='naive'), Event(
+                created_at=aware_time, id='aware'), Project(full_name='Tatsh/demo', name='demo')))
+        await session.commit()
+    async with db.engine.connect() as connection:
+        rows = (await connection.execute(text('SELECT id, created_at FROM event'))).all()
+    raw = {str(id_): str(created_at) for id_, created_at in rows}
+    async with db.sessionmaker() as session:
+        naive = await session.get(Event, 'naive')
+        aware = await session.get(Event, 'aware')
+        project = await session.get(Project, 1)
+    await db.dispose()
+    assert raw['naive'] == raw['aware']
+    assert naive is not None
+    assert aware is not None
+    assert project is not None
+    assert naive.created_at == datetime(2026, 1, 1, 12, tzinfo=UTC)
+    assert naive.created_at.tzinfo is UTC
+    assert aware.created_at == datetime(2026, 1, 1, 12, tzinfo=UTC)
+    assert project.created_at is None

@@ -3,7 +3,20 @@ from __future__ import annotations
 
 from typing import Any, Literal, NamedTuple, TypeAlias, TypedDict
 
-__all__ = ('FailingWorkflow', 'ProjectType', 'ProviderType', 'ReadTheDocsInfo', 'Repo', 'RepoOwner')
+__all__ = ('ChatEffort', 'FailingWorkflow', 'ProjectType', 'ProviderType', 'ReadTheDocsInfo',
+           'Repo', 'RepoOwner', 'WebhookResult')
+
+WebhookResult: TypeAlias = Literal['created', 'failed', 'updated']
+"""Outcome of installing a repository webhook.
+
+:meta hide-value:
+"""
+
+ChatEffort: TypeAlias = Literal['high', 'low', 'max', 'medium', 'xhigh']
+"""Effort levels accepted by the chat model.
+
+:meta hide-value:
+"""
 
 
 class FailingWorkflow(NamedTuple):
@@ -12,7 +25,7 @@ class FailingWorkflow(NamedTuple):
     name: str
     """Workflow display name (or repository name when listing workflows itself failed)."""
     url: str
-    """Markdown link target: the failed run page when known, otherwise the workflow or
+    """Markdown link target. That is, the failed run page when known, otherwise the workflow or
     actions page on the provider."""
 
 
@@ -64,13 +77,13 @@ class Repo(TypedDict):
     """Provider-specific project identifier (e.g. 'owner/name' for GitHub, numeric ID for GitLab).
     """
     project_type: ProjectType
-    """Project type (e.g., 'python', 'node')."""
+    """Project type (e.g., 'python', 'typescript')."""
     provider_type: ProviderType
     """Provider type that sourced this repository."""
     pushed_at: str
     """Last pushed date."""
     size: int
-    """Size in bytes."""
+    """Size in KiB."""
     stargazers_count: int
     """Star count."""
     tags_url: str
