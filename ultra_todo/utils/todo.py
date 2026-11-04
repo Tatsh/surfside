@@ -132,7 +132,7 @@ class UltraTodo:
         gh_token : str
             GitHub token. Used only when *providers* is not supplied (backward compatibility).
         rtd_token : str
-            ReadTheDocs.org token.
+            Read the Docs token. When empty, Read the Docs data is not gathered.
         config : UltraTodoConfig
             Configuration.
         providers : Sequence[Provider] | None
@@ -161,6 +161,8 @@ class UltraTodo:
             ]
         self.gh_session = (self._providers[0].session
                            if self._providers else build_session(self._semaphore))
+        self._rtd_data: dict[str, Any] = {}
+        self._rtd_token = rtd_token
         self.rtd_session = build_session(self._semaphore)
         self.rtd_session.headers.update({'Authorization': f'token {rtd_token}'})
 
@@ -193,6 +195,26 @@ class UltraTodo:
             return True
         return False
 
+    async def build_project(self, repo: Repo) -> Project | None:
+        """
+        Gather data for a single repository.
+
+        Read the Docs data from the most recent :py:meth:`iter_projects` run is used.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
+
+        Returns
+        -------
+        Project | None
+            The project, or ``None`` when the repository is skipped or no provider matches it.
+        """
+        if (provider := self._provider_for(repo)) is None:
+            return None
+        return await self._build_project(provider, repo, self._rtd_data)
+
     def _provider_for(self, repo: Repo) -> Provider | None:
         for p in self._providers:
             if p.provider_type == repo['provider_type'] and p.username == repo['owner']['login']:
@@ -208,13 +230,21 @@ class UltraTodo:
         Project
             The project data sorted by score in descending order.
         """
-        projects = [p async for p in self._gather_data()]
+        projects = [p async for p in self.iter_projects()]
         projects.sort(key=lambda x: x.score, reverse=True)
         for p in projects:
             yield p
 
-    async def _gather_data(self) -> AsyncIterator[Project]:
-        rtd_data = await self._gather_rtd_data()
+    async def iter_projects(self) -> AsyncIterator[Project]:
+        """
+        Iterate over the gathered project data in completion order.
+
+        Yields
+        ------
+        Project
+            Each project as soon as its data has been gathered.
+        """
+        self._rtd_data = rtd_data = await self._gather_rtd_data()
         tasks: list[asyncio.Task[Project | None]] = []
         for provider in self._providers:
             tasks.extend([
@@ -303,6 +333,8 @@ class UltraTodo:
 
     async def _gather_rtd_data(self) -> dict[str, Any]:
         rtd_data: dict[str, Any] = {}
+        if not self._rtd_token:
+            return rtd_data
         rtd_uri: str | None = 'https://readthedocs.org/api/v3/projects/'
         while rtd_uri:
             r = await self.rtd_session.get(rtd_uri)
@@ -313,7 +345,7 @@ class UltraTodo:
                 for val in rtd_data_orig['results']))
             for val, build_resp in zip(rtd_data_orig['results'], builds, strict=True):
                 build_resp.raise_for_status()
-                url = val['repository']['url'].rstrip('.git')
+                url = val['repository']['url'].removesuffix('.git')
                 name = Path(url).name
                 try:
                     last_build = build_resp.json()['results'][0]

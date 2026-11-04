@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 import re
 
 from typing_extensions import override
+import pytest
 
 from conftest import make_repo
 from ultra_todo.dataclasses import Project, UltraTodoConfig
@@ -17,6 +18,8 @@ from ultra_todo.utils import RowDisplayedValues, UltraTodo, common_to_cells
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
+
+    from pytest_mock import MockerFixture
 
     from conftest import NiquestsMocker
     from ultra_todo.typing import ProviderType, Repo
@@ -818,10 +821,11 @@ class TestGatherData:
         assert projects[0].has_tags is False
 
     @staticmethod
+    @pytest.mark.parametrize('name', ['test-repo', 'test-kit'])
     async def test_rtd_data_populates_project(config: UltraTodoConfig,
-                                              requests_mock: NiquestsMocker) -> None:
+                                              requests_mock: NiquestsMocker, name: str) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
-        repo = make_repo()
+        repo = make_repo(name=name)
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
@@ -838,9 +842,9 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
+        requests_mock.get(f'https://coveralls.io/github/Tatsh/{name}.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
+        builds_url = f'https://readthedocs.org/api/v3/projects/{name}/builds/'
         requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
         requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
@@ -849,7 +853,7 @@ class TestGatherData:
             json={
                 'results': [{
                     'repository': {
-                        'url': 'https://github.com/Tatsh/test-repo.git'
+                        'url': f'https://github.com/Tatsh/{name}.git'
                     },
                     '_links': {
                         'builds': builds_url
@@ -1030,3 +1034,27 @@ class TestGatherData:
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] is None
+
+
+class TestBuildProject:
+    @staticmethod
+    async def test_builds_project_with_matching_provider(config: UltraTodoConfig) -> None:
+        ut = UltraTodo('', '', config, providers=[_FakeProvider()])
+        project = await ut.build_project(make_repo(name='demo'))
+        assert project is not None
+        assert project.name == 'demo'
+        assert project.rtd is None
+
+    @staticmethod
+    async def test_returns_none_without_providers(config: UltraTodoConfig) -> None:
+        ut = UltraTodo('', '', config, providers=[])
+        assert await ut.build_project(make_repo()) is None
+
+
+class TestIterProjectsWithoutRTDToken:
+    @staticmethod
+    async def test_skips_readthedocs(config: UltraTodoConfig, mocker: MockerFixture) -> None:
+        ut = UltraTodo('', '', config, providers=[_FakeProvider()])
+        get = mocker.patch.object(ut.rtd_session, 'get')
+        assert [p async for p in ut.iter_projects()] == []
+        get.assert_not_called()
