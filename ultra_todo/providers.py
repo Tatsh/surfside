@@ -404,32 +404,68 @@ class GitHubProvider(Provider):
                     log.debug('Skipping %s: not owned by %s.', repo_data['name'],
                               self._config.username)
                     continue
-                repo: Repo = {
-                    'archived': repo_data['archived'],
-                    'contents_url': repo_data['contents_url'],
-                    'default_branch': repo_data['default_branch'],
-                    'fork': repo_data['fork'],
-                    'forks_count': repo_data['forks_count'],
-                    'has_issues': repo_data['has_issues'],
-                    'has_pages': repo_data['has_pages'],
-                    'html_url': repo_data['html_url'],
-                    'license': repo_data.get('license'),
-                    'name': repo_data['name'],
-                    'open_issues_count': repo_data['open_issues_count'],
-                    'owner': repo_data['owner'],
-                    'project_id': f'{repo_data["owner"]["login"]}/{repo_data["name"]}',
-                    'project_type': 'other',
-                    'provider_type': self.provider_type,
-                    'pushed_at': repo_data['pushed_at'],
-                    'size': repo_data['size'],
-                    'stargazers_count': repo_data['stargazers_count'],
-                    'tags_url': repo_data['tags_url'],
-                    'watchers_count': repo_data['watchers_count']
-                }
-                repo['project_type'] = await self.detect_project_type(repo)
-                log.info('Repo %s/%s is of type "%s".', repo['owner']['login'], repo['name'],
-                         repo['project_type'])
-                yield repo
+                yield await self.normalise_repo(repo_data)
+
+    async def get_repo(self, name: str) -> Repo | None:
+        """
+        Fetch a repository owned by the configured user.
+
+        Parameters
+        ----------
+        name : str
+            Repository name.
+
+        Returns
+        -------
+        Repo | None
+            Normalised repository data, or ``None`` when the repository cannot be fetched.
+        """
+        r = await self._session.get(f'{self.api_base_url}/repos/{self._config.username}/{name}',
+                                    timeout=self._timeout)
+        if not r.ok:
+            return None
+        return await self.normalise_repo(r.json())
+
+    async def normalise_repo(self, repo_data: dict[str, Any]) -> Repo:
+        """
+        Convert a GitHub repository API object to a :py:class:`~ultra_todo.typing.Repo` dictionary.
+
+        Parameters
+        ----------
+        repo_data : dict[str, Any]
+            Repository object returned by the GitHub API.
+
+        Returns
+        -------
+        Repo
+            Normalised repository data, including the detected project type.
+        """
+        repo: Repo = {
+            'archived': repo_data['archived'],
+            'contents_url': repo_data['contents_url'],
+            'default_branch': repo_data['default_branch'],
+            'fork': repo_data['fork'],
+            'forks_count': repo_data['forks_count'],
+            'has_issues': repo_data['has_issues'],
+            'has_pages': repo_data['has_pages'],
+            'html_url': repo_data['html_url'],
+            'license': repo_data.get('license'),
+            'name': repo_data['name'],
+            'open_issues_count': repo_data['open_issues_count'],
+            'owner': repo_data['owner'],
+            'project_id': f'{repo_data["owner"]["login"]}/{repo_data["name"]}',
+            'project_type': 'other',
+            'provider_type': self.provider_type,
+            'pushed_at': repo_data['pushed_at'],
+            'size': repo_data['size'],
+            'stargazers_count': repo_data['stargazers_count'],
+            'tags_url': repo_data['tags_url'],
+            'watchers_count': repo_data['watchers_count']
+        }
+        repo['project_type'] = await self.detect_project_type(repo)
+        log.info('Repo %s/%s is of type "%s".', repo['owner']['login'], repo['name'],
+                 repo['project_type'])
+        return repo
 
     @staticmethod
     def _contents_url(repo: Repo) -> str:

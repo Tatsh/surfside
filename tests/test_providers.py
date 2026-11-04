@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import asyncio
 import re
 
+from conftest import make_repo
 from ultra_todo.providers import GitHubProvider, GitLabProvider, ProviderConfig
 from ultra_todo.typing import FailingWorkflow
 
@@ -371,6 +372,32 @@ class TestGitHubProviderFileOps:
             status_code=HTTPStatus.INTERNAL_SERVER_ERROR)
         assert await p.all_workflows_successful(repo) == (FailingWorkflow(
             name='QA', url='https://github.com/Tatsh/test/actions/workflows/qa.yml'),)
+
+
+class TestGitHubProviderGetRepo:
+    @staticmethod
+    async def test_returns_normalised_repo(requests_mock: NiquestsMocker) -> None:
+        p = GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='tok'))
+        data = make_repo(name='demo', extra='ignored')
+        requests_mock.get('https://api.github.com/repos/Tatsh/demo', json=data)
+        requests_mock.get('https://api.github.com/repos/Tatsh/demo/contents/.wiswa.jsonnet',
+                          json={
+                              'content': b64encode(b"project_type: 'lua',").decode(),
+                              'encoding': 'base64'
+                          })
+        repo = await p.get_repo('demo')
+        assert repo is not None
+        assert repo['project_id'] == 'Tatsh/demo'
+        assert repo['project_type'] == 'lua'
+        assert repo['provider_type'] == 'github'
+        assert 'extra' not in repo
+
+    @staticmethod
+    async def test_returns_none_on_failure(requests_mock: NiquestsMocker) -> None:
+        p = GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='tok'))
+        requests_mock.get('https://api.github.com/repos/Tatsh/gone',
+                          status_code=HTTPStatus.NOT_FOUND)
+        assert await p.get_repo('gone') is None
 
 
 class TestGitLabProviderProperties:
