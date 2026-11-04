@@ -34,6 +34,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   semaphore, GitHub rate-limit handling (`retry-after`, `x-ratelimit-*` parking and exponential
   backoff for secondary limits), and a 60/min ceiling helper for ReadTheDocs
 - `niquests-mock` and `pytest-asyncio` test dependencies
+- `ultra-todo-web` command serving a live web application (FastAPI backend and a Next.js and MUI
+  single-page frontend)
+  - Live project table with selectable columns, and a grid view
+  - Per-project pages with every workflow (including workflows not shown in the table), run
+    history, charts, `.wiswa.jsonnet` settings, and recent activity
+  - Stats dashboard and activity feed
+  - Live updates through server-sent events
+  - GitHub webhook receiver and automatic webhook installation on tracked repositories when
+    `ULTRA_TODO_PUBLIC_URL` and `ULTRA_TODO_WEBHOOK_SECRET` are set
+  - Sign-in with passkeys or GitHub OAuth. The OAuth token is used for GitHub API requests when
+    the linked GitHub account is the tracked account
+  - Chat panel backed by Claude, with an option in the account menu to hide the panel
+  - SQLite or PostgreSQL (`postgres` extra) storage, with Alembic migrations applied at startup
+  - Graceful shutdown on SIGINT or SIGTERM that closes the database
 
 ### Changed
 
@@ -68,6 +82,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - "Open issues" column in the generated table now reflects only open issues. On GitHub
   repositories it previously included open pull requests, since GitHub's `open_issues_count`
   field counts both issues and pull requests
+- Read the Docs project matching in `gen-table` truncating repository names ending in `.`, `g`,
+  `i`, or `t`. The `.git` suffix was stripped as a set of characters instead of as a suffix
 
 ## [0.0.1] - 2025-00-00
 

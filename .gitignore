@@ -28,6 +28,7 @@
 /.gitmodules
 /.idea
 /.mcp.json
+/.next/
 /.profile
 /.ripgreprc
 /.sbclaude-venv/
@@ -38,10 +39,13 @@
 /.zshrc
 /HANDOFF.md
 /build/
+/coverage/
 /dist/
 /docs/_build/
 /man/_static/
 /mypy-report*/
+/next-env.d.ts
+/out/
 /session-recover.yaml
 __pycache__/
 cobertura.xml
