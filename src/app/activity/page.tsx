@@ -9,12 +9,14 @@ import { BarChart } from '@mui/x-charts/BarChart';
 
 import { ChartCard, useCategorical } from '@/components/charts';
 import EventList from '@/components/EventList';
-import { useEvents, useStats } from '@/lib/queries';
+import { useEvents, useProjects, useStats } from '@/lib/queries';
 
 export default function ActivityPage() {
   const colors = useCategorical();
   const { data: events, error } = useEvents();
+  const { data: projects } = useProjects();
   const { data: stats } = useStats(30);
+  const tracked = projects && new Set(projects.map((p) => p.full_name));
   const types = Object.keys(stats?.events_daily[0] ?? {})
     .filter((k) => k !== 'date')
     .sort();
@@ -25,7 +27,7 @@ export default function ActivityPage() {
         <Grid size={{ md: 5, xs: 12 }}>
           {error && <Alert severity="error">{error.message}</Alert>}
           {events ? (
-            <EventList events={events} showRepo />
+            <EventList events={events} showRepo tracked={tracked} />
           ) : (
             <Skeleton height={400} variant="rounded" />
           )}

@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { chartCalls, chartsOf } from '@/test/charts';
-import { json, makeEvent, mockFetch, renderWithClient } from '@/test/utils';
+import { json, makeEvent, makeProject, mockFetch, renderWithClient } from '@/test/utils';
 
 import ActivityPage from './page';
 
@@ -32,6 +32,7 @@ describe('ActivityPage', () => {
     const day = Object.fromEntries([['date', '2026-11-04'], ...eventTypes.map((t) => [t, 1])]);
     mockFetch({
       'GET /api/events?limit=100': json([makeEvent()]),
+      'GET /api/projects': json([makeProject({ full_name: 'owner/demo' })]),
       'GET /api/stats?days=30': json({ events_daily: [day] }),
     });
     renderWithClient(<ActivityPage />);

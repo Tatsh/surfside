@@ -34,6 +34,24 @@ it('lists events with links, repositories, and actors', () => {
   expect(screen.getByText(/^unknown · /)).toBeInTheDocument();
 });
 
+it('links repositories that are not tracked to GitHub', () => {
+  render(
+    <EventList
+      events={[makeEvent({ id: 'a' }), makeEvent({ id: 'b', repo_full_name: 'other/lib' })]}
+      showRepo
+      tracked={new Set(['owner/demo'])}
+    />,
+  );
+  expect(screen.getByRole('link', { name: 'demo' })).toHaveAttribute(
+    'href',
+    '/project/?repo=owner%2Fdemo',
+  );
+  expect(screen.getByRole('link', { name: 'other/lib' })).toHaveAttribute(
+    'href',
+    'https://github.com/other/lib',
+  );
+});
+
 it('hides repositories by default', () => {
   render(<EventList events={[makeEvent()]} />);
   expect(screen.queryByRole('link', { name: 'demo' })).not.toBeInTheDocument();

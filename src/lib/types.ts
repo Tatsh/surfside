@@ -15,6 +15,7 @@ export interface Project {
   failing_workflows: FailingWorkflow[];
   forks: number;
   full_name: string;
+  gathered_at: string | null;
   has_man_page: boolean;
   has_pages: boolean;
   has_qa: boolean;

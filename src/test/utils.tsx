@@ -139,6 +139,7 @@ export const makeProject = (overrides: Partial<Project> = {}): Project => ({
   failing_workflows: [],
   forks: 3,
   full_name: 'owner/demo',
+  gathered_at: '2026-11-03T00:00:00Z',
   has_man_page: true,
   has_pages: true,
   has_qa: true,
