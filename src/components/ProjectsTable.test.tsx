@@ -117,8 +117,8 @@ describe('ProjectsTable', () => {
 
   it('formats the success rate and colours coverage by threshold', () => {
     const { cell } = renderTable();
-    expect(cell('o/full', 'success_rate_30d')).toHaveTextContent('90%');
-    expect(cell('o/full', 'coverage')).toHaveTextContent('95%');
+    expect(cell('o/full', 'success_rate_30d')).toHaveTextContent('90.0%');
+    expect(cell('o/full', 'coverage')).toHaveTextContent('95.4%');
     expect(
       cell('o/full', 'coverage').querySelector('.MuiLinearProgress-colorSuccess'),
     ).not.toBeNull();

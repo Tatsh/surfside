@@ -57,7 +57,7 @@ const Details = ({ project }: { project: Project }) => (
         </Typography>
       )}
       <Typography variant="body2">
-        CI success (30 d): {formatPercent(project.success_rate_30d)}
+        CI success (30 d): {formatPercent(project.success_rate_30d, 1)}
       </Typography>
       <Typography variant="body2">
         {project.project_type} · {project.language || 'unknown language'} · {project.license}
@@ -96,7 +96,7 @@ const Thumbnail = ({ project }: { project: Project }) => {
           alt=""
           loading="lazy"
           onError={() => setFailed(true)}
-          src={previewUrl(project.full_name)}
+          src={previewUrl(project.full_name, project.refreshed_at)}
           style={{ height: '100%', objectFit: 'cover', width: '100%' }}
         />
       )}
@@ -126,7 +126,7 @@ const Thumbnail = ({ project }: { project: Project }) => {
       {project.coverage !== null && (
         <Chip
           icon={<ShieldIcon sx={{ color: 'inherit !important' }} />}
-          label={`${Math.round(project.coverage)}%`}
+          label={formatPercent(project.coverage / 100, 1)}
           size="small"
           sx={{
             bgcolor: 'rgba(0, 0, 0, 0.55)',

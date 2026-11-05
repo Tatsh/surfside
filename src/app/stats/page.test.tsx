@@ -64,7 +64,7 @@ describe('StatsPage', () => {
       'href',
       '/project/?repo=owner%2Fflaky',
     );
-    expect(screen.getByRole('row', { name: /flaky/ })).toHaveTextContent('flaky50%24');
+    expect(screen.getByRole('row', { name: /flaky/ })).toHaveTextContent('flaky50.0%24');
     for (const title of [
       'Project types',
       'Languages',

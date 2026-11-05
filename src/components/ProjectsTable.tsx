@@ -120,7 +120,7 @@ export const COLUMNS: GridColDef<Project>[] = [
   {
     field: 'success_rate_30d',
     headerName: 'CI success (30 d)',
-    renderCell: ({ value }) => formatPercent(value as number | null),
+    renderCell: ({ value }) => formatPercent(value as number | null, 1),
     type: 'number',
     width: 130,
   },
@@ -140,7 +140,7 @@ export const COLUMNS: GridColDef<Project>[] = [
             value={value as number}
             variant="determinate"
           />
-          <span>{Math.round(value as number)}%</span>
+          <span>{formatPercent((value as number) / 100, 1)}</span>
         </Box>
       ),
     type: 'number',

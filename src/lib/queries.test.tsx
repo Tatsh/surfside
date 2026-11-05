@@ -134,6 +134,8 @@ describe('query hooks', () => {
 
 describe('previewUrl', () => {
   it('points at the preview image', () => {
-    expect(previewUrl('owner/demo')).toBe('/api/projects/owner/demo/preview.png');
+    expect(previewUrl('owner/demo', '2026-11-03T00:00:00Z')).toBe(
+      '/api/projects/owner/demo/preview.png?v=2026-11-03T00%3A00%3A00Z',
+    );
   });
 });

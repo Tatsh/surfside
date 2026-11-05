@@ -40,7 +40,7 @@ const hover = async (name: string) => {
 describe('ProjectsGrid', () => {
   it('links each card to the project page', () => {
     render(<ProjectsGrid projects={[full, bare]} />);
-    expect(card('full')).toHaveTextContent(/^1 failingv1\.0\.095%Ffull/);
+    expect(card('full')).toHaveTextContent(/^1 failingv1\.0\.095\.4%Ffull/);
     expect(card('bare')).toHaveTextContent(/^CIBbare/);
   });
 
@@ -49,7 +49,7 @@ describe('ProjectsGrid', () => {
     const fullCard = within(card('full'));
     expect(fullCard.getByText('1 failing')).toBeInTheDocument();
     expect(fullCard.getByText('v1.0.0')).toBeInTheDocument();
-    expect(fullCard.getByText('95%')).toBeInTheDocument();
+    expect(fullCard.getByText('95.4%')).toBeInTheDocument();
     expect(fullCard.getByText('A demo project')).toBeInTheDocument();
     expect(fullCard.getByLabelText('Stars')).toHaveTextContent('7');
     expect(fullCard.getByLabelText('Open issues')).toHaveTextContent('4');
@@ -65,7 +65,10 @@ describe('ProjectsGrid', () => {
   it('loads the preview image and drops it when it fails', () => {
     const { container } = render(<ProjectsGrid projects={[full]} />);
     const image = container.querySelector('img')!;
-    expect(image).toHaveAttribute('src', '/api/projects/o/full/preview.png');
+    expect(image).toHaveAttribute(
+      'src',
+      '/api/projects/o/full/preview.png?v=2026-11-03T00%3A00%3A00Z',
+    );
     fireEvent.error(image);
     expect(container.querySelector('img')).toBeNull();
   });
@@ -78,7 +81,7 @@ describe('ProjectsGrid', () => {
     expect(details.getByLabelText('success')).toBeInTheDocument();
     expect(details.getByLabelText('failure')).toBeInTheDocument();
     expect(details.getByText('Failing: QA')).toBeInTheDocument();
-    expect(details.getByText('CI success (30 d): 90%')).toBeInTheDocument();
+    expect(details.getByText('CI success (30 d): 90.0%')).toBeInTheDocument();
     expect(details.getByText('python · Python · MIT')).toBeInTheDocument();
     expect(details.getByText('Release v1.0.0 (+2 commits)')).toBeInTheDocument();
     expect(details.getByText(/^Last push /)).toBeInTheDocument();

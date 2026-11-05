@@ -162,8 +162,8 @@ describe('ProjectPage', () => {
     );
     expect(tile('Score')).toHaveTextContent('Score10');
     expect(tile('Failing workflows')).toHaveTextContent('Failing workflows1');
-    expect(tile('CI success (30 d)')).toHaveTextContent('90%');
-    expect(tile('Coverage')).toHaveTextContent('Coverage95%');
+    expect(tile('CI success (30 d)')).toHaveTextContent('90.0%');
+    expect(tile('Coverage')).toHaveTextContent('Coverage95.4%');
     expect(tile('Latest release')).toHaveTextContent('Latest releasev1.0.02 commits since');
     expect(tile('Stars')).toHaveTextContent('Stars73 forks');
     expect(tile('Last push')).toHaveTextContent('Last push2 days agorefreshed yesterday');

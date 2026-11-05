@@ -102,7 +102,7 @@ export default function StatsPage() {
                               {r.full_name.split('/')[1]}
                             </MuiLink>
                           </TableCell>
-                          <TableCell align="right">{formatPercent(r.rate)}</TableCell>
+                          <TableCell align="right">{formatPercent(r.rate, 1)}</TableCell>
                           <TableCell align="right">{r.failures}</TableCell>
                           <TableCell align="right">{r.runs}</TableCell>
                         </TableRow>

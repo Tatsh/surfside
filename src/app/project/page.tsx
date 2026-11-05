@@ -339,10 +339,10 @@ const ProjectView = ({ fullName }: { fullName: string }) => {
         tiles={[
           { label: 'Score', value: project.score },
           { label: 'Failing workflows', tone: 'error', value: failing.size },
-          { label: 'CI success (30 d)', value: formatPercent(project.success_rate_30d) },
+          { label: 'CI success (30 d)', value: formatPercent(project.success_rate_30d, 1) },
           {
             label: 'Coverage',
-            value: project.coverage === null ? 'n/a' : `${Math.round(project.coverage)}%`,
+            value: project.coverage === null ? 'n/a' : formatPercent(project.coverage / 100, 1),
           },
           {
             hint: project.commits_since ? `${project.commits_since} commits since` : undefined,

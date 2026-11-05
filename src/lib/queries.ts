@@ -97,4 +97,5 @@ export const useInstallWebhooks = () =>
       }),
   });
 
-export const previewUrl = (fullName: string) => `/api/projects/${fullName}/preview.png`;
+export const previewUrl = (fullName: string, version: string) =>
+  `/api/projects/${fullName}/preview.png?v=${encodeURIComponent(version)}`;
