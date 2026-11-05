@@ -91,7 +91,52 @@ Pass `-d` to `ultra-todo-web` to log debug messages, SQL statements with paramet
 and GitHub requests.
 
 ```shell
-uv run ultra-todo-web -d --reload
+uv run --extra postgres ultra-todo-web -d --reload
+```
+
+### PostgreSQL
+
+PostgreSQL is the default database for development. Without `ULTRA_TODO_DATABASE_URL`, the server
+uses a SQLite file.
+
+Create the role and the database. The role has no password because access comes from
+`pg_hba.conf`. The last command is only required before PostgreSQL 15.
+
+```shell
+sudo -u postgres psql -c 'CREATE ROLE ultra_todo LOGIN'
+```
+
+```shell
+sudo -u postgres psql -c 'CREATE DATABASE ultra_todo_dev OWNER ultra_todo'
+```
+
+```shell
+sudo -u postgres psql -d ultra_todo_dev -c 'ALTER SCHEMA public OWNER TO ultra_todo'
+```
+
+Find `pg_hba.conf`.
+
+```shell
+sudo -u postgres psql -Atc 'SHOW hba_file'
+```
+
+Add these rules above the existing rules. The first matching rule applies.
+
+```text
+host  ultra_todo_dev  ultra_todo  127.0.0.1/32  trust
+host  ultra_todo_dev  ultra_todo  ::1/128       trust
+```
+
+Reload the configuration.
+
+```shell
+sudo -u postgres psql -c 'SELECT pg_reload_conf()'
+```
+
+Set the database URL in the environment of the server. The server creates the tables at startup.
+
+```shell
+ULTRA_TODO_DATABASE_URL=postgresql+asyncpg://ultra_todo@localhost:5432/ultra_todo_dev
 ```
 
 ### Production
@@ -99,7 +144,7 @@ uv run ultra-todo-web -d --reload
 Build the static frontend and serve it from the API server on one origin.
 
 ```shell
-yarn build:web && uv run ultra-todo-web --host 0.0.0.0 --static-dir out
+yarn build:web && uv run --extra postgres ultra-todo-web --host 0.0.0.0 --static-dir out
 ```
 
 ### Configuration

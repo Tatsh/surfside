@@ -65,7 +65,7 @@ local utils = import 'utils.libjsonnet';
     },
     scripts+: {
       'build:web': 'next build',
-      'dev:api': 'uv run ultra-todo-web --reload',
+      'dev:api': 'uv run --extra postgres ultra-todo-web --reload',
       'dev:web': 'next dev --turbopack',
       'lint:web': 'eslint',
       qa: std.join(' && ', [
