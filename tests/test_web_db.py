@@ -12,7 +12,7 @@ from sqlalchemy import text
 
 from ultra_todo import migrations
 from ultra_todo.web.db import SQLITE_BUSY_TIMEOUT_MS, Database, alembic_config
-from ultra_todo.web.models import Event, Project
+from ultra_todo.web.models import Event, Project, ProjectSnapshot
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
@@ -109,6 +109,27 @@ async def test_sqlite_connections_use_wal_and_busy_timeout(tmp_path: Path) -> No
     await db.dispose()
     assert journal_mode == 'wal'
     assert busy_timeout == SQLITE_BUSY_TIMEOUT_MS
+
+
+async def test_percentages_keep_their_fractions(tmp_path: Path) -> None:
+    db = Database(f'sqlite+aiosqlite:///{tmp_path / "floats.sqlite"}')
+    await db.upgrade()
+    async with db.sessionmaker() as session:
+        session.add(
+            Project(coverage=92.73214285714286,
+                    full_name='Tatsh/demo',
+                    id=1,
+                    name='demo',
+                    success_rate_30d=0.875))
+        session.add(ProjectSnapshot(coverage=92.73214285714286, project_id=1))
+        await session.commit()
+    async with db.engine.connect() as connection:
+        project = (await connection.execute(
+            text('SELECT coverage, success_rate_30d FROM project'))).one()
+        snapshot = (await connection.execute(text('SELECT coverage FROM projectsnapshot'))).one()
+    await db.dispose()
+    assert tuple(project) == (92.73214285714286, 0.875)
+    assert tuple(snapshot) == (92.73214285714286,)
 
 
 def test_other_databases_are_not_configured_for_sqlite(mocker: MockerFixture) -> None:
