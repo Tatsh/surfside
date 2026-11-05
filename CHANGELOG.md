@@ -62,9 +62,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`utils.session`, `utils.todo`)
 - Provider, session, and runner code is now fully asynchronous; `main` drives execution with
   `asyncio.run` and shells out to formatters via `anyio.run_process`
+- The first refresh stores a row for every new repository from the repository list before
+  gathering per-project details. `Project.gathered_at` is empty until the details arrive
+- Open pull requests are counted with the pulls endpoint instead of the search API, removing the
+  limit of 30 requests a minute that stalled the first refresh
+- Project type detection runs concurrently for each page of repositories
+- A project that could not be stored is retried at the end of the full refresh
+- The activity feed includes merges, closes, and comments by other users on threads involving the
+  tracked user in repositories of other owners. Events link to the comment, pull request, or issue
+  instead of the repository, and repositories that are not tracked link to GitHub
 
 ### Removed
 
+- `TABLE.md`, the `gen-table` command, the `ultra_todo.main` and `ultra_todo.markdown` modules, and
+  the Markdown badge and display properties of `Project`, replaced by the web application
+- `Provider.all_workflows_successful` and `Provider.get_pages_info`. The results were only shown
+  in the generated table
 - `checks` module (badge checking and changelog link checking moved to another project)
 - `project` module (`project_is_stubs_only` merged into `dataclasses.py`)
 - `get_fixed_badges_markdown` from `markdown` module
@@ -77,6 +90,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Project score being a fraction with fractional Coveralls coverage instead of an integer
+- `ultra-todo-web --reload` not configuring logging in the server process. `-d` now also logs SQL
+  statements, migrations, and GitHub requests
+- `database is locked` failures that lost project data during a refresh. GitHub requests no longer
+  run inside a write transaction, and SQLite uses WAL mode with a 30-second busy timeout
 - Default config generation in `main.py` where `{{...}}` (set containing a dict comprehension) was
   incorrectly used instead of `{...}` (dict comprehension)
 - "Open issues" column in the generated table now reflects only open issues. On GitHub

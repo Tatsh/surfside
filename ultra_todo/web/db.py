@@ -1,17 +1,32 @@
 """Database engine, session helpers, and migrations."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from alembic import command
 from alembic.config import Config
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection
 
-__all__ = ('Database', 'alembic_config')
+__all__ = ('SQLITE_BUSY_TIMEOUT_MS', 'Database', 'alembic_config')
+
+SQLITE_BUSY_TIMEOUT_MS = 30_000
+"""Milliseconds a SQLite connection waits for a writer before failing with ``database is locked``.
+
+:meta hide-value:
+"""
+
+
+def _configure_sqlite(dbapi_connection: Any, _: Any) -> None:
+    # WAL lets readers and the writer proceed at the same time.
+    cursor = dbapi_connection.cursor()
+    cursor.execute('PRAGMA journal_mode=WAL')
+    cursor.execute(f'PRAGMA busy_timeout={SQLITE_BUSY_TIMEOUT_MS}')
+    cursor.close()
 
 
 def alembic_config(url: str) -> Config:
@@ -47,6 +62,8 @@ class Database:
         """
         self.engine: AsyncEngine = create_async_engine(url)
         """Async SQLAlchemy engine."""
+        if self.engine.dialect.name == 'sqlite':
+            event.listen(self.engine.sync_engine, 'connect', _configure_sqlite)
         self.sessionmaker = async_sessionmaker(self.engine,
                                                class_=AsyncSession,
                                                expire_on_commit=False)

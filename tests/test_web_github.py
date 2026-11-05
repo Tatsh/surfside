@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
+from urllib.parse import parse_qs, urlsplit
 import json
 import re
 
 import pytest
 
 from ultra_todo.providers import GitHubProvider, ProviderConfig
-from ultra_todo.web.github import GitHubAPI, event_summary, parse_github_time
+from ultra_todo.web.github import GitHubAPI, event_summary, event_url, parse_github_time
 
 if TYPE_CHECKING:
     from niquests_mock.router import MockRoute
@@ -55,6 +57,26 @@ def sent_header(route: MockRoute, name: str) -> str | bytes:
             'number': 5
         }
     }, 'Comment on #5.'),
+    ('IssueCommentEvent', {
+        'issue': {
+            'number': 5,
+            'title': 'Crash'
+        }
+    }, 'Comment on #5: Crash'),
+    ('PullRequestReviewEvent', {
+        'pull_request': {
+            'number': 6
+        },
+        'review': {
+            'state': 'approved'
+        }
+    }, 'Review of #6: approved.'),
+    ('PullRequestReviewCommentEvent', {
+        'pull_request': {
+            'number': 6
+        }
+    }, 'Review comment on #6.'),
+    ('CommitCommentEvent', {}, 'Comment on a commit.'),
     ('ForkEvent', {}, 'Forked.'),
     ('release', {
         'action': 'published',
@@ -201,6 +223,61 @@ async def test_user_events(requests_mock: NiquestsMocker) -> None:
     api = make_api()
     assert await api.user_events('Tatsh') == [{'id': '1'}]
     assert await api.user_events('gone') == []
+    await api.aclose()
+
+
+@pytest.mark.parametrize(('repo', 'payload', 'expected'), [
+    ('o/r', {
+        'comment': {
+            'html_url': 'https://github.com/o/r/issues/1#issuecomment-2'
+        },
+        'issue': {
+            'html_url': 'https://github.com/o/r/issues/1'
+        }
+    }, 'https://github.com/o/r/issues/1#issuecomment-2'),
+    ('o/r', {
+        'pull_request': {
+            'number': 3
+        }
+    }, 'https://github.com/o/r/pull/3'),
+    ('o/r', {}, 'https://github.com/o/r'),
+    ('', {}, ''),
+])
+def test_event_url(repo: str, payload: dict[str, Any], expected: str) -> None:
+    assert event_url(repo, payload) == expected
+
+
+async def test_involved_issues(requests_mock: NiquestsMocker) -> None:
+    route = requests_mock.get(with_query('https://api.github.com/search/issues'),
+                              json={'items': [{
+                                  'id': 1
+                              }]})
+    api = make_api()
+    assert await api.involved_issues('Tatsh') == [{'id': 1}]
+    query = parse_qs(urlsplit(str(route.calls[-1].request.url)).query)
+    assert query['q'] == ['involves:Tatsh -user:Tatsh']
+    assert query['sort'] == ['updated']
+    await api.aclose()
+
+
+async def test_involved_issues_failure_returns_empty(requests_mock: NiquestsMocker) -> None:
+    requests_mock.get(with_query('https://api.github.com/search/issues'), status_code=403)
+    api = make_api()
+    assert await api.involved_issues('Tatsh') == []
+    await api.aclose()
+
+
+async def test_issue_comments(requests_mock: NiquestsMocker) -> None:
+    requests_mock.get(with_query('https://api.github.com/repos/o/r/issues/1/comments'),
+                      json=[{
+                          'id': 2
+                      }])
+    requests_mock.get(with_query('https://api.github.com/repos/o/r/issues/9/comments'),
+                      status_code=404)
+    api = make_api()
+    since = datetime(2026, 11, 1, tzinfo=UTC)
+    assert await api.issue_comments('o/r', 1, since) == [{'id': 2}]
+    assert await api.issue_comments('o/r', 9, since) == []
     await api.aclose()
 
 

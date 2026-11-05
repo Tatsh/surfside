@@ -11,7 +11,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import text
 
 from ultra_todo import migrations
-from ultra_todo.web.db import Database, alembic_config
+from ultra_todo.web.db import SQLITE_BUSY_TIMEOUT_MS, Database, alembic_config
 from ultra_todo.web.models import Event, Project
 
 if TYPE_CHECKING:
@@ -99,3 +99,21 @@ async def test_utc_datetime_round_trip(tmp_path: Path) -> None:
     assert naive.created_at.tzinfo is UTC
     assert aware.created_at == datetime(2026, 1, 1, 12, tzinfo=UTC)
     assert project.created_at is None
+
+
+async def test_sqlite_connections_use_wal_and_busy_timeout(tmp_path: Path) -> None:
+    db = Database(f'sqlite+aiosqlite:///{tmp_path / "wal.sqlite"}')
+    async with db.engine.connect() as connection:
+        journal_mode = (await connection.execute(text('PRAGMA journal_mode'))).scalar()
+        busy_timeout = (await connection.execute(text('PRAGMA busy_timeout'))).scalar()
+    await db.dispose()
+    assert journal_mode == 'wal'
+    assert busy_timeout == SQLITE_BUSY_TIMEOUT_MS
+
+
+def test_other_databases_are_not_configured_for_sqlite(mocker: MockerFixture) -> None:
+    engine = mocker.patch('ultra_todo.web.db.create_async_engine').return_value
+    engine.dialect.name = 'postgresql'
+    listen = mocker.patch('ultra_todo.web.db.event.listen')
+    Database('postgresql+asyncpg://localhost/db')
+    listen.assert_not_called()

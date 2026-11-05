@@ -16,7 +16,14 @@ from ultra_todo.dataclasses import UltraTodoConfig
 from ultra_todo.providers import GitHubProvider, ProviderConfig
 from ultra_todo.utils import UltraTodo
 
-from .github import WEBHOOK_EVENTS, GitHubAPI, event_summary, parse_github_time, run_fields
+from .github import (
+    WEBHOOK_EVENTS,
+    GitHubAPI,
+    event_summary,
+    event_url,
+    parse_github_time,
+    run_fields,
+)
 from .models import Event, Project, ProjectSnapshot, Workflow, WorkflowRun, utc_now
 from .stats import IGNORED_CONCLUSIONS
 from .wiswa import parse_wiswa
@@ -33,10 +40,16 @@ if TYPE_CHECKING:
     from .events import Broadcaster
     from .settings import Settings
 
-__all__ = ('NON_FAILING_CONCLUSIONS', 'RefreshStatus', 'Refresher', 'load_config')
+__all__ = ('INVOLVED_BACKFILL', 'NON_FAILING_CONCLUSIONS', 'RefreshStatus', 'Refresher',
+           'load_config')
 
 log = logging.getLogger(__name__)
 
+INVOLVED_BACKFILL = timedelta(days=7)
+"""How far back comments are fetched when the server starts.
+
+:meta hide-value:
+"""
 NON_FAILING_CONCLUSIONS = IGNORED_CONCLUSIONS | {'success'}
 """Run conclusions that do not count as failures.
 
@@ -135,6 +148,7 @@ class Refresher:
         self.status = RefreshStatus()
         """Refresh status reported by the status endpoint."""
         self._hooked: set[str] = set()
+        self._involved_since = utc_now() - INVOLVED_BACKFILL
         self.ultra = UltraTodo('',
                                settings.rtd_token,
                                self.config,
@@ -190,12 +204,63 @@ class Refresher:
                 self._publish('status', self.status_dict())
 
     async def _store_all(self) -> None:
+        await self._store_listing()
+        failed: list[GatheredProject] = []
         async for gathered in self.ultra.iter_projects():
             try:
                 await self._store(gathered, snapshot=True)
             except Exception:
-                log.exception('Storing `%s` failed.', gathered.name)
+                log.exception('Storing `%s` failed. Retrying after the other projects.',
+                              gathered.name)
+                failed.append(gathered)
             self.status.projects_refreshed += 1
+        for gathered in failed:
+            try:
+                await self._store(gathered, snapshot=True)
+            except Exception:
+                log.exception('Storing `%s` failed again.', gathered.name)
+
+    async def _store_listing(self) -> None:
+        # One request per 100 repositories gives the table a row for every new repository before
+        # the slower per-repository requests start.
+        async with self._db.sessionmaker() as session:
+            known = set((await session.exec(select(col(Project.full_name)))).all())
+        rows = [
+            Project(**self._listing_values(data)) async for page in self.provider.iter_repo_pages()
+            for data in page if data['full_name'] not in known and not self.ultra.is_excluded(data)
+        ]
+        if not rows:
+            return
+        async with self._db.sessionmaker() as session:
+            session.add_all(rows)
+            await session.commit()
+        for row in rows:
+            self._publish('project', row.model_dump(mode='json', exclude={'wiswa_raw'}))
+
+    def _listing_values(self, data: dict[str, Any]) -> dict[str, Any]:
+        return {
+            'archived': data['archived'],
+            'avatar_url': data['owner'].get('avatar_url', ''),
+            'created_at': parse_github_time(data.get('created_at')),
+            'default_branch': data['default_branch'],
+            'description': data.get('description') or '',
+            'forks': data['forks_count'],
+            'full_name': data['full_name'],
+            'has_pages': data['has_pages'],
+            'homepage': data.get('homepage') or '',
+            'html_url': data['html_url'],
+            'language': data.get('language') or '',
+            'license': (data.get('license') or {}).get('spdx_id', 'unknown'),
+            'name': data['name'],
+            'open_issues': data['open_issues_count'] if data['has_issues'] else 0,
+            'owner': data['owner']['login'],
+            'provider_type': self.provider.provider_type,
+            'pushed_at': parse_github_time(data.get('pushed_at')),
+            'size': data['size'],
+            'stars': data['stargazers_count'],
+            'topics': list(data.get('topics') or []),
+            'watchers': data['watchers_count'],
+        }
 
     async def install_webhooks(self, *, force: bool = False) -> dict[str, int]:
         """
@@ -280,27 +345,38 @@ class Refresher:
         details = await self.api.repo(full_name) or {}
         wiswa_raw = (await self.provider.get_file_content(gathered.repo, '.wiswa.jsonnet')
                      or b'').decode(errors='replace')
+        workflows = await self.api.workflows(full_name)
+        runs = await self.api.runs(full_name, await self._run_pages(full_name))
+        # The write transaction below must not wait on GitHub. SQLite allows one writer at a time,
+        # and a rate limit pause inside the transaction blocks every other writer.
         async with self._db.sessionmaker() as session:
             row = (await session.exec(select(Project).where(Project.full_name == full_name)
                                       )).first() or Project(full_name=full_name, name=gathered.name)
             for key, value in self._project_values(gathered, details, wiswa_raw).items():
                 setattr(row, key, value)
             session.add(row)
-            await session.commit()
-            await session.refresh(row)
-            await self._sync_runs(session, row)
-            if snapshot and row.id is not None:
+            await session.flush()
+            project_id = cast('int', row.id)
+            for wf in workflows:
+                await session.merge(
+                    Workflow(html_url=wf.get('html_url', ''),
+                             id=wf['id'],
+                             name=wf.get('name', ''),
+                             path=wf.get('path', ''),
+                             project_id=project_id,
+                             state=wf.get('state', '')))
+            if snapshot:
                 session.add(
                     ProjectSnapshot(commits_since=row.commits_since,
                                     coverage=row.coverage,
                                     forks=row.forks,
                                     open_issues=row.open_issues,
                                     open_pull_requests=row.open_pull_requests,
-                                    project_id=row.id,
+                                    project_id=project_id,
                                     score=row.score,
                                     stars=row.stars,
                                     watchers=row.watchers))
-                await session.commit()
+            await self._merge_runs(session, row, runs)
             self._publish('project', row.model_dump(mode='json', exclude={'wiswa_raw'}))
 
     @staticmethod
@@ -312,6 +388,7 @@ class Refresher:
             docs_url = (rtd.get('urls') or {}).get('documentation', '')
         elif p.has_pages:
             docs_url = f'https://{p.owner_login.lower()}.github.io/{p.name}/'
+        now = utc_now()
         return {
             'archived': p.repo['archived'],
             'avatar_url': (details.get('owner') or {}).get('avatar_url', ''),
@@ -322,6 +399,7 @@ class Refresher:
             'description': details.get('description') or '',
             'docs_url': docs_url,
             'forks': p.forks,
+            'gathered_at': now,
             'has_man_page': p.has_man_page,
             'has_pages': p.has_pages,
             'has_qa': p.has_qa_yml,
@@ -341,7 +419,7 @@ class Refresher:
             'project_type': p.type,
             'provider_type': p.provider_type,
             'pushed_at': parse_github_time(p.last_updated),
-            'refreshed_at': utc_now(),
+            'refreshed_at': now,
             'score': p.score,
             'size': p.size,
             'stars': p.stars,
@@ -352,20 +430,15 @@ class Refresher:
             'wiswa_raw': wiswa_raw,
         }
 
-    async def _sync_runs(self, session: AsyncSession, row: Project) -> None:
-        project_id = cast('int', row.id)
-        for wf in await self.api.workflows(row.full_name):
-            await session.merge(
-                Workflow(html_url=wf.get('html_url', ''),
-                         id=wf['id'],
-                         name=wf.get('name', ''),
-                         path=wf.get('path', ''),
-                         project_id=project_id,
-                         state=wf.get('state', '')))
-        has_runs = (await session.exec(
-            select(WorkflowRun.id).where(WorkflowRun.project_id == project_id).limit(1))).first()
-        pages = 1 if has_runs else self._settings.run_backfill_pages
-        await self._merge_runs(session, row, await self.api.runs(row.full_name, pages))
+    async def _run_pages(self, full_name: str) -> int:
+        async with self._db.sessionmaker() as session:
+            has_runs = (await session.exec(
+                select(WorkflowRun.id).join(
+                    Project,
+                    col(Project.id) == col(
+                        WorkflowRun.project_id)).where(Project.full_name == full_name).limit(1)
+            )).first()
+        return 1 if has_runs is not None else self._settings.run_backfill_pages
 
     async def _merge_runs(self, session: AsyncSession, row: Project,
                           runs: Iterable[dict[str, Any]]) -> None:
@@ -480,7 +553,7 @@ class Refresher:
                       source='events-api',
                       summary=event_summary(ev.get('type', ''), payload),
                       type=ev.get('type', ''),
-                      url=f'https://github.com/{repo_name}' if repo_name else ''))
+                      url=event_url(repo_name, payload)))
             if is_new and repo_name.startswith(f'{username}/'):
                 affected.add(repo_name.split('/', 1)[1])
         self.status.events_last_polled_at = utc_now()
@@ -488,12 +561,65 @@ class Refresher:
             for name in affected:
                 self.schedule_project(name)
 
+    async def poll_involved(self) -> None:
+        """
+        Store comments and closures on threads involving the user in repositories of other owners.
+
+        The events API only reports actions of the user. A maintainer merging a pull request or
+        replying to the user does not appear there. Comments by the user are not stored. Closures
+        are stored regardless of who closed the thread.
+        """
+        username = self._settings.github_username
+        started = utc_now()
+        for item in await self.api.involved_issues(username):
+            full_name = '/'.join(item['repository_url'].rsplit('/', 2)[-2:])
+            if (parse_github_time(item.get('updated_at')) or started) < self._involved_since:
+                continue
+            await self._record_thread_closed(full_name, item)
+            if item.get('comments'):
+                for comment in await self.api.issue_comments(full_name, item['number'],
+                                                             self._involved_since):
+                    if (actor := (comment.get('user') or {}).get('login', '')) != username:
+                        await self.record_event(
+                            Event(actor=actor,
+                                  created_at=parse_github_time(comment.get('created_at'))
+                                  or started,
+                                  id=f'comment-{comment["id"]}',
+                                  repo_full_name=full_name,
+                                  source='search',
+                                  summary=event_summary('issue_comment', {'issue': item}),
+                                  type='issue_comment',
+                                  url=comment.get('html_url', '')))
+        self._involved_since = started
+
+    async def _record_thread_closed(self, full_name: str, item: dict[str, Any]) -> None:
+        pull_request = item.get('pull_request')
+        merged_at = (pull_request or {}).get('merged_at')
+        if not (closed_at := merged_at or item.get('closed_at')):
+            return
+        action = 'merged' if merged_at else 'closed'
+        type_ = 'pull_request' if pull_request else 'issues'
+        await self.record_event(
+            Event(created_at=parse_github_time(closed_at) or utc_now(),
+                  id=f'thread-{item["id"]}-{action}',
+                  repo_full_name=full_name,
+                  source='search',
+                  summary=event_summary(type_, {
+                      'action': action,
+                      'issue': item,
+                      'pull_request': item
+                  }),
+                  type=type_,
+                  url=item.get('html_url', '')))
+
     async def _seconds_until_due(self) -> float:
         async with self._db.sessionmaker() as session:
+            pending = (await session.exec(
+                select(Project.id).where(col(Project.gathered_at).is_(None)).limit(1))).first()
             last = (await session.exec(
                 select(Project.refreshed_at).order_by(col(
                     Project.refreshed_at).desc()).limit(1))).first()
-        if last is None:
+        if pending is not None or last is None:
             return 0
         return max(0.0, self._settings.refresh_interval - (utc_now() - last).total_seconds())
 
@@ -505,12 +631,13 @@ class Refresher:
             await asyncio.sleep(self._settings.refresh_interval)
 
     async def run_events_loop(self) -> None:
-        """Poll the events API forever. The first poll only records events."""
+        """Poll the events API and search API forever. The first poll only records events."""
         first = True
         while True:
             try:
                 await self.poll_events(schedule=not first)
                 first = False
+                await self.poll_involved()
             except Exception:
                 log.exception('Polling events failed.')
             await asyncio.sleep(max(60, self._settings.events_interval))

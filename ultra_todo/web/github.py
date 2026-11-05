@@ -18,8 +18,8 @@ if TYPE_CHECKING:
     from ultra_todo.providers import GitHubProvider
     from ultra_todo.typing import WebhookResult
 
-__all__ = ('WEBHOOK_EVENTS', 'GitHubAPI', 'event_summary', 'parse_github_time', 'run_fields',
-           'verify_signature')
+__all__ = ('WEBHOOK_EVENTS', 'GitHubAPI', 'event_summary', 'event_url', 'parse_github_time',
+           'run_fields', 'verify_signature')
 
 WEBHOOK_EVENTS = ('create', 'delete', 'fork', 'issue_comment', 'issues', 'pull_request', 'push',
                   'release', 'star', 'workflow_run')
@@ -150,7 +150,18 @@ def event_summary(  # ruff: ignore[too-many-return-statements]
             pr = payload.get('pull_request', {})
             return f'Pull request #{pr.get("number")} {action}: {pr.get("title", "")}'
         case 'issuecomment' | 'issue_comment':
-            return f'Comment on #{payload.get("issue", {}).get("number")}.'
+            issue = payload.get('issue', {})
+            if title := issue.get('title'):
+                return f'Comment on #{issue.get("number")}: {title}'
+            return f'Comment on #{issue.get("number")}.'
+        case 'pullrequestreview' | 'pull_request_review':
+            pr = payload.get('pull_request', {})
+            state = payload.get('review', {}).get('state', 'submitted')
+            return f'Review of #{pr.get("number")}: {state}.'
+        case 'pullrequestreviewcomment' | 'pull_request_review_comment':
+            return f'Review comment on #{payload.get("pull_request", {}).get("number")}.'
+        case 'commitcomment' | 'commit_comment':
+            return 'Comment on a commit.'
         case 'watch' | 'star':
             return 'Starred.'
         case 'fork':
@@ -165,6 +176,34 @@ def event_summary(  # ruff: ignore[too-many-return-statements]
             state = run.get('conclusion') or run.get('status') or action
             return f'{run.get("name", "Workflow")} #{run.get("run_number")}: {state}.'
     return f'{type_} {action}'.strip() + '.'
+
+
+def event_url(repo: str, payload: dict[str, Any]) -> str:
+    """
+    Get the most specific page for an event from the events API.
+
+    Parameters
+    ----------
+    repo : str
+        ``owner/name`` of the repository, or an empty string.
+    payload : dict[str, Any]
+        Event payload.
+
+    Returns
+    -------
+    str
+        URL of the comment, review, issue, pull request, or release, otherwise of the repository.
+        Empty when *payload* has no such URL and *repo* is empty.
+    """
+    for key in ('comment', 'review', 'issue', 'pull_request', 'release'):
+        if url := (payload.get(key) or {}).get('html_url'):
+            return str(url)
+    if not repo:
+        return ''
+    # Pull request objects in the events API can omit html_url.
+    if number := (payload.get('pull_request') or {}).get('number'):
+        return f'https://github.com/{repo}/pull/{number}'
+    return f'https://github.com/{repo}'
 
 
 class GitHubAPI:
@@ -329,6 +368,53 @@ class GitHubAPI:
             Event objects, newest first.
         """
         return list(await self._get(f'/users/{username}/events', {'per_page': '100'}) or [])
+
+    async def involved_issues(self, username: str) -> list[dict[str, Any]]:
+        """
+        List issues and pull requests involving a user in repositories of other owners.
+
+        Parameters
+        ----------
+        username : str
+            User login.
+
+        Returns
+        -------
+        list[dict[str, Any]]
+            At most 50 search results, most recently updated first. Empty if the request fails.
+        """
+        data = await self._get(
+            '/search/issues', {
+                'order': 'desc',
+                'per_page': '50',
+                'q': f'involves:{username} -user:{username}',
+                'sort': 'updated'
+            })
+        return list((data or {}).get('items', []))
+
+    async def issue_comments(self, full_name: str, number: int,
+                             since: datetime) -> list[dict[str, Any]]:
+        """
+        List comments on an issue or pull request.
+
+        Parameters
+        ----------
+        full_name : str
+            ``owner/name``.
+        number : int
+            Issue or pull request number.
+        since : datetime
+            Only comments updated at or after this time are returned.
+
+        Returns
+        -------
+        list[dict[str, Any]]
+            At most 100 comment objects. Empty if the request fails.
+        """
+        return list(await self._get(f'/repos/{full_name}/issues/{number}/comments', {
+            'per_page': '100',
+            'since': since.isoformat()
+        }) or [])
 
     async def aclose(self) -> None:
         """Close the HTTP sessions, including the session of the provider."""

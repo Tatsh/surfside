@@ -53,6 +53,7 @@ def upgrade() -> None:
         sa.Column('failing_workflows', sa.JSON(), nullable=False),
         sa.Column('forks', sa.Integer(), nullable=False),
         sa.Column('full_name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+        sa.Column('gathered_at', sa.DateTime(timezone=True), nullable=True),
         sa.Column('has_man_page', sa.Boolean(), nullable=False),
         sa.Column('has_pages', sa.Boolean(), nullable=False),
         sa.Column('has_qa', sa.Boolean(), nullable=False),

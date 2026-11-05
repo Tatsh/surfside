@@ -79,6 +79,8 @@ class Project(SQLModel, table=True):
     """Fork count."""
     full_name: str = Field(index=True, unique=True)
     """``owner/name``."""
+    gathered_at: datetime | None = _dt(nullable=True)
+    """Time of the last full gathering, or ``None`` when only the repository listing is stored."""
     has_man_page: bool = False
     """Whether the repository has a manual page."""
     has_pages: bool = False
@@ -233,18 +235,18 @@ class WorkflowRun(SQLModel, table=True):
 
 
 class Event(SQLModel, table=True):
-    """An activity event from the GitHub events API, a webhook, or the refresher."""
+    """An activity event from the GitHub events API, a webhook, the search API, or the refresher."""
 
     actor: str = ''
     """Login of the user that caused the event."""
     created_at: datetime = Field(default_factory=utc_now, sa_type=_UTCDateTime, index=True)
     """Event time."""
     id: str = Field(primary_key=True)
-    """Unique identifier (GitHub event ID or webhook delivery ID)."""
+    """Unique identifier (GitHub event ID, webhook delivery ID, comment ID, or thread ID)."""
     repo_full_name: str = Field(default='', index=True)
     """``owner/name`` of the related repository."""
     source: str = ''
-    """``events-api``, ``webhook``, or ``refresher``."""
+    """``events-api``, ``webhook``, ``search``, or ``refresher``."""
     summary: str = ''
     """Human-readable summary."""
     type: str = ''

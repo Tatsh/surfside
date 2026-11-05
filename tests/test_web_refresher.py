@@ -16,7 +16,7 @@ from ultra_todo.web.db import Database
 from ultra_todo.web.events import Broadcaster
 from ultra_todo.web.github import WEBHOOK_EVENTS
 from ultra_todo.web.models import Event, Project, ProjectSnapshot, Workflow, WorkflowRun, utc_now
-from ultra_todo.web.refresher import Refresher, load_config
+from ultra_todo.web.refresher import INVOLVED_BACKFILL, Refresher, load_config
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator
@@ -100,11 +100,22 @@ def run_dict(id_: int,
     }
 
 
+async def repo_pages(*pages: list[dict[str, Any]]) -> AsyncIterator[list[dict[str, Any]]]:
+    for page in pages:
+        await asyncio.sleep(0)
+        yield page
+
+
 def mock_github(harness: Harness,
                 mocker: MockerFixture,
-                runs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+                runs: list[dict[str, Any]] | None = None,
+                listing: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     api = harness.refresher.api
     return {
+        'listing':
+            mocker.patch.object(harness.refresher.provider,
+                                'iter_repo_pages',
+                                side_effect=lambda: repo_pages(listing or [])),
         'file':
             mocker.patch.object(harness.refresher.provider,
                                 'get_file_content',
@@ -267,7 +278,7 @@ async def test_full_refresh_without_wiswa_or_details(web_settings: Settings,
 async def test_full_refresh_records_failure(web_settings: Settings, mocker: MockerFixture,
                                             caplog: pytest.LogCaptureFixture) -> None:
     async with open_refresher(web_settings) as harness:
-
+        mock_github(harness, mocker)
         mocker.patch.object(harness.refresher.ultra,
                             'iter_projects',
                             side_effect=RuntimeError('GitHub is down'))
@@ -277,13 +288,15 @@ async def test_full_refresh_records_failure(web_settings: Settings, mocker: Mock
         assert 'Full refresh failed.' in caplog.messages
 
 
-async def test_full_refresh_continues_after_store_failure(web_settings: Settings,
-                                                          config: UltraTodoConfig,
-                                                          mocker: MockerFixture,
-                                                          caplog: pytest.LogCaptureFixture) -> None:
+@pytest.mark.parametrize(('retry', 'stored', 'gave_up'), [({}, ['broken', 'demo'], False),
+                                                          (RuntimeError('boom'), ['demo'], True)])
+async def test_full_refresh_retries_failed_store(
+        web_settings: Settings, config: UltraTodoConfig, mocker: MockerFixture,
+        caplog: pytest.LogCaptureFixture, retry: Any, stored: list[str],
+        gave_up: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
     async with open_refresher(web_settings) as harness:
         mocks = mock_github(harness, mocker)
-        mocks['repo'].side_effect = [RuntimeError('boom'), {}]
+        mocks['repo'].side_effect = [RuntimeError('boom'), {}, retry]
 
         mocker.patch.object(harness.refresher.ultra,
                             'iter_projects',
@@ -291,8 +304,9 @@ async def test_full_refresh_continues_after_store_failure(web_settings: Settings
         await harness.refresher.full_refresh()
         assert harness.refresher.status.projects_refreshed == 2
         assert not harness.refresher.status.last_error
-        assert [p.name for p in await harness.all(Project)] == ['demo']
-        assert 'Storing `broken` failed.' in caplog.messages
+        assert sorted(p.name for p in await harness.all(Project)) == stored
+        assert 'Storing `broken` failed. Retrying after the other projects.' in caplog.messages
+        assert ('Storing `broken` failed again.' in caplog.messages) is gave_up
 
 
 async def test_full_refresh_ignores_concurrent_call(web_settings: Settings, config: UltraTodoConfig,
@@ -311,7 +325,7 @@ async def test_full_refresh_installs_webhooks_when_configured(web_settings: Sett
                                                               mocker: MockerFixture) -> None:
     settings = replace(web_settings, public_url='https://status.example.com')
     async with open_refresher(settings) as harness:
-
+        mock_github(harness, mocker)
         mocker.patch.object(harness.refresher.ultra, 'iter_projects', iterate)
         install = mocker.patch.object(harness.refresher, 'install_webhooks')
         await harness.refresher.full_refresh()
@@ -548,9 +562,13 @@ async def test_run_full_refresh_loop_waits_for_stale_data(web_settings: Settings
     async with open_refresher(web_settings) as harness:
         await harness.add(
             Project(full_name='Tatsh/demo',
+                    gathered_at=utc_now() - timedelta(seconds=600),
                     name='demo',
                     refreshed_at=utc_now() - timedelta(seconds=600)),
-            Project(full_name='Tatsh/old', name='old', refreshed_at=utc_now() - timedelta(days=1)))
+            Project(full_name='Tatsh/old',
+                    gathered_at=utc_now() - timedelta(days=1),
+                    name='old',
+                    refreshed_at=utc_now() - timedelta(days=1)))
         full_refresh = mocker.patch.object(harness.refresher, 'full_refresh')
         sleep = mocker.patch('ultra_todo.web.refresher.asyncio.sleep',
                              side_effect=asyncio.CancelledError())
@@ -561,16 +579,205 @@ async def test_run_full_refresh_loop_waits_for_stale_data(web_settings: Settings
         assert cast('float', sleep.await_args.args[0]) == pytest.approx(1200, abs=30)
 
 
+async def test_run_full_refresh_loop_starts_when_details_are_pending(web_settings: Settings,
+                                                                     mocker: MockerFixture) -> None:
+    async with open_refresher(web_settings) as harness:
+        await harness.add(Project(full_name='Tatsh/demo', gathered_at=utc_now(), name='demo'),
+                          Project(full_name='Tatsh/new', name='new'))
+        mocker.patch.object(harness.refresher, 'full_refresh')
+        sleep = mocker.patch('ultra_todo.web.refresher.asyncio.sleep',
+                             side_effect=asyncio.CancelledError())
+        with pytest.raises(asyncio.CancelledError):
+            await harness.refresher.run_full_refresh_loop()
+        sleep.assert_awaited_once_with(0)
+
+
+def listed_repo(name: str, **fields: Any) -> dict[str, Any]:
+    return {
+        'archived': False,
+        'created_at': '2020-01-01T00:00:00Z',
+        'default_branch': 'main',
+        'description': None,
+        'fork': False,
+        'forks_count': 1,
+        'full_name': f'Tatsh/{name}',
+        'has_issues': True,
+        'has_pages': False,
+        'homepage': None,
+        'html_url': f'https://github.com/Tatsh/{name}',
+        'language': 'Python',
+        'license': {
+            'spdx_id': 'MIT'
+        },
+        'name': name,
+        'open_issues_count': 4,
+        'owner': {
+            'avatar_url': 'https://avatars.example.com/1',
+            'login': 'Tatsh'
+        },
+        'pushed_at': '2026-11-01T00:00:00Z',
+        'size': 10,
+        'stargazers_count': 5,
+        'topics': ['cli'],
+        'watchers_count': 5,
+        **fields,
+    }
+
+
+async def test_full_refresh_stores_listing_before_details(web_settings: Settings,
+                                                          mocker: MockerFixture) -> None:
+    async with open_refresher(web_settings) as harness:
+        await harness.add(Project(full_name='Tatsh/known', name='known', stars=99))
+        mock_github(harness,
+                    mocker,
+                    listing=[
+                        listed_repo('fresh'),
+                        listed_repo('known'),
+                        listed_repo('old', archived=True),
+                        listed_repo('quiet', has_issues=False, license=None, topics=None),
+                    ])
+        seen: list[str] = []
+
+        async def no_details() -> AsyncIterator[GatheredProject]:
+            seen.extend(sorted(p.name for p in await harness.all(Project)))
+            async for project in iterate():
+                yield project
+
+        mocker.patch.object(harness.refresher.ultra, 'iter_projects', side_effect=no_details)
+        with harness.broadcaster.subscribe() as queue:
+            await harness.refresher.full_refresh()
+            published = [data['name'] for event, data in drain_queue(queue) if event == 'project']
+        assert seen == ['fresh', 'known', 'quiet']
+        assert published == ['fresh', 'quiet']
+        fresh = await harness.project('Tatsh/fresh')
+        assert fresh.gathered_at is None
+        assert (fresh.stars, fresh.license, fresh.open_issues, fresh.topics) == (5, 'MIT', 4, [
+            'cli'
+        ])
+        quiet = await harness.project('Tatsh/quiet')
+        assert (quiet.license, quiet.open_issues, quiet.topics) == ('unknown', 0, [])
+        assert (await harness.project('Tatsh/known')).stars == 99
+
+
+async def test_store_does_not_hold_the_database_during_requests(web_settings: Settings,
+                                                                config: UltraTodoConfig,
+                                                                mocker: MockerFixture) -> None:
+    mocker.patch('ultra_todo.web.db.SQLITE_BUSY_TIMEOUT_MS', 100)
+    async with open_refresher(web_settings) as harness:
+        await harness.add(Project(full_name='Tatsh/demo', name='demo'))
+        mocks = mock_github(harness, mocker)
+
+        async def write_while_fetching(*_: Any) -> list[dict[str, Any]]:
+            await harness.add(Event(created_at=utc_now(), id='during-request'))
+            return []
+
+        mocks['runs'].side_effect = write_while_fetching
+        mocker.patch.object(harness.refresher.ultra,
+                            'iter_projects',
+                            return_value=iterate(gathered(config)))
+        await harness.refresher.full_refresh()
+        assert [e.id for e in await harness.all(Event)] == ['during-request']
+        assert (await harness.project()).gathered_at is not None
+
+
+def involved_item(number: int, **fields: Any) -> dict[str, Any]:
+    return {
+        'closed_at': None,
+        'comments': 0,
+        'html_url': f'https://github.com/other/lib/pull/{number}',
+        'id': number * 100,
+        'number': number,
+        'repository_url': 'https://api.github.com/repos/other/lib',
+        'title': f'Change {number}',
+        'updated_at': utc_now().isoformat(),
+        **fields,
+    }
+
+
+async def test_poll_involved(web_settings: Settings, mocker: MockerFixture) -> None:
+    async with open_refresher(web_settings) as harness:
+        api = harness.refresher.api
+        mocker.patch.object(api,
+                            'involved_issues',
+                            return_value=[
+                                involved_item(1,
+                                              closed_at='2026-11-02T00:00:00Z',
+                                              pull_request={'merged_at': '2026-11-02T00:00:00Z'}),
+                                involved_item(2,
+                                              closed_at='2026-11-03T00:00:00Z',
+                                              pull_request={'merged_at': None}),
+                                involved_item(3, closed_at='2026-11-03T00:00:00Z'),
+                                involved_item(
+                                    4,
+                                    comments=2,
+                                    updated_at=(utc_now() + timedelta(hours=1)).isoformat()),
+                                involved_item(5,
+                                              closed_at='2020-01-01T00:00:00Z',
+                                              comments=1,
+                                              updated_at='2020-01-01T00:00:00Z'),
+                            ])
+        comments = mocker.patch.object(api,
+                                       'issue_comments',
+                                       return_value=[{
+                                           'created_at': '2026-11-04T00:00:00Z',
+                                           'html_url': 'https://github.com/other/lib/pull/4#c1',
+                                           'id': 7,
+                                           'user': {
+                                               'login': 'maintainer'
+                                           }
+                                       }, {
+                                           'id': 8,
+                                           'user': {
+                                               'login': web_settings.github_username
+                                           }
+                                       }])
+        await harness.refresher.poll_involved()
+        await harness.refresher.poll_involved()
+        events = {e.id: e for e in await harness.all(Event)}
+        assert sorted(events) == [
+            'comment-7', 'thread-100-merged', 'thread-200-closed', 'thread-300-closed'
+        ]
+        assert events['thread-100-merged'].summary == 'Pull request #1 merged: Change 1'
+        assert events['thread-100-merged'].repo_full_name == 'other/lib'
+        assert events['thread-100-merged'].source == 'search'
+        assert events['thread-200-closed'].type == 'pull_request'
+        assert events['thread-300-closed'].summary == 'Issue #3 closed: Change 3'
+        assert events['comment-7'].actor == 'maintainer'
+        assert events['comment-7'].summary == 'Comment on #4: Change 4'
+        assert events['comment-7'].url == 'https://github.com/other/lib/pull/4#c1'
+        assert {c.args[1] for c in comments.await_args_list} == {4}
+        first_since, second_since = (c.args[2] for c in comments.await_args_list)
+        assert utc_now() - first_since == pytest.approx(INVOLVED_BACKFILL, abs=timedelta(minutes=1))
+        assert second_since > first_since
+
+
+async def test_poll_involved_retries_window_after_failure(web_settings: Settings,
+                                                          mocker: MockerFixture) -> None:
+    async with open_refresher(web_settings) as harness:
+        api = harness.refresher.api
+        mocker.patch.object(api, 'involved_issues', return_value=[involved_item(4, comments=1)])
+        comments = mocker.patch.object(api,
+                                       'issue_comments',
+                                       side_effect=[RuntimeError('boom'), []])
+        with pytest.raises(RuntimeError, match='boom'):
+            await harness.refresher.poll_involved()
+        await harness.refresher.poll_involved()
+        first_since, second_since = (c.args[2] for c in comments.await_args_list)
+        assert first_since == second_since
+
+
 async def test_run_events_loop(web_settings: Settings, mocker: MockerFixture,
                                caplog: pytest.LogCaptureFixture) -> None:
     async with open_refresher(replace(web_settings, events_interval=5)) as harness:
         poll = mocker.patch.object(harness.refresher,
                                    'poll_events',
                                    side_effect=[None, RuntimeError('boom'), None])
+        involved = mocker.patch.object(harness.refresher, 'poll_involved')
         sleep = mocker.patch('ultra_todo.web.refresher.asyncio.sleep',
                              side_effect=[None, None, asyncio.CancelledError()])
         with caplog.at_level(logging.ERROR), pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_events_loop()
+        assert involved.await_count == 2
         assert [c.kwargs for c in poll.await_args_list] == [{
             'schedule': False
         }, {

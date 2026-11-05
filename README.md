@@ -37,6 +37,9 @@ pip install ultra-todo
 gathers project data from GitHub, stores it in a database, and pushes changes to the browser with
 server-sent events. The browser never calls GitHub directly.
 
+On the first refresh, the table fills from the repository list within seconds. CI status, tags,
+coverage, and the other per-project details appear as gathering finishes for each project.
+
 The application has these views:
 
 - A project list with a table view (every column can be shown or hidden) and a grid view with
@@ -84,6 +87,13 @@ yarn dev:api
 yarn dev:web
 ```
 
+Pass `-d` to `ultra-todo-web` to log debug messages, SQL statements with parameters, migrations,
+and GitHub requests.
+
+```shell
+uv run ultra-todo-web -d --reload
+```
+
 ### Production
 
 Build the static frontend and serve it from the API server on one origin.
@@ -117,7 +127,8 @@ The server reads `ULTRA_TODO_*` environment variables.
 | `ULTRA_TODO_CHAT_EFFORT`          | `medium`                                      | Effort level (`low` to `max`) for chat replies.        |
 | `ULTRA_TODO_RTD_TOKEN`            | empty (documentation status not gathered)     | Read the Docs token.                                   |
 | `ULTRA_TODO_STATIC_DIR`           | empty                                         | Exported frontend served at `/`.                       |
-| `ULTRA_TODO_CONFIG_FILE`          | `config.toml` in the user config directory    | Exception lists shared with `gen-table`.               |
+| `ULTRA_TODO_CONFIG_FILE`          | `config.toml` in the user config directory    | Exception lists.                                       |
+| `ULTRA_TODO_DEBUG`                | `0`                                           | Set to `1` for the same logging as `-d`.               |
 | `ULTRA_TODO_RUN_BACKFILL_PAGES`   | `3`                                           | Pages of 100 runs fetched for a new project.           |
 
 The chat panel authenticates with the Anthropic API through `ANTHROPIC_API_KEY` or an
