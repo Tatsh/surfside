@@ -68,6 +68,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   limit of 30 requests a minute that stalled the first refresh
 - Project type detection runs concurrently for each page of repositories
 - A project that could not be stored is retried at the end of the full refresh
+- Coverage and CI success rates are shown with one decimal place
 - The activity feed includes merges, closes, and comments by other users on threads involving the
   tracked user in repositories of other owners. Events link to the comment, pull request, or issue
   instead of the repository, and repositories that are not tracked link to GitHub
@@ -90,6 +91,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Grid view ignoring custom repository social preview images
 - Project score being a fraction with fractional Coveralls coverage instead of an integer
 - `ultra-todo-web --reload` not configuring logging in the server process. `-d` now also logs SQL
   statements, migrations, and GitHub requests

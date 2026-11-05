@@ -25,6 +25,7 @@ def with_query(url: str) -> re.Pattern[str]:
     return re.compile(re.escape(url) + r'(\?.*)?$')
 
 
+OPEN_GRAPH_URL = 'https://opengraph.githubassets.com/1/Tatsh/demo'
 RUNS_URL = with_query('https://api.github.com/repos/Tatsh/demo/actions/runs')
 
 
@@ -344,11 +345,118 @@ async def test_oauth_login(requests_mock: NiquestsMocker) -> None:
                                                                   (404, b'x', None)])
 async def test_social_preview(requests_mock: NiquestsMocker, status_code: int, content: bytes,
                               expected: bytes | None) -> None:
-    requests_mock.get('https://opengraph.githubassets.com/1/Tatsh/demo',
-                      content=content,
-                      status_code=status_code)
+    requests_mock.post('https://api.github.com/graphql',
+                       json={'data': {
+                           'repository': {
+                               'openGraphImageUrl': OPEN_GRAPH_URL
+                           }
+                       }})
+    requests_mock.get(OPEN_GRAPH_URL, content=content, status_code=status_code)
     api = make_api()
     assert await api.social_preview('Tatsh/demo') == expected
+    await api.aclose()
+
+
+async def test_social_preview_requests_the_custom_image_with_the_token(
+        requests_mock: NiquestsMocker) -> None:
+    custom_url = 'https://repository-images.githubusercontent.com/1/custom'
+    route = requests_mock.post('https://api.github.com/graphql',
+                               json={'data': {
+                                   'repository': {
+                                       'openGraphImageUrl': custom_url
+                                   }
+                               }})
+    requests_mock.get(custom_url, content=b'custom')
+    api = make_api()
+    assert await api.social_preview('Tatsh/demo') == b'custom'
+    assert sent_header(route, 'Authorization') == 'token tok'
+    assert sent_json(route)['variables'] == {'name': 'demo', 'owner': 'Tatsh'}
+    await api.aclose()
+
+
+async def test_social_preview_does_not_send_the_token_to_the_image_host(
+        requests_mock: NiquestsMocker) -> None:
+    custom_url = 'https://repository-images.githubusercontent.com/1/custom'
+    requests_mock.post('https://api.github.com/graphql',
+                       json={'data': {
+                           'repository': {
+                               'openGraphImageUrl': custom_url
+                           }
+                       }})
+    image = requests_mock.get(custom_url, content=b'custom')
+    api = make_api()
+    assert await api.social_preview('Tatsh/demo') == b'custom'
+    headers = image.calls[-1].request.headers
+    assert headers is not None
+    assert 'Authorization' not in headers
+    await api.aclose()
+
+
+async def test_social_preview_custom_image_failure_does_not_fall_back(
+        requests_mock: NiquestsMocker) -> None:
+    custom_url = 'https://repository-images.githubusercontent.com/1/custom'
+    requests_mock.post('https://api.github.com/graphql',
+                       json={'data': {
+                           'repository': {
+                               'openGraphImageUrl': custom_url
+                           }
+                       }})
+    requests_mock.get(custom_url, status_code=404)
+    generated = requests_mock.get(OPEN_GRAPH_URL, content=b'generated')
+    api = make_api()
+    assert await api.social_preview('Tatsh/demo') is None
+    assert not generated.calls
+    await api.aclose()
+
+
+async def test_social_preview_uses_the_token_from_use_token(requests_mock: NiquestsMocker) -> None:
+    route = requests_mock.post('https://api.github.com/graphql',
+                               json={'data': {
+                                   'repository': None
+                               }})
+    requests_mock.get(OPEN_GRAPH_URL, content=b'generated')
+    api = make_api()
+    api.use_token('gho_new')
+    await api.social_preview('Tatsh/demo')
+    assert sent_header(route, 'Authorization') == 'token gho_new'
+    await api.aclose()
+
+
+@pytest.mark.parametrize('response', [{
+    'status_code': 502
+}, {
+    'content': b'<html>'
+}, {
+    'content': b''
+}, {
+    'content': b'null'
+}, {
+    'json': {
+        'data': None,
+        'errors': [{}]
+    }
+}, {
+    'json': {
+        'data': {
+            'repository': None
+        },
+        'errors': [{}]
+    }
+}, {
+    'json': {
+        'data': {
+            'repository': {
+                'openGraphImageUrl': None
+            }
+        }
+    }
+}])
+async def test_social_preview_falls_back_to_generated_image(requests_mock: NiquestsMocker,
+                                                            response: dict[str, Any]) -> None:
+    requests_mock.post('https://api.github.com/graphql', **response)
+    requests_mock.get(OPEN_GRAPH_URL, content=b'generated')
+    api = make_api()
+    assert await api.social_preview('Tatsh/demo') == b'generated'
     await api.aclose()
 
 
