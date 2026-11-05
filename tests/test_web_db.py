@@ -8,7 +8,9 @@ import sqlite3
 
 from alembic import command
 from alembic.script import ScriptDirectory
-from sqlalchemy import text
+from sqlalchemy import BigInteger, text
+from sqlmodel import SQLModel
+import pytest
 
 from ultra_todo import migrations
 from ultra_todo.web.db import SQLITE_BUSY_TIMEOUT_MS, Database, alembic_config
@@ -130,6 +132,19 @@ async def test_percentages_keep_their_fractions(tmp_path: Path) -> None:
     await db.dispose()
     assert tuple(project) == (92.73214285714286, 0.875)
     assert tuple(snapshot) == (92.73214285714286,)
+
+
+@pytest.mark.parametrize(('table', 'column'), [('credential', 'sign_count'), ('workflow', 'id'),
+                                               ('workflowrun', 'id'),
+                                               ('workflowrun', 'workflow_id')])
+def test_values_above_32_bits_use_big_integers(tmp_path: Path, table: str, column: str) -> None:
+    path = tmp_path / 'types.sqlite'
+    command.upgrade(alembic_config(f'sqlite+aiosqlite:///{path}'), 'head')
+    with sqlite3.connect(path) as connection:
+        types = {row[1]: row[2] for row in connection.execute(f'PRAGMA table_info({table})')}
+    connection.close()
+    assert types[column] == 'BIGINT'
+    assert isinstance(SQLModel.metadata.tables[table].c[column].type, BigInteger)
 
 
 def test_other_databases_are_not_configured_for_sqlite(mocker: MockerFixture) -> None:

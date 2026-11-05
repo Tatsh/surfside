@@ -126,7 +126,7 @@ def upgrade() -> None:
                     sa.Column('id', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
                     sa.Column('last_used_at', sa.DateTime(timezone=True), nullable=True),
                     sa.Column('public_key', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-                    sa.Column('sign_count', sa.Integer(), nullable=False),
+                    sa.Column('sign_count', sa.BigInteger(), nullable=False),
                     sa.Column('transports', sa.JSON(), nullable=False),
                     sa.Column('user_id', sa.Integer(), nullable=False),
                     sa.ForeignKeyConstraint(
@@ -160,7 +160,7 @@ def upgrade() -> None:
 
     op.create_table('workflow',
                     sa.Column('html_url', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-                    sa.Column('id', sa.Integer(), nullable=False),
+                    sa.Column('id', sa.BigInteger(), nullable=False),
                     sa.Column('name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
                     sa.Column('path', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
                     sa.Column('project_id', sa.Integer(), nullable=False),
@@ -181,7 +181,7 @@ def upgrade() -> None:
                     sa.Column('event', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
                     sa.Column('head_sha', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
                     sa.Column('html_url', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-                    sa.Column('id', sa.Integer(), nullable=False),
+                    sa.Column('id', sa.BigInteger(), nullable=False),
                     sa.Column('name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
                     sa.Column('project_id', sa.Integer(), nullable=False),
                     sa.Column('run_attempt', sa.Integer(), nullable=False),
@@ -189,7 +189,7 @@ def upgrade() -> None:
                     sa.Column('run_started_at', sa.DateTime(timezone=True), nullable=True),
                     sa.Column('status', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
                     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
-                    sa.Column('workflow_id', sa.Integer(), nullable=False),
+                    sa.Column('workflow_id', sa.BigInteger(), nullable=False),
                     sa.ForeignKeyConstraint(
                         ['project_id'],
                         ['project.id'],

@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, Column, DateTime, TypeDecorator
+from sqlalchemy import JSON, BigInteger, Column, DateTime, TypeDecorator
 from sqlmodel import Field, SQLModel
 from typing_extensions import override
 
@@ -183,7 +183,7 @@ class Workflow(SQLModel, table=True):
 
     html_url: str = ''
     """Workflow web URL."""
-    id: int = Field(primary_key=True)
+    id: int = Field(primary_key=True, sa_type=BigInteger)
     """GitHub workflow identifier."""
     name: str = ''
     """Display name."""
@@ -214,7 +214,7 @@ class WorkflowRun(SQLModel, table=True):
     """Head commit SHA."""
     html_url: str = ''
     """Run web URL."""
-    id: int = Field(primary_key=True)
+    id: int = Field(primary_key=True, sa_type=BigInteger)
     """GitHub run identifier."""
     name: str = ''
     """Workflow display name."""
@@ -230,7 +230,7 @@ class WorkflowRun(SQLModel, table=True):
     """Status, such as ``queued``, ``in_progress``, or ``completed``."""
     updated_at: datetime | None = _dt(nullable=True)
     """Last update time. For completed runs this approximates the end time."""
-    workflow_id: int = Field(index=True)
+    workflow_id: int = Field(index=True, sa_type=BigInteger)
     """GitHub workflow identifier."""
 
 
@@ -289,7 +289,7 @@ class Credential(SQLModel, table=True):
     """Time of the last successful sign-in."""
     public_key: str = ''
     """COSE public key, base64url encoded."""
-    sign_count: int = 0
+    sign_count: int = Field(default=0, sa_type=BigInteger)
     """Signature counter reported by the authenticator."""
     transports: list[str] = _json()
     """Transports reported by the browser, such as ``internal`` or ``usb``."""
