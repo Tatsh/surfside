@@ -7,9 +7,10 @@ from typing import TYPE_CHECKING
 import asyncio
 import re
 
+import pytest
+
 from conftest import make_repo
 from ultra_todo.providers import GitHubProvider, GitLabProvider, ProviderConfig
-from ultra_todo.typing import FailingWorkflow
 
 if TYPE_CHECKING:
     from conftest import NiquestsMocker
@@ -149,23 +150,6 @@ class TestGitHubProviderFileOps:
         assert await p.get_coveralls_data(repo) is None
 
     @staticmethod
-    async def test_get_pages_info_no_pages() -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        assert await p.get_pages_info(repo) is None
-
-    @staticmethod
-    async def test_get_pages_info_with_pages(requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        repo['has_pages'] = True
-        requests_mock.get('https://api.github.com/repos/Tatsh/test/pages',
-                          json={'build_type': 'legacy'})
-        result = await p.get_pages_info(repo)
-        assert result is not None
-        assert result['build_type'] == 'legacy'
-
-    @staticmethod
     async def test_detect_project_type_wiswa(requests_mock: NiquestsMocker) -> None:
         p = TestGitHubProviderFileOps._make_provider()
         repo = TestGitHubProviderFileOps._make_repo()
@@ -193,185 +177,6 @@ class TestGitHubProviderFileOps:
             'https://api.github.com/repos/Tatsh/test/contents/.github/workflows/qa.yml',
             status_code=HTTPStatus.OK)
         assert await p.ci_workflow_exists(repo, 'qa') is True
-
-    @staticmethod
-    async def test_all_workflows_successful_all_success(requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-                          json={
-                              'workflows': [{
-                                  'id': 1,
-                                  'name': 'QA',
-                                  'path': '.github/workflows/qa.yml'
-                              }, {
-                                  'id': 2,
-                                  'name': 'Tests',
-                                  'path': '.github/workflows/tests.yml'
-                              }, {
-                                  'id': 3,
-                                  'name': 'Ignored',
-                                  'path': '.github/workflows/ignored.yaml'
-                              }]
-                          })
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
-            json={'workflow_runs': [{
-                'conclusion': 'success'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/2/runs?per_page=1&status=completed',
-            json={'workflow_runs': [{
-                'conclusion': 'success'
-            }]})
-        assert await p.all_workflows_successful(repo) == ()
-
-    @staticmethod
-    async def test_all_workflows_successful_no_runs_is_ok(requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-            json={'workflows': [{
-                'id': 1,
-                'name': 'QA',
-                'path': '.github/workflows/qa.yml'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
-            json={'workflow_runs': []})
-        assert await p.all_workflows_successful(repo) == ()
-
-    @staticmethod
-    async def test_all_workflows_successful_non_failing_conclusions(
-            requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-                          json={
-                              'workflows': [{
-                                  'id': 1,
-                                  'name': 'A',
-                                  'path': '.github/workflows/a.yml'
-                              }, {
-                                  'id': 2,
-                                  'name': 'B',
-                                  'path': '.github/workflows/b.yml'
-                              }, {
-                                  'id': 3,
-                                  'name': 'C',
-                                  'path': '.github/workflows/c.yml'
-                              }]
-                          })
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
-            json={'workflow_runs': [{
-                'conclusion': 'cancelled'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/2/runs?per_page=1&status=completed',
-            json={'workflow_runs': [{
-                'conclusion': 'skipped'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/3/runs?per_page=1&status=completed',
-            json={'workflow_runs': [{
-                'conclusion': 'neutral'
-            }]})
-        assert await p.all_workflows_successful(repo) == ()
-
-    @staticmethod
-    async def test_all_workflows_successful_timed_out_is_failure(
-            requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-            json={'workflows': [{
-                'id': 1,
-                'name': 'QA',
-                'path': '.github/workflows/qa.yml'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
-            json={
-                'workflow_runs': [{
-                    'conclusion': 'timed_out',
-                    'html_url': 'https://github.com/Tatsh/test/actions/runs/100'
-                }]
-            })
-        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
-            name='QA', url='https://github.com/Tatsh/test/actions/runs/100'),)
-
-    @staticmethod
-    async def test_all_workflows_successful_running_runs_ignored(
-            requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-            json={'workflows': [{
-                'id': 1,
-                'name': 'QA',
-                'path': '.github/workflows/qa.yml'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
-            json={
-                'workflow_runs': [{
-                    'conclusion': 'success',
-                    'html_url': 'https://github.com/Tatsh/test/actions/runs/200'
-                }]
-            })
-        assert await p.all_workflows_successful(repo) == ()
-
-    @staticmethod
-    async def test_all_workflows_successful_one_failure(requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-            json={'workflows': [{
-                'id': 1,
-                'name': 'QA',
-                'path': '.github/workflows/qa.yml'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
-            json={
-                'workflow_runs': [{
-                    'conclusion': 'failure',
-                    'html_url': 'https://github.com/Tatsh/test/actions/runs/300'
-                }]
-            })
-        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
-            name='QA', url='https://github.com/Tatsh/test/actions/runs/300'),)
-
-    @staticmethod
-    async def test_all_workflows_successful_list_error(requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get('https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-                          status_code=HTTPStatus.NOT_FOUND)
-        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
-            name='test', url='https://github.com/Tatsh/test/actions'),)
-
-    @staticmethod
-    async def test_all_workflows_successful_runs_error(requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderFileOps._make_provider()
-        repo = TestGitHubProviderFileOps._make_repo()
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows?per_page=100',
-            json={'workflows': [{
-                'id': 1,
-                'name': 'QA',
-                'path': '.github/workflows/qa.yml'
-            }]})
-        requests_mock.get(
-            'https://api.github.com/repos/Tatsh/test/actions/workflows/1/runs?per_page=1&status=completed',
-            status_code=HTTPStatus.INTERNAL_SERVER_ERROR)
-        assert await p.all_workflows_successful(repo) == (FailingWorkflow(
-            name='QA', url='https://github.com/Tatsh/test/actions/workflows/qa.yml'),)
 
 
 class TestGitHubProviderGetRepo:
@@ -752,58 +557,34 @@ class TestGitHubProviderGetTags:
     async def test_open_pull_requests_count_ok(requests_mock: NiquestsMocker) -> None:
         p = TestGitHubProviderGetTags._make_provider()
         repo = TestGitHubProviderGetTags._make_repo()
-        requests_mock.get(re.compile(r'https://api\.github\.com/search/issues.*'),
-                          json={'total_count': 7})
+        requests_mock.get(
+            re.compile(r'https://api\.github\.com/repos/.+/pulls\?.*'),
+            headers={
+                'link': (
+                    '<https://api.github.com/repositories/1/pulls?per_page=1&state=open&page=2>'
+                    '; rel="next", <https://api.github.com/repositories/1/pulls?per_page=1&'
+                    'state=open&page=7>; rel="last"')
+            },
+            json=[{}])
         assert await p.open_pull_requests_count(repo) == 7
+
+    @pytest.mark.parametrize(('body', 'expected'), [([], 0), ([{}], 1)])
+    @staticmethod
+    async def test_open_pull_requests_count_single_page(requests_mock: NiquestsMocker,
+                                                        body: list[dict[str, str]],
+                                                        expected: int) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get(re.compile(r'https://api\.github\.com/repos/.+/pulls\?.*'), json=body)
+        assert await p.open_pull_requests_count(repo) == expected
 
     @staticmethod
     async def test_open_pull_requests_count_error(requests_mock: NiquestsMocker) -> None:
         p = TestGitHubProviderGetTags._make_provider()
         repo = TestGitHubProviderGetTags._make_repo()
-        requests_mock.get(re.compile(r'https://api\.github\.com/search/issues.*'),
+        requests_mock.get(re.compile(r'https://api\.github\.com/repos/.+/pulls\?.*'),
                           status_code=HTTPStatus.UNPROCESSABLE_ENTITY)
         assert await p.open_pull_requests_count(repo) == 0
-
-    @staticmethod
-    async def test_get_pages_info_api_error(requests_mock: NiquestsMocker) -> None:
-        p = TestGitHubProviderGetTags._make_provider()
-        repo = TestGitHubProviderGetTags._make_repo()
-        repo['has_pages'] = True
-        requests_mock.get('https://api.github.com/repos/Tatsh/test/pages',
-                          status_code=HTTPStatus.NOT_FOUND)
-        assert await p.get_pages_info(repo) is None
-
-
-class TestGitLabProviderAllWorkflowsSuccessful:
-    @staticmethod
-    async def test_returns_true() -> None:
-        cfg = ProviderConfig(type='gitlab', username='user', token='tok')
-        p = GitLabProvider(cfg)
-        repo: Repo = {
-            'archived': False,
-            'contents_url': 'https://gitlab.com/api/v4/projects/42/repository/files/{+path}',
-            'default_branch': 'main',
-            'fork': False,
-            'forks_count': 0,
-            'has_issues': True,
-            'has_pages': False,
-            'html_url': 'https://gitlab.com/user/test',
-            'license': None,
-            'name': 'test',
-            'open_issues_count': 0,
-            'owner': {
-                'login': 'user'
-            },
-            'project_id': '42',
-            'project_type': 'other',
-            'provider_type': 'gitlab',
-            'pushed_at': '2025-01-01T00:00:00Z',
-            'size': 0,
-            'stargazers_count': 0,
-            'tags_url': 'https://gitlab.com/api/v4/projects/42/repository/tags',
-            'watchers_count': 0
-        }
-        assert await p.all_workflows_successful(repo) == ()
 
 
 class TestGitLabProviderCanGetTags:
@@ -885,24 +666,6 @@ class TestGitLabProviderCanGetTags:
             })
         assert await p.get_file_content(repo, 'file.txt') == b'plain text'
 
-    @staticmethod
-    async def test_get_pages_info_ok(requests_mock: NiquestsMocker) -> None:
-        p = TestGitLabProviderCanGetTags._make_provider()
-        repo = TestGitLabProviderCanGetTags._make_repo()
-        requests_mock.get('https://gitlab.com/api/v4/projects/42/pages',
-                          json={'url': 'https://user.gitlab.io/test'})
-        result = await p.get_pages_info(repo)
-        assert result is not None
-        assert result['url'] == 'https://user.gitlab.io/test'
-
-    @staticmethod
-    async def test_get_pages_info_error(requests_mock: NiquestsMocker) -> None:
-        p = TestGitLabProviderCanGetTags._make_provider()
-        repo = TestGitLabProviderCanGetTags._make_repo()
-        requests_mock.get('https://gitlab.com/api/v4/projects/42/pages',
-                          status_code=HTTPStatus.NOT_FOUND)
-        assert await p.get_pages_info(repo) is None
-
 
 class TestGitLabProviderIterReposExtended:
     @staticmethod
@@ -976,69 +739,3 @@ class TestGitLabProviderIterReposExtended:
         repos = [r async for r in p.iter_repos()]
         assert len(repos) == 1
         assert repos[0]['fork'] is True
-
-
-class TestGitLabBadges:
-    """Test that GitLab repos produce correct badge markdown."""
-    @staticmethod
-    def test_qa_badge_gitlab() -> None:
-        from conftest import make_repo
-        from ultra_todo.dataclasses import Project, UltraTodoConfig
-        config = UltraTodoConfig(coverage_exceptions=set(),
-                                 docs_exceptions=set(),
-                                 exclusions=set(),
-                                 fork_exceptions=set(),
-                                 man_exceptions=set(),
-                                 npm_publish_exceptions=set(),
-                                 python_exceptions=set(),
-                                 rtd_mapping={},
-                                 tags_exceptions=set(),
-                                 tests_exceptions=set())
-        repo = make_repo(provider_type='gitlab',
-                         html_url='https://gitlab.com/user/proj',
-                         default_branch='main')
-        project = Project(config=config, name='proj', repo=repo, has_qa_yml=True)
-        assert 'pipeline.svg' in project.qa_badge_uri
-        assert '/-/pipelines' in project.qa_badge_markdown
-
-    @staticmethod
-    def test_tests_badge_gitlab() -> None:
-        from conftest import make_repo
-        from ultra_todo.dataclasses import Project, UltraTodoConfig
-        config = UltraTodoConfig(coverage_exceptions=set(),
-                                 docs_exceptions=set(),
-                                 exclusions=set(),
-                                 fork_exceptions=set(),
-                                 man_exceptions=set(),
-                                 npm_publish_exceptions=set(),
-                                 python_exceptions=set(),
-                                 rtd_mapping={},
-                                 tags_exceptions=set(),
-                                 tests_exceptions=set())
-        repo = make_repo(provider_type='gitlab',
-                         html_url='https://gitlab.com/user/proj',
-                         default_branch='main')
-        project = Project(config=config, name='proj', repo=repo, tests_in_ci=True)
-        assert 'pipeline.svg' in project.tests_badge_uri
-        assert '/-/pipelines' in project.tests_badge_markdown
-
-    @staticmethod
-    def test_coverage_badge_gitlab() -> None:
-        from conftest import make_repo
-        from ultra_todo.dataclasses import Project, UltraTodoConfig
-        config = UltraTodoConfig(coverage_exceptions=set(),
-                                 docs_exceptions=set(),
-                                 exclusions=set(),
-                                 fork_exceptions=set(),
-                                 man_exceptions=set(),
-                                 npm_publish_exceptions=set(),
-                                 python_exceptions=set(),
-                                 rtd_mapping={},
-                                 tags_exceptions=set(),
-                                 tests_exceptions=set())
-        repo = make_repo(provider_type='gitlab',
-                         html_url='https://gitlab.com/user/proj',
-                         default_branch='main')
-        project = Project(config=config, name='proj', repo=repo, coveralls={'covered_percent': 80})
-        assert 'coverage.svg' in project.coverage_badge_markdown
-        assert '/-/pipelines' in project.coverage_badge_markdown

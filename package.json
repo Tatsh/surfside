@@ -58,7 +58,7 @@
     "remark-gfm": "^4.0.1",
     "zustand": "^5.0.16"
   },
-  "description": "Command line tool to generate a table of project statuses.",
+  "description": "Live web application showing the status of projects.",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@prettier/plugin-xml": "^3.4.2",

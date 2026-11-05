@@ -15,7 +15,6 @@ import re
 
 from typing_extensions import override
 
-from .typing import FailingWorkflow
 from .utils.session import build_github_session, build_session
 
 if TYPE_CHECKING:
@@ -27,11 +26,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-_SUCCESSFUL_CONCLUSIONS = frozenset({'cancelled', 'neutral', 'skipped', 'success'})
-"""Workflow run conclusions treated as non-failing.
-
-:meta hide-value:
-"""
+_LAST_PAGE_RE = re.compile(r'[?&]page=(?P<page>[0-9]+)[^>]*>; rel="last"')
 
 
 @dataclass
@@ -224,22 +219,6 @@ class Provider(ABC):
         """
 
     @abstractmethod
-    async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
-        """
-        Return pages/deployment info, or ``None`` if not applicable.
-
-        Parameters
-        ----------
-        repo : Repo
-            Repository data.
-
-        Returns
-        -------
-        dict[str, Any] | None
-            Pages information, or ``None`` if unavailable.
-        """
-
-    @abstractmethod
     async def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
         """
         Return Coveralls JSON data, or ``None`` if unavailable.
@@ -269,29 +248,6 @@ class Provider(ABC):
         -------
         int
             Number of open pull requests, or ``0`` if unavailable.
-        """
-
-    @abstractmethod
-    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
-        """
-        Return failing workflows with links to their most recent completed runs.
-
-        Runs that are still in progress, queued, or otherwise not completed are ignored;
-        the most recent **completed** run is the one classified.
-
-        Parameters
-        ----------
-        repo : Repo
-            Repository data.
-
-        Returns
-        -------
-        tuple[FailingWorkflow, ...]
-            An empty tuple when every workflow's most recent completed run concluded with
-            ``'success'``, ``'cancelled'``, ``'skipped'``, or ``'neutral'``. Otherwise, a
-            tuple of :py:class:`~ultra_todo.typing.FailingWorkflow` entries pairing the
-            workflow name with a URL that points to the failed run (or to the workflow page
-            when the run is unavailable).
         """
 
     async def ci_workflow_exists(self, repo: Repo, name: str) -> bool:
@@ -384,6 +340,19 @@ class GitHubProvider(Provider):
         Repo
             Normalised repository data.
         """
+        async for page in self.iter_repo_pages():
+            for repo in await asyncio.gather(*(self.normalise_repo(d) for d in page)):
+                yield repo
+
+    async def iter_repo_pages(self) -> AsyncIterator[list[dict[str, Any]]]:
+        """
+        Yield pages of public repositories of the configured user, most recently pushed first.
+
+        Yields
+        ------
+        list[dict[str, Any]]
+            Repository objects as returned by the GitHub API.
+        """
         has_next_page = True
         page_number = 1
         while has_next_page:
@@ -399,12 +368,14 @@ class GitHubProvider(Provider):
             r.raise_for_status()
             has_next_page = 'link' in r.headers and 'rel="next"' in str(r.headers['link'])
             page_number += 1
+            page: list[dict[str, Any]] = []
             for repo_data in r.json():
                 if repo_data['owner']['login'] != self._config.username:
                     log.debug('Skipping %s: not owned by %s.', repo_data['name'],
                               self._config.username)
                     continue
-                yield await self.normalise_repo(repo_data)
+                page.append(repo_data)
+            yield page
 
     async def get_repo(self, name: str) -> Repo | None:
         """
@@ -569,95 +540,28 @@ class GitHubProvider(Provider):
     @override
     async def open_pull_requests_count(self, repo: Repo) -> int:
         """
-        Return the count of open pull requests via the GitHub search API.
+        Return the count of open pull requests.
+
+        The pulls endpoint is requested with one result per page. The number of the last page is
+        the count. The search API is not used because its limit is 30 requests a minute.
 
         Returns
         -------
         int
-            Number of open pull requests, or ``0`` if the search call fails.
+            Number of open pull requests, or ``0`` if the request fails.
         """
         u = self._config.username
-        r = await self._session.get(f'{self.api_base_url}/search/issues',
+        r = await self._session.get(f'{self.api_base_url}/repos/{u}/{repo["name"]}/pulls',
                                     params={
-                                        'q': f'repo:{u}/{repo["name"]} is:pr is:open',
-                                        'per_page': '1'
+                                        'per_page': '1',
+                                        'state': 'open'
                                     },
                                     timeout=self._timeout)
         if not r.ok:
             return 0
-        total = r.json().get('total_count', 0)
-        return int(total)
-
-    @override
-    async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
-        """
-        Return GitHub Pages info, or ``None`` if pages are not enabled.
-
-        Returns
-        -------
-        dict[str, Any] | None
-            Pages information, or ``None`` if unavailable.
-        """
-        if not repo['has_pages']:
-            return None
-        u = self._config.username
-        r = await self._session.get(f'{self.api_base_url}/repos/{u}/{repo["name"]}/pages',
-                                    timeout=self._timeout)
-        if not r.ok:
-            return None
-        result: dict[str, Any] = r.json()
-        return result
-
-    @override
-    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
-        """
-        Return failing workflows with links to their most recent completed runs.
-
-        The runs endpoint is queried with ``status=completed`` so that workflows currently
-        running, queued, or waiting are not classified; the most recent **completed** run is
-        what determines success or failure.
-
-        Parameters
-        ----------
-        repo : Repo
-            Repository data.
-
-        Returns
-        -------
-        tuple[FailingWorkflow, ...]
-            An empty tuple when all workflows' most recent completed runs have non-failing
-            conclusions, otherwise the failing workflows paired with a URL pointing to the
-            failed run (or to the workflow page when the run is unavailable).
-        """
-        u = self._config.username
-        r = await self._session.get(
-            f'{self.api_base_url}/repos/{u}/{repo["name"]}/actions/workflows',
-            params={'per_page': '100'},
-            timeout=self._timeout)
-        if not r.ok:
-            return (FailingWorkflow(name=repo['name'], url=f'{repo["html_url"]}/actions'),)
-        failing: list[FailingWorkflow] = []
-        for wf in r.json().get('workflows', []):
-            path = wf.get('path', '')
-            if not (path.startswith('.github/workflows/') and path.endswith('.yml')):
-                continue
-            workflow_url = f'{repo["html_url"]}/actions/workflows/{path.rsplit("/", 1)[-1]}'
-            rr = await self._session.get(
-                f'{self.api_base_url}/repos/{u}/{repo["name"]}/actions/workflows/'
-                f'{wf["id"]}/runs',
-                params={
-                    'per_page': '1',
-                    'status': 'completed'
-                },
-                timeout=self._timeout)
-            if not rr.ok:
-                failing.append(FailingWorkflow(name=wf.get('name', path), url=workflow_url))
-                continue
-            runs = rr.json().get('workflow_runs', [])
-            if runs and runs[0].get('conclusion') not in _SUCCESSFUL_CONCLUSIONS:
-                run_url = runs[0].get('html_url') or workflow_url
-                failing.append(FailingWorkflow(name=wf.get('name', path), url=run_url))
-        return tuple(failing)
+        if m := _LAST_PAGE_RE.search(str(r.headers.get('link', ''))):
+            return int(m.group('page'))
+        return len(r.json())
 
     @override
     async def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
@@ -911,24 +815,6 @@ class GitLabProvider(Provider):
         return len(r.json())
 
     @override
-    async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
-        """
-        Return GitLab Pages info, or ``None`` if unavailable.
-
-        Returns
-        -------
-        dict[str, Any] | None
-            Pages information, or ``None`` if unavailable.
-        """
-        pid = repo['project_id']
-        r = await self._session.get(f'{self.api_base_url}/projects/{pid}/pages',
-                                    timeout=self._timeout)
-        if not r.ok:
-            return None
-        result: dict[str, Any] = r.json()
-        return result
-
-    @override
     async def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
         """
         Return ``None`` --- Coveralls is not supported for GitLab repos.
@@ -939,23 +825,6 @@ class GitLabProvider(Provider):
             Always ``None``.
         """
         return None
-
-    @override
-    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
-        """
-        Return an empty tuple --- workflow status is not queried for GitLab repos.
-
-        Parameters
-        ----------
-        repo : Repo
-            Repository data.
-
-        Returns
-        -------
-        tuple[FailingWorkflow, ...]
-            Always an empty tuple.
-        """
-        return ()
 
     @override
     async def ci_workflow_exists(self, repo: Repo, name: str) -> bool:

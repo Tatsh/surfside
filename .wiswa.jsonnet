@@ -5,12 +5,13 @@ local utils = import 'utils.libjsonnet';
   // Project-specific
   package_manager: 'uv',
   private: true,
-  description: 'Command line tool to generate a table of project statuses.',
+  description: 'Live web application showing the status of projects.',
   keywords: ['command line', 'project management', 'productivity', 'todo', 'task'],
   project_name: 'ultra-todo',
   version: '0.0.0',
   want_codeql: false,  // until it is public
   want_main: true,
+  has_multiple_entry_points: true,
   want_flatpak: false,
   publishing+: { flathub: 'sh.tat.ultra-todo' },
   gitignore+: ['/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
@@ -85,7 +86,6 @@ local utils = import 'utils.libjsonnet';
   pyproject+: {
     project+: {
       scripts: {
-        'gen-table': 'ultra_todo.main:main',
         'ultra-todo-web': 'ultra_todo.web.main:main',
       },
     },

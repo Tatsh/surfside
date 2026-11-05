@@ -5,16 +5,15 @@ from __future__ import annotations
 from base64 import b64encode
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
+import asyncio
 import re
 
 from typing_extensions import override
 import pytest
 
 from conftest import make_repo
-from ultra_todo.dataclasses import Project, UltraTodoConfig
 from ultra_todo.providers import GitHubProvider, Provider
-from ultra_todo.typing import FailingWorkflow
-from ultra_todo.utils import RowDisplayedValues, UltraTodo, common_to_cells
+from ultra_todo.utils import UltraTodo
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -22,226 +21,12 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
     from conftest import NiquestsMocker
+    from ultra_todo.dataclasses import UltraTodoConfig
     from ultra_todo.typing import ProviderType, Repo
 
 _GH_REPOS_URL = ('https://api.github.com/user/repos'
                  '?direction=desc&page={page}&per_page=100'
                  '&sort=pushed&type=public')
-
-
-class TestRowDisplayedValues:
-    @staticmethod
-    def test_fields() -> None:
-        row = RowDisplayedValues(
-            project_name='name',
-            workflows_status=':white_check_mark:',
-            qa_badge='qa',
-            has_tags='tags',
-            tests_badge='tests',
-            coverage_badge='cov',
-            has_man_page='man',
-            published_docs='docs',
-            latest_release='v1.0.0',
-            commits_since='3',
-            type='python',
-            license='MIT',
-            open_issues='3',
-            open_pull_requests='1',
-            last_updated='2025-01-01',
-            forks='2',
-            stars_watchers='10',
-            score='50',
-        )
-        assert row.project_name == 'name'
-        assert row.score == '50'
-        assert row.latest_release == 'v1.0.0'
-        assert row.commits_since == '3'
-
-
-class TestCommonToCells:
-    @staticmethod
-    def test_basic_project(project: Project) -> None:
-        result = common_to_cells(project)
-        assert isinstance(result, RowDisplayedValues)
-        assert 'test-repo' in result.project_name
-        assert result.type == 'python'
-        assert result.license == 'MIT'
-        assert result.forks == ('[2](https://github.com/Tatsh/test-repo/forks)')
-        assert result.open_issues == ('[3](https://github.com/Tatsh/test-repo/issues)')
-        assert result.open_pull_requests == '0'
-        assert result.stars_watchers == ('[10](https://github.com/Tatsh/test-repo/stargazers)')
-
-    @staticmethod
-    def test_open_pull_requests_populated(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=2)
-        result = common_to_cells(project)
-        assert result.open_pull_requests == ('[2](https://github.com/Tatsh/test-repo/pulls)')
-
-    @staticmethod
-    def test_stubs_only_coverage_na(config: UltraTodoConfig) -> None:
-        repo = make_repo(name='my-stubs', project_type='python')
-        project = Project(config=config, name='my-stubs', repo=repo)
-        result = common_to_cells(project)
-        assert result.coverage_badge == 'n/a'
-
-    @staticmethod
-    def test_tests_exception_coverage_na(config: UltraTodoConfig, repo: Repo) -> None:
-        config.tests_exceptions = {'test-repo'}
-        project = Project(config=config, name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.coverage_badge == 'n/a'
-
-    @staticmethod
-    def test_coverage_exception_na(config: UltraTodoConfig, repo: Repo) -> None:
-        config.coverage_exceptions = {'test-repo'}
-        project = Project(config=config, name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.coverage_badge == 'n/a'
-
-    @staticmethod
-    def test_no_issues(config: UltraTodoConfig) -> None:
-        repo = make_repo(has_issues=False)
-        project = Project(config=config, name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.open_issues == 'n/a'
-
-    @staticmethod
-    def test_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:
-        config.tags_exceptions = {'test-repo'}
-        project = Project(config=config, name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.has_tags == 'n/a'
-
-    @staticmethod
-    def test_man_exception(config: UltraTodoConfig, repo: Repo) -> None:
-        config.man_exceptions = {'test-repo'}
-        project = Project(config=config, name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.has_man_page == 'n/a'
-
-    @staticmethod
-    def test_stubs_only_man_na(config: UltraTodoConfig) -> None:
-        repo = make_repo(name='my-stubs', project_type='python')
-        project = Project(config=config, name='my-stubs', repo=repo)
-        result = common_to_cells(project)
-        assert result.has_man_page == 'n/a'
-
-    @staticmethod
-    def test_docs_exception(config: UltraTodoConfig, repo: Repo) -> None:
-        config.docs_exceptions = {'test-repo'}
-        project = Project(config=config, name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.published_docs == 'n/a'
-
-    @staticmethod
-    def test_python_project_docs(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(config=config, name='test-repo', repo=repo, is_python=True)
-        result = common_to_cells(project)
-        assert 'readthedocs.org' in result.published_docs
-
-    @staticmethod
-    def test_non_python_no_pages(config: UltraTodoConfig) -> None:
-        repo = make_repo(project_type='typescript')
-        project = Project(config=config, name='test-repo', repo=repo, is_python=False)
-        result = common_to_cells(project)
-        assert result.published_docs == ':x:'
-
-    @staticmethod
-    def test_stubs_only_tests_na(config: UltraTodoConfig) -> None:
-        repo = make_repo(name='my-stubs', project_type='python')
-        project = Project(config=config, name='my-stubs', repo=repo)
-        result = common_to_cells(project)
-        assert result.tests_badge == 'n/a'
-
-    @staticmethod
-    def test_workflows_status_all_passing(project: Project) -> None:
-        result = common_to_cells(project)
-        assert result.workflows_status == ':white_check_mark:'
-
-    @staticmethod
-    def test_workflows_status_single_failure(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(config=config,
-                          failing_workflows=(FailingWorkflow(
-                              name='qa', url='https://github.com/Tatsh/test-repo/actions/runs/1'),),
-                          name='test-repo',
-                          repo=repo)
-        result = common_to_cells(project)
-        assert result.workflows_status == (
-            ':x: - [qa](https://github.com/Tatsh/test-repo/actions/runs/1)')
-
-    @staticmethod
-    def test_workflows_status_multiple_failures(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(
-            config=config,
-            failing_workflows=(FailingWorkflow(
-                name='qa', url='https://github.com/Tatsh/test-repo/actions/runs/1'),
-                               FailingWorkflow(
-                                   name='tests',
-                                   url='https://github.com/Tatsh/test-repo/actions/runs/2')),
-            name='test-repo',
-            repo=repo)
-        result = common_to_cells(project)
-        assert result.workflows_status == (
-            ':x: - [qa](https://github.com/Tatsh/test-repo/actions/runs/1)'
-            ' - [tests](https://github.com/Tatsh/test-repo/actions/runs/2)')
-
-    @staticmethod
-    def test_commits_since_no_tags(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(config=config, name='test-repo', repo=repo)
-        result = common_to_cells(project)
-        assert result.commits_since == 'n/a'
-        assert result.latest_release == 'n/a'
-
-    @staticmethod
-    def test_commits_since_with_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(
-            config=config,
-            name='test-repo',
-            repo=repo,
-            tags=[{
-                'name': 'v1.2.3'
-            }, {
-                'name': 'v1.2.2'
-            }],
-            commits_since_count=4,
-        )
-        result = common_to_cells(project)
-        assert result.latest_release == ('[v1.2.3](https://github.com/Tatsh/test-repo/tree/v1.2.3)')
-        assert result.commits_since == (
-            '[4](https://github.com/Tatsh/test-repo/compare/v1.2.3...HEAD)')
-
-    @staticmethod
-    def test_commits_since_skips_non_version_tags(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(
-            config=config,
-            name='test-repo',
-            repo=repo,
-            tags=[{
-                'name': 'docs-snapshot'
-            }, {
-                'name': 'v0.1.0'
-            }],
-            commits_since_count=2,
-        )
-        result = common_to_cells(project)
-        assert result.latest_release == ('[v0.1.0](https://github.com/Tatsh/test-repo/tree/v0.1.0)')
-        assert result.commits_since == (
-            '[2](https://github.com/Tatsh/test-repo/compare/v0.1.0...HEAD)')
-
-    @staticmethod
-    def test_commits_since_count_unavailable(config: UltraTodoConfig, repo: Repo) -> None:
-        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
-        result = common_to_cells(project)
-        assert result.latest_release == ('[v1.0.0](https://github.com/Tatsh/test-repo/tree/v1.0.0)')
-        assert result.commits_since == 'n/a'
-
-    @staticmethod
-    def test_commits_since_tags_exception(config: UltraTodoConfig, repo: Repo) -> None:
-        config.tags_exceptions = {'test-repo'}
-        project = Project(config=config, name='test-repo', repo=repo, tags=[{'name': 'v1.0.0'}])
-        result = common_to_cells(project)
-        assert result.commits_since == 'n/a'
-        assert result.latest_release == 'n/a'
 
 
 class _FakeProvider(Provider):
@@ -304,19 +89,29 @@ class _FakeProvider(Provider):
         return False
 
     @override
-    async def get_pages_info(self, repo: Repo) -> dict[str, Any] | None:
-        return None
-
-    @override
     async def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
         return None
 
     @override
-    async def all_workflows_successful(self, repo: Repo) -> tuple[FailingWorkflow, ...]:
-        return ()
+    async def open_pull_requests_count(self, repo: Repo) -> int:
+        return 0
+
+
+class _ListingProvider(_FakeProvider):
+    """Provider listing ``slow`` and then ``fast``. ``slow`` blocks until *release* is set."""
+    def __init__(self, release: asyncio.Event) -> None:
+        super().__init__()
+        self._release = release
+
+    @override
+    async def iter_repos(self) -> AsyncIterator[Repo]:
+        yield make_repo(name='slow')
+        yield make_repo(name='fast')
 
     @override
     async def open_pull_requests_count(self, repo: Repo) -> int:
+        if repo['name'] == 'slow':
+            await self._release.wait()
         return 0
 
 
@@ -464,7 +259,30 @@ class TestGitHubProviderIterRepos:
             contents_url = f'https://api.github.com/repos/Tatsh/{name}/contents'
             requests_mock.get(f'{contents_url}/.wiswa.jsonnet', status_code=HTTPStatus.NOT_FOUND)
         repos = [r async for r in provider.iter_repos()]
-        assert len(repos) == 2
+        assert [r['name'] for r in repos] == ['repo1', 'repo2']
+
+    @staticmethod
+    async def test_detects_types_concurrently_in_listing_order(
+            mocker: MockerFixture, requests_mock: NiquestsMocker) -> None:
+        provider = TestGitHubProviderIterRepos._make_provider()
+        names = ['first', 'second', 'third']
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[make_repo(name=n) for n in names])
+        started: list[str] = []
+        all_started = asyncio.Event()
+
+        async def detect(repo: Repo) -> str:
+            started.append(repo['name'])
+            if len(started) == len(names):
+                all_started.set()
+            await all_started.wait()
+            for _ in range(len(names) - names.index(repo['name'])):
+                await asyncio.sleep(0)
+            return 'other'
+
+        mocker.patch.object(provider, 'detect_project_type', side_effect=detect)
+        async with asyncio.timeout(1):
+            repos = [r async for r in provider.iter_repos()]
+        assert [r['name'] for r in repos] == names
 
 
 class TestGatherData:
@@ -497,15 +315,14 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         p = projects[0]
         assert p.name == 'test-repo'
@@ -515,10 +332,10 @@ class TestGatherData:
         assert p.has_man_page is False
 
     @staticmethod
-    async def test_non_python_with_legacy_pages(config: UltraTodoConfig,
-                                                requests_mock: NiquestsMocker) -> None:
+    async def test_non_python_project(config: UltraTodoConfig,
+                                      requests_mock: NiquestsMocker) -> None:
         ut = UltraTodo('gh-token', 'rtd-token', config)
-        repo = make_repo(name='ts-proj', project_type='typescript', has_pages=True)
+        repo = make_repo(name='ts-proj', project_type='typescript')
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
         contents_url = repo['contents_url'].replace('/{+path}', '')
@@ -538,19 +355,15 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/ts-proj.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
-                          json={'build_type': 'legacy'})
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
-        assert projects[0].legacy_pages is True
         assert projects[0].is_python is False
 
     @staticmethod
@@ -566,93 +379,15 @@ class TestGatherData:
                               'encoding': 'base64',
                               'content': wiswa_content
                           })
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 0
-
-    @staticmethod
-    async def test_non_python_pages_info_none(config: UltraTodoConfig,
-                                              requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
-        repo = make_repo(name='ts-proj', project_type='typescript', has_pages=True)
-        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
-        requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
-        contents_url = repo['contents_url'].replace('/{+path}', '')
-        wiswa_content = b64encode(b"project_type: 'typescript',").decode()
-        requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
-                          json={
-                              'encoding': 'base64',
-                              'content': wiswa_content
-                          })
-        requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/setup.py', status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/.github/workflows/qa.yml',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get('https://coveralls.io/github/Tatsh/ts-proj.json',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
-        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
-        requests_mock.get('https://readthedocs.org/api/v3/projects/',
-                          json={
-                              'results': [],
-                              'next': None
-                          })
-        projects = [p async for p in ut]
-        assert len(projects) == 1
-        assert projects[0].legacy_pages is False
-
-    @staticmethod
-    async def test_non_python_pages_not_legacy(config: UltraTodoConfig,
-                                               requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
-        repo = make_repo(name='ts-proj', project_type='typescript', has_pages=True)
-        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
-        requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
-        contents_url = repo['contents_url'].replace('/{+path}', '')
-        wiswa_content = b64encode(b"project_type: 'typescript',").decode()
-        requests_mock.get(f'{contents_url}/.wiswa.jsonnet',
-                          json={
-                              'encoding': 'base64',
-                              'content': wiswa_content
-                          })
-        requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/setup.py', status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/.github/workflows/qa.yml', status_code=HTTPStatus.OK)
-        requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get('https://coveralls.io/github/Tatsh/ts-proj.json',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get('https://api.github.com/repos/Tatsh/ts-proj/pages',
-                          json={'build_type': 'workflow'})
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
-        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
-        requests_mock.get('https://readthedocs.org/api/v3/projects/',
-                          json={
-                              'results': [],
-                              'next': None
-                          })
-        projects = [p async for p in ut]
-        assert len(projects) == 1
-        assert projects[0].legacy_pages is False
 
     @staticmethod
     async def test_python_detected_via_setup_py(config: UltraTodoConfig,
@@ -678,72 +413,16 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/old-proj.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].is_python is True
-
-    @staticmethod
-    async def test_iter_sorts_by_score(config: UltraTodoConfig,
-                                       requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
-        repo1 = make_repo(name='low-score')
-        repo2 = make_repo(name='high-score')
-        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo1, repo2])
-        for name in ('low-score', 'high-score'):
-            tags_url = f'https://api.github.com/repos/Tatsh/{name}/tags'
-            contents_url = f'https://api.github.com/repos/Tatsh/{name}/contents'
-            requests_mock.get(tags_url, json=[{'name': 'v1.0.0'}])
-            wiswa_content = b64encode(b"project_type: 'python',").decode()
-            requests_mock.get(
-                f'{contents_url}/.wiswa.jsonnet',
-                json={
-                    'encoding': 'base64',
-                    'content': wiswa_content
-                },
-            )
-            readme_content = b64encode(b'# Test\n\nBadges').decode()
-            requests_mock.get(
-                f'https://api.github.com/repos/Tatsh/{name}/readme',
-                json={
-                    'encoding': 'base64',
-                    'content': readme_content
-                },
-            )
-            requests_mock.get(f'{contents_url}/pyproject.toml', status_code=HTTPStatus.NOT_FOUND)
-            requests_mock.get(f'{contents_url}/setup.py', status_code=HTTPStatus.NOT_FOUND)
-            requests_mock.get(f'{contents_url}/man', status_code=HTTPStatus.NOT_FOUND)
-            requests_mock.get(f'{contents_url}/.github/workflows/tests.yml',
-                              status_code=HTTPStatus.NOT_FOUND)
-            requests_mock.get(f'{contents_url}/.github/workflows/pages.yml',
-                              status_code=HTTPStatus.NOT_FOUND)
-            requests_mock.get(f'https://coveralls.io/github/Tatsh/{name}.json',
-                              status_code=HTTPStatus.NOT_FOUND)
-        contents_url_low = 'https://api.github.com/repos/Tatsh/low-score/contents'
-        contents_url_high = 'https://api.github.com/repos/Tatsh/high-score/contents'
-        requests_mock.get(f'{contents_url_low}/.github/workflows/qa.yml',
-                          status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(f'{contents_url_high}/.github/workflows/qa.yml',
-                          status_code=HTTPStatus.OK)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
-        requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
-        requests_mock.get('https://readthedocs.org/api/v3/projects/',
-                          json={
-                              'results': [],
-                              'next': None
-                          })
-        projects = [p async for p in ut]
-        assert len(projects) == 2
-        assert projects[0].name == 'high-score'
-        assert projects[1].name == 'low-score'
 
     @staticmethod
     async def test_with_explicit_providers(config: UltraTodoConfig,
@@ -771,15 +450,14 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].name == 'test-repo'
 
@@ -808,15 +486,14 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].has_tags is False
 
@@ -845,8 +522,7 @@ class TestGatherData:
         requests_mock.get(f'https://coveralls.io/github/Tatsh/{name}.json',
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = f'https://readthedocs.org/api/v3/projects/{name}/builds/'
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get(
             'https://readthedocs.org/api/v3/projects/',
@@ -863,7 +539,7 @@ class TestGatherData:
             },
         )
         requests_mock.get(builds_url, json={'results': [{'id': 1, 'success': True}]})
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] == {'id': 1, 'success': True}
@@ -899,8 +575,7 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/compare/v2.3.4...master',
                           json={'ahead_by': 17})
         requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/releases/tags/v2.3.4',
@@ -910,7 +585,7 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].commits_since_count == 17
         assert projects[0].latest_release_has_release is True
@@ -939,14 +614,13 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].commits_since_count is None
         assert projects[0].has_tags is False
@@ -976,14 +650,13 @@ class TestGatherData:
                           status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].commits_since_count is None
         assert projects[0].tags == []
@@ -1012,8 +685,7 @@ class TestGatherData:
         requests_mock.get('https://coveralls.io/github/Tatsh/test-repo.json',
                           status_code=HTTPStatus.NOT_FOUND)
         builds_url = 'https://readthedocs.org/api/v3/projects/test-repo/builds/'
-        requests_mock.get(re.compile(r'.*/actions/workflows(\?.*)?$'), json={'workflows': []})
-        requests_mock.get(re.compile(r'.*/search/issues.*'), json={'total_count': 0})
+        requests_mock.get(re.compile(r'.*/pulls\?.*'), json=[])
         requests_mock.get(re.compile(r'.*/compare/v[0-9].*'), json={'ahead_by': 0})
         requests_mock.get(
             'https://readthedocs.org/api/v3/projects/',
@@ -1030,13 +702,24 @@ class TestGatherData:
             },
         )
         requests_mock.get(builds_url, json={'results': []})
-        projects = [p async for p in ut]
+        projects = [p async for p in ut.iter_projects()]
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] is None
 
 
 class TestBuildProject:
+    @staticmethod
+    @pytest.mark.parametrize(('name', 'stubs_only'), [('demo', False), ('demo-stubs', True),
+                                                      ('demo-types', True), ('stubs-demo', False)])
+    async def test_stubs_only(
+            config: UltraTodoConfig, name: str,
+            stubs_only: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+        ut = UltraTodo('', '', config, providers=[_FakeProvider()])
+        project = await ut.build_project(make_repo(name=name))
+        assert project is not None
+        assert project.stubs_only is stubs_only
+
     @staticmethod
     async def test_builds_project_with_matching_provider(config: UltraTodoConfig) -> None:
         ut = UltraTodo('', '', config, providers=[_FakeProvider()])
@@ -1052,6 +735,35 @@ class TestBuildProject:
 
 
 class TestIterProjectsWithoutRTDToken:
+    @staticmethod
+    async def test_gathers_several_repositories(config: UltraTodoConfig,
+                                                requests_mock: NiquestsMocker) -> None:
+        ut = UltraTodo('gh-token', '', config)
+        alpha, beta = make_repo(name='alpha'), make_repo(name='beta-stubs')
+        requests_mock.get(_GH_REPOS_URL.format(page=1), json=[alpha, beta])
+        requests_mock.get(alpha['tags_url'], json=[])
+        requests_mock.get(beta['tags_url'], json=[])
+        requests_mock.get(re.compile(r'.*/contents/.*'), status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'https://coveralls\.io/.*'), status_code=HTTPStatus.NOT_FOUND)
+        requests_mock.get(re.compile(r'.*/alpha/pulls\?.*'), json=[{}])
+        requests_mock.get(re.compile(r'.*/beta-stubs/pulls\?.*'), json=[])
+        projects = {p.name: p async for p in ut.iter_projects()}
+        assert sorted(projects) == ['alpha', 'beta-stubs']
+        assert projects['alpha'].open_pull_requests_count == 1
+        assert projects['alpha'].stubs_only is False
+        assert projects['beta-stubs'].open_pull_requests_count == 0
+        assert projects['beta-stubs'].stubs_only is True
+
+    @staticmethod
+    async def test_yields_projects_in_completion_order(config: UltraTodoConfig) -> None:
+        release = asyncio.Event()
+        ut = UltraTodo('', '', config, providers=[_ListingProvider(release)])
+        projects = ut.iter_projects()
+        async with asyncio.timeout(1):
+            assert (await anext(projects)).name == 'fast'
+            release.set()
+            assert (await anext(projects)).name == 'slow'
+
     @staticmethod
     async def test_skips_readthedocs(config: UltraTodoConfig, mocker: MockerFixture) -> None:
         ut = UltraTodo('', '', config, providers=[_FakeProvider()])

@@ -3,13 +3,13 @@ ultra-todo
 
 .. include:: badges.rst
 
-Command line tool to generate a table of project statuses.
+Live web application showing the status of projects.
 
 Commands
 --------
 
-.. click:: ultra_todo.main:main
-   :prog: ultra-todo
+.. click:: ultra_todo.web.main:main
+   :prog: ultra-todo-web
    :nested: full
 
 .. only:: html

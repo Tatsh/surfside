@@ -1,10 +1,10 @@
 """Typing helpers."""
 from __future__ import annotations
 
-from typing import Any, Literal, NamedTuple, TypeAlias, TypedDict
+from typing import Any, Literal, TypeAlias, TypedDict
 
-__all__ = ('ChatEffort', 'FailingWorkflow', 'ProjectType', 'ProviderType', 'ReadTheDocsInfo',
-           'Repo', 'RepoOwner', 'WebhookResult')
+__all__ = ('ChatEffort', 'ProjectType', 'ProviderType', 'ReadTheDocsInfo', 'Repo', 'RepoOwner',
+           'WebhookResult')
 
 WebhookResult: TypeAlias = Literal['created', 'failed', 'updated']
 """Outcome of installing a repository webhook.
@@ -17,16 +17,6 @@ ChatEffort: TypeAlias = Literal['high', 'low', 'max', 'medium', 'xhigh']
 
 :meta hide-value:
 """
-
-
-class FailingWorkflow(NamedTuple):
-    """A workflow whose most recent run did not succeed, plus a link to the run."""
-
-    name: str
-    """Workflow display name (or repository name when listing workflows itself failed)."""
-    url: str
-    """Markdown link target. That is, the failed run page when known, otherwise the workflow or
-    actions page on the provider."""
 
 
 class RepoOwner(TypedDict):

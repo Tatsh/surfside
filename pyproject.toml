@@ -66,7 +66,7 @@ dependencies = [
   "uvicorn[standard]>=0.54.0",
   "webauthn>=3.0.1",
 ]
-description = "Command line tool to generate a table of project statuses."
+description = "Live web application showing the status of projects."
 keywords = ["command line", "project management", "productivity", "todo", "task"]
 license = "MIT"
 name = "ultra-todo"
@@ -79,7 +79,6 @@ email = "audvare@gmail.com"
 name = "Andrew Udvare"
 
 [project.scripts]
-gen-table = "ultra_todo.main:main"
 ultra-todo-web = "ultra_todo.web.main:main"
 
 [project.urls]
@@ -222,9 +221,6 @@ max-complexity = 20
 
 [tool.ruff.lint.pep8-naming]
 extend-ignore-names = ["test_*"]
-
-[tool.ruff.lint.per-file-ignores]
-"ultra_todo/main.py" = ["too-many-arguments"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

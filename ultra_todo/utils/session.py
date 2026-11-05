@@ -130,6 +130,8 @@ class _GitHubSession(_ConcurrencyLimitedSession):
         async with self._semaphore:
             for attempt in range(_GITHUB_MAX_RATE_LIMIT_RETRIES + 1):
                 response = await AsyncCachedSession.request(self, method, url, *args, **kwargs)
+                log.debug('%s %s returned %s with %s requests remaining.', method, response.url,
+                          response.status_code, response.headers.get('x-ratelimit-remaining'))
                 sleep_for = self._rate_limit_sleep(response, attempt)
                 if sleep_for is None:
                     await self._park_if_depleted(response)
