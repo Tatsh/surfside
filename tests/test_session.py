@@ -47,7 +47,7 @@ async def test_github_session_succeeds_without_rate_limit(requests_mock: Niquest
 async def test_github_session_429_with_retry_after(mocker: MockerFixture,
                                                    requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
         'status_code': HTTPStatus.TOO_MANY_REQUESTS,
@@ -65,7 +65,7 @@ async def test_github_session_429_with_retry_after(mocker: MockerFixture,
 async def test_github_session_429_uses_ratelimit_reset(mocker: MockerFixture,
                                                        requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     mocker.patch('ultra_todo.utils.session.time', return_value=1000.0)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
@@ -85,7 +85,7 @@ async def test_github_session_429_uses_ratelimit_reset(mocker: MockerFixture,
 async def test_github_session_429_invalid_reset_falls_back_to_secondary(
         mocker: MockerFixture, requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
         'status_code': HTTPStatus.TOO_MANY_REQUESTS,
@@ -104,7 +104,7 @@ async def test_github_session_429_invalid_reset_falls_back_to_secondary(
 async def test_github_session_429_invalid_retry_after_uses_secondary(
         mocker: MockerFixture, requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
         'status_code': HTTPStatus.TOO_MANY_REQUESTS,
@@ -122,7 +122,7 @@ async def test_github_session_429_invalid_retry_after_uses_secondary(
 async def test_github_session_403_rate_limit_remaining_zero(mocker: MockerFixture,
                                                             requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     mocker.patch('ultra_todo.utils.session.time', return_value=500.0)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
@@ -142,7 +142,7 @@ async def test_github_session_403_rate_limit_remaining_zero(mocker: MockerFixtur
 async def test_github_session_403_body_hint(mocker: MockerFixture,
                                             requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
         'status_code': HTTPStatus.FORBIDDEN,
@@ -167,7 +167,7 @@ async def test_github_session_403_not_rate_limit(requests_mock: NiquestsMocker) 
 async def test_github_session_gives_up_after_max_retries(mocker: MockerFixture,
                                                          requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x',
                       status_code=HTTPStatus.TOO_MANY_REQUESTS,
@@ -180,7 +180,7 @@ async def test_github_session_gives_up_after_max_retries(mocker: MockerFixture,
 async def test_github_session_parks_when_depleted(mocker: MockerFixture,
                                                   requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     mocker.patch('ultra_todo.utils.session.time', return_value=100.0)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x',
@@ -218,7 +218,7 @@ async def test_github_session_park_no_reset_header(requests_mock: NiquestsMocker
 async def test_github_session_403_with_retry_after(mocker: MockerFixture,
                                                    requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
         'status_code': HTTPStatus.FORBIDDEN,
@@ -236,7 +236,7 @@ async def test_github_session_403_with_retry_after(mocker: MockerFixture,
 async def test_github_session_429_remaining_zero_no_reset(mocker: MockerFixture,
                                                           requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     session = build_github_session(asyncio.Semaphore(1))
     requests_mock.get('https://api.github.com/x', [{
         'status_code': HTTPStatus.TOO_MANY_REQUESTS,
@@ -277,7 +277,7 @@ async def test_readthedocs_session_request(requests_mock: NiquestsMocker) -> Non
 async def test_readthedocs_session_rate_limit_waits(mocker: MockerFixture,
                                                     requests_mock: NiquestsMocker) -> None:
     sleep_mock = AsyncMock()
-    mocker.patch('ultra_todo.utils.session.asyncio.sleep', sleep_mock)
+    mocker.patch('ultra_todo.utils.session.sleep', sleep_mock)
     mocker.patch('ultra_todo.utils.session.monotonic', side_effect=[0.0, 61.0])
     session = build_readthedocs_session(asyncio.Semaphore(1))
     session._timestamps.extend([0.0] * 60)  # ruff: ignore[private-member-access]

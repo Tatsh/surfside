@@ -549,7 +549,7 @@ async def test_status_dict_includes_rate_limit(web_settings: Settings) -> None:
 async def test_run_full_refresh_loop(web_settings: Settings, mocker: MockerFixture) -> None:
     async with open_refresher(web_settings) as harness:
         full_refresh = mocker.patch.object(harness.refresher, 'full_refresh')
-        sleep = mocker.patch('ultra_todo.web.refresher.asyncio.sleep',
+        sleep = mocker.patch('ultra_todo.web.refresher.sleep',
                              side_effect=[None, None, asyncio.CancelledError()])
         with pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_full_refresh_loop()
@@ -570,8 +570,7 @@ async def test_run_full_refresh_loop_waits_for_stale_data(web_settings: Settings
                     name='old',
                     refreshed_at=utc_now() - timedelta(days=1)))
         full_refresh = mocker.patch.object(harness.refresher, 'full_refresh')
-        sleep = mocker.patch('ultra_todo.web.refresher.asyncio.sleep',
-                             side_effect=asyncio.CancelledError())
+        sleep = mocker.patch('ultra_todo.web.refresher.sleep', side_effect=asyncio.CancelledError())
         with pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_full_refresh_loop()
         full_refresh.assert_not_called()
@@ -585,8 +584,7 @@ async def test_run_full_refresh_loop_starts_when_details_are_pending(web_setting
         await harness.add(Project(full_name='Tatsh/demo', gathered_at=utc_now(), name='demo'),
                           Project(full_name='Tatsh/new', name='new'))
         mocker.patch.object(harness.refresher, 'full_refresh')
-        sleep = mocker.patch('ultra_todo.web.refresher.asyncio.sleep',
-                             side_effect=asyncio.CancelledError())
+        sleep = mocker.patch('ultra_todo.web.refresher.sleep', side_effect=asyncio.CancelledError())
         with pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_full_refresh_loop()
         sleep.assert_awaited_once_with(0)
@@ -773,7 +771,7 @@ async def test_run_events_loop(web_settings: Settings, mocker: MockerFixture,
                                    'poll_events',
                                    side_effect=[None, RuntimeError('boom'), None])
         involved = mocker.patch.object(harness.refresher, 'poll_involved')
-        sleep = mocker.patch('ultra_todo.web.refresher.asyncio.sleep',
+        sleep = mocker.patch('ultra_todo.web.refresher.sleep',
                              side_effect=[None, None, asyncio.CancelledError()])
         with caplog.at_level(logging.ERROR), pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_events_loop()

@@ -1,6 +1,7 @@
 """Background refresh of project data from GitHub."""
 from __future__ import annotations
 
+from asyncio import sleep
 from collections import Counter
 from dataclasses import MISSING, asdict, dataclass, field
 from datetime import datetime, timedelta
@@ -625,10 +626,10 @@ class Refresher:
 
     async def run_full_refresh_loop(self) -> None:
         """Run full refreshes forever, starting when the stored data is older than the interval."""
-        await asyncio.sleep(await self._seconds_until_due())
+        await sleep(await self._seconds_until_due())
         while True:
             await self.full_refresh()
-            await asyncio.sleep(self._settings.refresh_interval)
+            await sleep(self._settings.refresh_interval)
 
     async def run_events_loop(self) -> None:
         """Poll the events API and search API forever. The first poll only records events."""
@@ -640,4 +641,4 @@ class Refresher:
                 await self.poll_involved()
             except Exception:
                 log.exception('Polling events failed.')
-            await asyncio.sleep(max(60, self._settings.events_interval))
+            await sleep(max(60, self._settings.events_interval))

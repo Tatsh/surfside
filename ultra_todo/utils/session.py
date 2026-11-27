@@ -3,6 +3,7 @@ from __future__ import annotations
 
 __all__ = ('build_github_session', 'build_readthedocs_session', 'build_retry', 'build_session')
 
+from asyncio import sleep
 from collections import deque
 from http import HTTPStatus
 from time import monotonic, time
@@ -142,7 +143,7 @@ class _GitHubSession(_ConcurrencyLimitedSession):
                     return response
                 log.warning('GitHub rate limit hit for %s %s; sleeping %.1fs (attempt %d/%d).',
                             method, url, sleep_for, attempt + 1, _GITHUB_MAX_RATE_LIMIT_RETRIES)
-                await asyncio.sleep(sleep_for)
+                await sleep(sleep_for)
             return response  # pragma: no cover
 
     @classmethod
@@ -219,7 +220,7 @@ class _GitHubSession(_ConcurrencyLimitedSession):
             return
         if delay > 0:
             log.info('GitHub rate limit exhausted; parking %.1fs until reset.', delay)
-            await asyncio.sleep(delay)
+            await sleep(delay)
 
     @staticmethod
     def _retry_after_seconds(response: niquests.Response) -> float | None:
@@ -288,7 +289,7 @@ class _RateLimitedSession(_ConcurrencyLimitedSession):
                 wait = 60.0 - (now - self._timestamps[0])
                 log.info('Rate limit reached (%d/min); sleeping %.2fs.', self._rate_per_minute,
                          wait)
-                await asyncio.sleep(max(wait, 0.0))
+                await sleep(max(wait, 0.0))
 
 
 def _cache_path() -> Any:
