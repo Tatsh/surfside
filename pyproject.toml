@@ -4,13 +4,13 @@ requires = ["hatchling"]
 
 [dependency-groups]
 dev = [
-  "commitizen>=4.19.0",
+  "commitizen>=4.19.4",
   "cz-path>=0.0.7",
-  "mypy>=2.3.1",
-  "ruff==0.17.5",
-  "ty>=0.0.84",
-  "types-pyyaml>=6.0.12.20260906",
-  "yapf>=0.43.0",
+  "mypy>=2.4.1",
+  "ruff==0.17.6",
+  "ty>=0.0.107",
+  "types-pyyaml>=6.0.12.20261113",
+  "yapf>=0.43.0"
 ]
 docs = [
   "autodoc-pydantic>=2.2.0",
@@ -20,17 +20,17 @@ docs = [
   "restructuredtext-lint>=2.0.2",
   "sphinx-click>=6.2.0",
   "sphinx-datatables>=1.0.0",
-  "sphinx-immaterial>=0.13.9",
-  "sphinx>=9.1.0; python_version >= \"3.13\""
+  "sphinx-immaterial>=0.13.12",
+  "sphinx>=9.2.0; python_version >= \"3.13\""
 ]
 tests = [
   "httpx>=0.28.1",
   "mock>=5.2.0",
   "niquests-mock>=0.5.1",
-  "pytest-asyncio>=1.4.0",
+  "pytest-asyncio>=1.5.0",
   "pytest-cov>=7.1.0",
-  "pytest-mock>=3.16.0",
-  "pytest>=9.1.1",
+  "pytest-mock>=3.17.0",
+  "pytest>=9.2.0"
 ]
 
 [project]
@@ -47,36 +47,39 @@ classifiers = [
 dependencies = [
   "aiosqlite>=0.22.1",
   "alembic>=1.20.1",
-  "anthropic>=2.3.0",
-  "anyio>=4.15.1",
+  "anthropic>=2.11.0",
+  "anyio>=4.16.0",
   "bascom>=0.2.0",
-  "click>=8.5.0",
-  "cryptography>=50.0.1",
-  "fastapi>=0.162.0",
+  "click>=8.5.1",
+  "cryptography>=50.0.2",
+  "fastapi>=0.165.0",
   "greenlet>=3.5.6",
   "keyring>=25.7.0",
   "niquests-cache>=0.2.4",
-  "niquests>=3.21.2",
-  "platformdirs>=4.12.0",
+  "niquests>=3.21.3",
+  "platformdirs>=4.14.7",
   "pyyaml>=6.0.3",
-  "sqlmodel>=0.0.48",
-  "sse-starlette>=3.6.0",
-  "tomlkit>=0.15.1",
+  "sqlmodel>=0.0.50",
+  "sse-starlette>=3.7.0",
+  "tomlkit>=0.15.2",
   "typing-extensions>=4.16.0",
   "uvicorn[standard]>=0.54.0",
-  "webauthn>=3.0.1",
+  "webauthn>=3.0.1"
 ]
 description = "Live web application showing the status of projects."
 keywords = ["command line", "project management", "productivity", "todo", "task"]
 license = "MIT"
 name = "ultra-todo"
 readme = "README.md"
-requires-python = ">=3.11,<4.0"
+requires-python = ">=3.11.5,<4.0"
 version = "0.0.0"
 
 [[project.authors]]
 email = "audvare@gmail.com"
 name = "Andrew Udvare"
+
+[project.optional-dependencies]
+postgres = ["asyncpg>=0.32.0"]
 
 [project.scripts]
 ultra-todo-web = "ultra_todo.web.main:main"
@@ -86,11 +89,6 @@ Issues = "https://github.com/Tatsh/ultra-todo/issues"
 documentation = "https://ultra-todo.readthedocs.org"
 homepage = "https://tatsh.github.io/ultra-todo/"
 repository = "https://github.com/Tatsh/ultra-todo"
-
-[project.optional-dependencies]
-postgres = [
-  "asyncpg>=0.32.0",
-]
 
 [tool.commitizen]
 name = "cz_path"
