@@ -2106,9 +2106,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/eslint-plugin-query@npm:^5.108.1":
-  version: 5.108.1
-  resolution: "@tanstack/eslint-plugin-query@npm:5.108.1"
+"@tanstack/eslint-plugin-query@npm:^5.108.2":
+  version: 5.108.2
+  resolution: "@tanstack/eslint-plugin-query@npm:5.108.2"
   dependencies:
     "@typescript-eslint/utils": "npm:^8.71.0"
   peerDependencies:
@@ -2117,7 +2117,7 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/5dc31d83cb9b7810cdcad4325febb36d26a5999b123b4bc8b05777fe41491bae27d74e16f7513ca89db47b52645eface3743f36394952520421951637b6521d7
+  checksum: 10c0/2fabe41bad6334bda7d61ba321a48eb6dd0115260efe853be616d39241f22534e2cbcbc4869d88391df52fb6cce9a8e62d0a34c40dce5486210fdfa991887426
   languageName: node
   linkType: hard
 
@@ -8405,7 +8405,7 @@ __metadata:
     "@mui/x-data-grid": "npm:^9.18.0"
     "@prettier/plugin-xml": "npm:^3.4.2"
     "@simplewebauthn/browser": "npm:^14.0.0"
-    "@tanstack/eslint-plugin-query": "npm:^5.108.1"
+    "@tanstack/eslint-plugin-query": "npm:^5.108.2"
     "@tanstack/react-query": "npm:^5.108.1"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
