@@ -37,7 +37,6 @@ datatable
 datatables
 datefmt
 debugpy
-delenv
 docstrings
 doctree
 doctrees
