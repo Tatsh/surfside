@@ -102,6 +102,7 @@ modindex
 monkeypatch
 myproject
 mypy
+mypyc
 namedemo
 namedtuples
 nextjs
