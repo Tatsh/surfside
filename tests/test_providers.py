@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from base64 import b64encode
+from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 import asyncio
@@ -408,6 +409,30 @@ class TestGitLabProviderFileOps:
         assert await p.release_exists(repo, 'v1.0.0') is False
 
     @staticmethod
+    async def test_tag_date_ok(requests_mock: NiquestsMocker) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/repository/tags/v1.0.0',
+                          json={'commit': {
+                              'committed_date': '2026-10-01T12:00:00.000+02:00'
+                          }})
+        assert await p.tag_date(repo, 'v1.0.0') == datetime(2026, 10, 1, 10, tzinfo=UTC)
+
+    @staticmethod
+    @pytest.mark.parametrize(('status', 'body'), [(HTTPStatus.NOT_FOUND, {}),
+                                                  (HTTPStatus.OK, {
+                                                      'commit': None
+                                                  })])
+    async def test_tag_date_missing(requests_mock: NiquestsMocker, status: HTTPStatus,
+                                    body: dict[str, None]) -> None:
+        p = TestGitLabProviderFileOps._make_provider()
+        repo = TestGitLabProviderFileOps._make_repo()
+        requests_mock.get('https://gitlab.com/api/v4/projects/42/repository/tags/v1.0.0',
+                          json=body,
+                          status_code=status)
+        assert await p.tag_date(repo, 'v1.0.0') is None
+
+    @staticmethod
     async def test_open_pull_requests_count_from_header(requests_mock: NiquestsMocker) -> None:
         p = TestGitLabProviderFileOps._make_provider()
         repo = TestGitLabProviderFileOps._make_repo()
@@ -541,6 +566,31 @@ class TestGitHubProviderGetTags:
         requests_mock.get('https://api.github.com/repos/Tatsh/test/releases/tags/v1.0.0',
                           status_code=HTTPStatus.NOT_FOUND)
         assert await p.release_exists(repo, 'v1.0.0') is False
+
+    @staticmethod
+    async def test_tag_date_ok(requests_mock: NiquestsMocker) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/commits?per_page=1&sha=v1.0.0',
+                          json=[{
+                              'commit': {
+                                  'committer': {
+                                      'date': '2026-10-01T12:00:00Z'
+                                  }
+                              }
+                          }])
+        assert await p.tag_date(repo, 'v1.0.0') == datetime(2026, 10, 1, 12, tzinfo=UTC)
+
+    @staticmethod
+    @pytest.mark.parametrize(('status', 'body'), [(HTTPStatus.NOT_FOUND, {}), (HTTPStatus.OK, [])])
+    async def test_tag_date_missing(requests_mock: NiquestsMocker, status: HTTPStatus,
+                                    body: dict[str, str] | list[str]) -> None:
+        p = TestGitHubProviderGetTags._make_provider()
+        repo = TestGitHubProviderGetTags._make_repo()
+        requests_mock.get('https://api.github.com/repos/Tatsh/test/commits?per_page=1&sha=v1.0.0',
+                          json=body,
+                          status_code=status)
+        assert await p.tag_date(repo, 'v1.0.0') is None
 
     @staticmethod
     async def test_get_file_content_non_base64(requests_mock: NiquestsMocker) -> None:

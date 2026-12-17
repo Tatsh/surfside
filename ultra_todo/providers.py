@@ -6,6 +6,7 @@ __all__ = ('GitHubProvider', 'GitLabProvider', 'Provider', 'ProviderConfig')
 from abc import ABC, abstractmethod
 from base64 import b64decode
 from dataclasses import dataclass, field
+from datetime import datetime
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote as url_quote
@@ -216,6 +217,24 @@ class Provider(ABC):
         -------
         bool
             ``True`` if a release object exists for the tag.
+        """
+
+    @abstractmethod
+    async def tag_date(self, repo: Repo, tag: str) -> datetime | None:
+        """
+        Return the commit date of *tag*.
+
+        Parameters
+        ----------
+        repo : Repo
+            Repository data.
+        tag : str
+            Tag name.
+
+        Returns
+        -------
+        ~datetime.datetime | None
+            Commit date of the tag, or ``None`` if the request fails.
         """
 
     @abstractmethod
@@ -538,6 +557,27 @@ class GitHubProvider(Provider):
         return r.ok
 
     @override
+    async def tag_date(self, repo: Repo, tag: str) -> datetime | None:
+        """
+        Return the committer date of the commit *tag* points to.
+
+        Returns
+        -------
+        ~datetime.datetime | None
+            Committer date, or ``None`` if the commits API call fails or returns no commits.
+        """
+        u = self._config.username
+        r = await self._session.get(f'{self.api_base_url}/repos/{u}/{repo["name"]}/commits',
+                                    params={
+                                        'per_page': '1',
+                                        'sha': tag
+                                    },
+                                    timeout=self._timeout)
+        if not r.ok or not (commits := r.json()):
+            return None
+        return datetime.fromisoformat(commits[0]['commit']['committer']['date'])
+
+    @override
     async def open_pull_requests_count(self, repo: Repo) -> int:
         """
         Return the count of open pull requests.
@@ -790,6 +830,24 @@ class GitLabProvider(Provider):
         r = await self._session.get(f'{self.api_base_url}/projects/{pid}/releases/{tag}',
                                     timeout=self._timeout)
         return r.ok
+
+    @override
+    async def tag_date(self, repo: Repo, tag: str) -> datetime | None:
+        """
+        Return the commit date of *tag* from the GitLab tags API.
+
+        Returns
+        -------
+        ~datetime.datetime | None
+            Commit date, or ``None`` if the tags API call fails or returns no commit date.
+        """
+        pid = repo['project_id']
+        r = await self._session.get(
+            f'{self.api_base_url}/projects/{pid}/repository/tags/{url_quote(tag, safe="")}',
+            timeout=self._timeout)
+        if not r.ok or not (date := (r.json().get('commit') or {}).get('committed_date')):
+            return None
+        return datetime.fromisoformat(date)
 
     @override
     async def open_pull_requests_count(self, repo: Repo) -> int:

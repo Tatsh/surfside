@@ -181,6 +181,17 @@ describe('ProjectsTable', () => {
     expect(cell('o/untagged', 'pushed_at')).toHaveTextContent('never');
   });
 
+  it('places the release date after the latest release', () => {
+    const fields = COLUMNS.map((c) => c.field);
+    expect(fields.indexOf('latest_release_date')).toBe(fields.indexOf('latest_tag') + 1);
+    const { cell } = renderTable();
+    expect(
+      within(cell('o/full', 'latest_release_date')).getByLabelText(
+        new Date('2026-10-01T00:00:00Z').toLocaleString(),
+      ),
+    ).toHaveTextContent(/ago|yesterday|in /);
+  });
+
   it('joins topics', () => {
     const { cell } = renderTable();
     expect(cell('o/untagged', 'topics')).toHaveTextContent('a, b');

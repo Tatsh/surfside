@@ -163,6 +163,7 @@ export const COLUMNS: GridColDef<Project>[] = [
       ),
     width: 120,
   },
+  date('latest_release_date', 'Date'),
   {
     field: 'commits_since',
     headerName: 'Commits since',

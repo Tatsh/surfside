@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from base64 import b64encode
+from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 import asyncio
@@ -87,6 +88,10 @@ class _FakeProvider(Provider):
     @override
     async def release_exists(self, repo: Repo, tag: str) -> bool:
         return False
+
+    @override
+    async def tag_date(self, repo: Repo, tag: str) -> datetime | None:
+        return None
 
     @override
     async def get_coveralls_data(self, repo: Repo) -> dict[str, Any] | None:
@@ -580,6 +585,15 @@ class TestGatherData:
                           json={'ahead_by': 17})
         requests_mock.get('https://api.github.com/repos/Tatsh/test-repo/releases/tags/v2.3.4',
                           json={'tag_name': 'v2.3.4'})
+        requests_mock.get(
+            'https://api.github.com/repos/Tatsh/test-repo/commits?per_page=1&sha=v2.3.4',
+            json=[{
+                'commit': {
+                    'committer': {
+                        'date': '2026-10-01T12:00:00Z'
+                    }
+                }
+            }])
         requests_mock.get('https://readthedocs.org/api/v3/projects/',
                           json={
                               'results': [],
@@ -589,6 +603,7 @@ class TestGatherData:
         assert len(projects) == 1
         assert projects[0].commits_since_count == 17
         assert projects[0].latest_release_has_release is True
+        assert projects[0].latest_release_date == datetime(2026, 10, 1, 12, tzinfo=UTC)
 
     @staticmethod
     async def test_commits_since_count_none_without_version_tag(

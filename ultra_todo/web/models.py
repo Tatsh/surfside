@@ -103,6 +103,8 @@ class Project(SQLModel, table=True):
     """Primary language detected by GitHub."""
     last_run_at: datetime | None = _dt(nullable=True)
     """Start time of the most recent workflow run."""
+    latest_release_date: datetime | None = _dt(nullable=True)
+    """Commit date of the latest version tag."""
     latest_release_has_release: bool = False
     """Whether the latest version tag has a release object."""
     latest_tag: str = ''

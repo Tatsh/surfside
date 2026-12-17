@@ -65,6 +65,7 @@ def upgrade() -> None:
         sa.Column('is_python', sa.Boolean(), nullable=False),
         sa.Column('language', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column('last_run_at', sa.DateTime(timezone=True), nullable=True),
+        sa.Column('latest_release_date', sa.DateTime(timezone=True), nullable=True),
         sa.Column('latest_release_has_release', sa.Boolean(), nullable=False),
         sa.Column('latest_tag', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column('license', sqlmodel.sql.sqltypes.AutoString(), nullable=False),

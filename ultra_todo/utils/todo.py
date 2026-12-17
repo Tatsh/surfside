@@ -15,6 +15,7 @@ from ultra_todo.utils.session import build_session
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping, Sequence
+    from datetime import datetime
 
     from ultra_todo.providers import Provider
     from ultra_todo.typing import Repo
@@ -205,13 +206,16 @@ class UltraTodo:
         has_tags = name not in cfg.tags_exceptions and any(
             re.match(r'^v[0-9]', x['name']) for x in tags)
         commits_since_count: int | None = None
+        latest_release_date: datetime | None = None
         latest_release_has_release = False
         if name not in cfg.tags_exceptions:
             for t in tags:
                 tag_name = t.get('name', '')
                 if re.match(r'^v[0-9]', tag_name):
-                    commits_since_count = await provider.commits_since(repo, tag_name)
-                    latest_release_has_release = await provider.release_exists(repo, tag_name)
+                    commits_since_count, latest_release_has_release, latest_release_date = (
+                        await asyncio.gather(provider.commits_since(repo, tag_name),
+                                             provider.release_exists(repo, tag_name),
+                                             provider.tag_date(repo, tag_name)))
                     break
         return Project(
             config=cfg,
@@ -228,6 +232,7 @@ class UltraTodo:
             tags=tags,
             tests_in_ci=name not in cfg.tests_exceptions and tests_exists,
             commits_since_count=commits_since_count,
+            latest_release_date=latest_release_date,
             latest_release_has_release=latest_release_has_release,
             open_pull_requests_count=open_pull_requests_count,
         )

@@ -151,6 +151,7 @@ export const makeProject = (overrides: Partial<Project> = {}): Project => ({
   is_python: true,
   language: 'Python',
   last_run_at: '2026-11-01T00:00:00Z',
+  latest_release_date: '2026-10-01T00:00:00Z',
   latest_release_has_release: true,
   latest_tag: 'v1.0.0',
   license: 'MIT',

@@ -12,6 +12,8 @@ import re
 from typing_extensions import override
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from .providers import ProviderConfig
     from .typing import ReadTheDocsInfo, Repo
 
@@ -93,6 +95,8 @@ class Project:
 
     ``None`` when the count is unknown (no tag, tags excluded, or the comparison API failed).
     """
+    latest_release_date: datetime | None = None
+    """Commit date of the latest version-style tag."""
     latest_release_has_release: bool = False
     """Whether the latest version-style tag has a published release object."""
     open_pull_requests_count: int = 0

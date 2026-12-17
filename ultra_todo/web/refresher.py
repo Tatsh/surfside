@@ -410,6 +410,7 @@ class Refresher:
             'html_url': p.html_url,
             'is_python': p.is_python,
             'language': details.get('language') or '',
+            'latest_release_date': p.latest_release_date,
             'latest_release_has_release': p.latest_release_has_release,
             'latest_tag': p.latest_release_tag or '',
             'license': p.license,

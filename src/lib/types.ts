@@ -27,6 +27,7 @@ export interface Project {
   is_python: boolean;
   language: string;
   last_run_at: string | null;
+  latest_release_date: string | null;
   latest_release_has_release: boolean;
   latest_tag: string;
   license: string;
