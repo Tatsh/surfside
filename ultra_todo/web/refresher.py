@@ -41,13 +41,18 @@ if TYPE_CHECKING:
     from .events import Broadcaster
     from .settings import Settings
 
-__all__ = ('INVOLVED_BACKFILL', 'NON_FAILING_CONCLUSIONS', 'RefreshStatus', 'Refresher',
-           'load_config')
+__all__ = ('DEPENDABOT_LOGIN', 'INVOLVED_BACKFILL', 'NON_FAILING_CONCLUSIONS', 'RefreshStatus',
+           'Refresher', 'load_config')
 
 log = logging.getLogger(__name__)
 
 INVOLVED_BACKFILL = timedelta(days=7)
 """How far back comments are fetched when the server starts.
+
+:meta hide-value:
+"""
+DEPENDABOT_LOGIN = 'dependabot[bot]'
+"""Login of the user that starts Dependabot workflow runs.
 
 :meta hide-value:
 """
@@ -366,6 +371,14 @@ class Refresher:
                              path=wf.get('path', ''),
                              project_id=project_id,
                              state=wf.get('state', '')))
+            # An empty list can also mean a failed request.
+            if workflows:
+                for stale in await session.exec(
+                        select(Workflow).where(
+                            Workflow.project_id == project_id,
+                            col(Workflow.id).not_in([wf['id'] for wf in workflows]))):
+                    stale.state = 'deleted'
+                    session.add(stale)
             if snapshot:
                 session.add(
                     ProjectSnapshot(commits_since=row.commits_since,
@@ -449,8 +462,7 @@ class Refresher:
         await session.commit()
         await self._recompute_ci(session, row)
 
-    @staticmethod
-    async def _recompute_ci(session: AsyncSession, row: Project) -> None:
+    async def _recompute_ci(self, session: AsyncSession, row: Project) -> None:
         workflows = {
             w.id: w
             for w in await session.exec(select(Workflow).where(Workflow.project_id == row.id))
@@ -459,9 +471,15 @@ class Refresher:
             select(WorkflowRun).where(WorkflowRun.project_id == row.id,
                                       WorkflowRun.branch == row.default_branch).order_by(
                                           col(WorkflowRun.created_at).desc()).limit(500))).all()
+        counted = [
+            r for r in runs if r.status == 'completed'
+            and not (self._settings.ignore_dependabot_failures and r.actor == DEPENDABOT_LOGIN
+                     and r.conclusion not in NON_FAILING_CONCLUSIONS)
+        ]
         latest: dict[int, WorkflowRun] = {}
-        for run in runs:
-            if run.status == 'completed':
+        for run in counted:
+            # A run of a workflow not yet stored (delivered by a webhook) still counts.
+            if (wf := workflows.get(run.workflow_id)) is None or wf.state != 'deleted':
                 latest.setdefault(run.workflow_id, run)
         by_file = {
             (wf.path.rsplit('/', 1)[-1] if (wf := workflows.get(wid)) else ''): run
@@ -475,8 +493,7 @@ class Refresher:
         } for run in latest.values() if run.conclusion not in NON_FAILING_CONCLUSIONS]
         cutoff = utc_now() - timedelta(days=30)
         decided = [
-            r for r in runs if r.status == 'completed' and r.created_at >= cutoff
-            and r.conclusion not in IGNORED_CONCLUSIONS
+            r for r in counted if r.created_at >= cutoff and r.conclusion not in IGNORED_CONCLUSIONS
         ]
         row.success_rate_30d = (sum(r.conclusion == 'success'
                                     for r in decided) / len(decided) if decided else None)

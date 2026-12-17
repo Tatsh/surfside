@@ -42,12 +42,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - Stats dashboard and activity feed
   - Live updates through server-sent events
   - GitHub webhook receiver and automatic webhook installation on tracked repositories when
-    `ULTRA_TODO_PUBLIC_URL` and `ULTRA_TODO_WEBHOOK_SECRET` are set
+    the `public_url` and `webhook_secret` settings are set
   - Sign-in with passkeys or GitHub OAuth. The OAuth token is used for GitHub API requests when
     the linked GitHub account is the tracked account
   - Chat panel backed by Claude, with an option in the account menu to hide the panel
   - SQLite or PostgreSQL (`postgres` extra) storage, with Alembic migrations applied at startup
   - Graceful shutdown on SIGINT or SIGTERM that closes the database
+- `-c`/`--config` option to `ultra-todo-web` to select another configuration file
+- `ignore_dependabot_failures` setting (default `true`). Failed workflow runs started by Dependabot
+  do not count toward failing workflows, the QA and tests conclusions, or the 30-day success rate
+- Date column after the Latest release column in the project table, showing the commit date of the
+  latest version tag (stored as `latest_release_date`)
 
 ### Changed
 
@@ -72,6 +77,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The activity feed includes merges, closes, and comments by other users on threads involving the
   tracked user in repositories of other owners. Events link to the comment, pull request, or issue
   instead of the repository, and repositories that are not tracked link to GitHub
+- `ultra-todo-web` reads every setting from the `[tool.ultra-todo]` table of `config.toml` in the
+  user configuration directory (the file with the exception lists). Each key is the former
+  environment variable name in lowercase without the `ULTRA_TODO_` prefix (for example
+  `database_url` and `webhook_secret`)
+  - Debug logging comes from the `debug` key or `-d`/`--debug`
+  - Alembic takes the database URL from `-x database_url=...`
 
 ### Removed
 
@@ -88,6 +99,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `requests` runtime dependency, `requests-mock` test dependency, and `types-requests` dev
   dependency (superseded by `niquests` + `niquests-mock`)
 - Support for Python 3.10. Python 3.11 or later is now required.
+- Every `ULTRA_TODO_*` environment variable of `ultra-todo-web`, including the variable for
+  `--static-dir`, and `ULTRA_TODO_DATABASE_URL` for Alembic
 
 ### Fixed
 
@@ -104,6 +117,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   field counts both issues and pull requests
 - Read the Docs project matching in `gen-table` truncating repository names ending in `.`, `g`,
   `i`, or `t`. The `.git` suffix was stripped as a set of characters instead of as a suffix
+- Runs of workflows that GitHub reports as deleted, or that GitHub no longer lists, counting toward
+  failing workflows and the QA and tests conclusions
 
 ## [0.0.1] - 2025-00-00
 

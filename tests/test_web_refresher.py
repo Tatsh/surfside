@@ -275,6 +275,52 @@ async def test_full_refresh_without_wiswa_or_details(web_settings: Settings,
         assert row.last_run_at is None
 
 
+@pytest.mark.parametrize(('ignore', 'failing', 'rate'), [(True, [], 1 / 3),
+                                                         (False, ['Workflow 1'], 1 / 4)])
+async def test_full_refresh_skips_dependabot_and_removed_workflows(
+        web_settings: Settings,
+        config: UltraTodoConfig,
+        mocker: MockerFixture,
+        ignore: bool,  # ruff: ignore[boolean-type-hint-positional-argument]
+        failing: list[str],
+        rate: float) -> None:
+    async with open_refresher(replace(web_settings, ignore_dependabot_failures=ignore)) as harness:
+        await harness.add(Project(full_name='Tatsh/demo', id=1, name='demo'))
+        await harness.add(Workflow(id=9, project_id=1, state='active'))
+        mocks = mock_github(harness, mocker, [
+            {
+                **run_dict(1, 1, 'failure'), 'actor': {
+                    'login': 'dependabot[bot]'
+                }
+            },
+            run_dict(2, 1, 'success'),
+            run_dict(3, 3, 'failure'),
+            run_dict(4, 9, 'failure'),
+        ])
+        mocks['workflows'].return_value = [{
+            'id': 1,
+            'state': 'active'
+        }, {
+            'id': 3,
+            'state': 'deleted'
+        }]
+        mocker.patch.object(harness.refresher.ultra,
+                            'iter_projects',
+                            return_value=iterate(gathered(config)))
+        await harness.refresher.full_refresh()
+        row = await harness.project()
+        assert [w['name'] for w in row.failing_workflows] == failing
+        assert row.success_rate_30d == pytest.approx(rate)
+        assert {
+            w.id: w.state
+            for w in await harness.all(Workflow)
+        } == {
+            1: 'active',
+            3: 'deleted',
+            9: 'deleted'
+        }
+
+
 async def test_full_refresh_records_failure(web_settings: Settings, mocker: MockerFixture,
                                             caplog: pytest.LogCaptureFixture) -> None:
     async with open_refresher(web_settings) as harness:
