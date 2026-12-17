@@ -6,6 +6,8 @@ appdir
 appimage
 appinfo
 appname
+archflags
+archs
 asyncio
 asyncpg
 authchallenge
@@ -28,6 +30,7 @@ coro
 cose
 coveragen
 coveragerc
+cpython
 cred
 ctypes
 cutoff
@@ -37,6 +40,7 @@ datatable
 datatables
 datefmt
 debugpy
+delocate
 docstrings
 doctree
 doctrees
@@ -48,6 +52,7 @@ esac
 esbenp
 esbonio
 excinfo
+extractall
 failingv
 fastapi
 fdemo
@@ -64,6 +69,8 @@ genindex
 globaltoc
 gollum
 handoff
+hashlib
+hexdigest
 hoverxref
 htmlcov
 httpx
@@ -81,12 +88,14 @@ lastexitcode
 launchable
 levelname
 lextudio
+libcrypto
 libera
 libjsonnet
 librsvg
 libsonnet
 linted
 linters
+lipo
 manylinux
 mktemp
 modindex
@@ -144,6 +153,7 @@ resp
 ripgreprc
 rstcheck
 rsvg
+rustup
 sbclaude
 schemafile
 sdist
@@ -154,11 +164,13 @@ setattr
 shellcheck
 shellformat
 shopt
+shutil
 signtool
 simplewebauthn
 snapcraft
 soupsieve
 sphinxcontrib
+splitlines
 sqlalchemy
 sqlmodel
 sqltypes
@@ -183,6 +195,9 @@ unconfigured
 undraft
 undrafted
 unstub
+urllib
+urlopen
+urlretrieve
 uvicorn
 vars
 vendored
