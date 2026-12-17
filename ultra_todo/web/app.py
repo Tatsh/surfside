@@ -4,11 +4,10 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator, AsyncIterator  # ruff: ignore[typing-only-standard-library-import]
 from contextlib import asynccontextmanager, suppress
 from datetime import timedelta
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 import asyncio
 import json
 import logging
-import os
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Header, Query, Request, Response
 from fastapi.staticfiles import StaticFiles
@@ -25,7 +24,6 @@ from .events import Broadcaster
 from .github import event_summary, verify_signature
 from .models import Event, Project, ProjectSnapshot, Workflow, WorkflowRun, utc_now
 from .refresher import Refresher, load_config
-from .settings import Settings
 from .stats import (
     IGNORED_CONCLUSIONS,
     conclusion_counts,
@@ -37,6 +35,9 @@ from .stats import (
     snapshot_series,
     workflow_breakdown,
 )
+
+if TYPE_CHECKING:
+    from .settings import Settings
 
 __all__ = ('InstallWebhooksRequest', 'RefreshRequest', 'create_app', 'public_router', 'router')
 
@@ -546,14 +547,14 @@ async def github_webhook(request: Request,
     return {'status': 'accepted'}
 
 
-def create_app(settings: Settings | None = None, *, background: bool = True) -> FastAPI:
+def create_app(settings: Settings, *, background: bool = True) -> FastAPI:
     """
     Create the application.
 
     Parameters
     ----------
-    settings : Settings | None
-        Settings. When ``None``, they are read from the environment at startup.
+    settings : Settings
+        Settings.
     background : bool
         Whether to start the refresh and events loops.
 
@@ -564,17 +565,17 @@ def create_app(settings: Settings | None = None, *, background: bool = True) -> 
     """
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-        app.state.settings = current = settings or await Settings.from_env()
-        app.state.db = db = Database(current.database_url)
+        app.state.settings = settings
+        app.state.db = db = Database(settings.database_url)
         await db.upgrade()
         app.state.anthropic = anthropic.AsyncAnthropic()
         app.state.broadcaster = broadcaster = Broadcaster()
-        config = await load_config(current.config_file, current.github_username,
-                                   current.max_concurrent_requests)
-        app.state.refresher = refresher = Refresher(current, db, broadcaster, config)
+        config = await load_config(settings.config_file, settings.github_username,
+                                   settings.max_concurrent_requests)
+        app.state.refresher = refresher = Refresher(settings, db, broadcaster, config)
         async with db.sessionmaker() as session:
-            if token := await load_github_token(session, current):
-                log.info('Using the GitHub OAuth token of `%s`.', current.github_username)
+            if token := await load_github_token(session, settings):
+                log.info('Using the GitHub OAuth token of `%s`.', settings.github_username)
                 refresher.api.use_token(token)
         tasks: set[asyncio.Task[None]] = set()
         app.state.tasks = tasks
@@ -598,7 +599,6 @@ def create_app(settings: Settings | None = None, *, background: bool = True) -> 
     app.include_router(auth_router)
     app.include_router(public_router)
     app.include_router(router)
-    static_dir = settings.static_dir if settings else os.environ.get('ULTRA_TODO_STATIC_DIR')
-    if static_dir:
-        app.mount('/', StaticFiles(directory=static_dir, html=True), name='static')
+    if settings.static_dir:
+        app.mount('/', StaticFiles(directory=settings.static_dir, html=True), name='static')
     return app

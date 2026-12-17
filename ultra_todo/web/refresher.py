@@ -286,7 +286,7 @@ class Refresher:
             When ``public_url`` or ``webhook_secret`` is not configured.
         """
         if not self._settings.manage_webhooks:
-            msg = 'Set ULTRA_TODO_PUBLIC_URL and ULTRA_TODO_WEBHOOK_SECRET to install webhooks.'
+            msg = 'Set public_url and webhook_secret in config.toml to install webhooks.'
             raise ValueError(msg)
         url = f'{self._settings.public_url}/api/webhooks/github'
         async with self._db.sessionmaker() as session:

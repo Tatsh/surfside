@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 import asyncio
-import os
 
 from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -20,7 +19,8 @@ target_metadata = SQLModel.metadata
 
 
 def _url() -> str:
-    return (config.get_main_option('sqlalchemy.url') or os.environ.get('ULTRA_TODO_DATABASE_URL')
+    return (config.get_main_option('sqlalchemy.url')
+            or context.get_x_argument(as_dictionary=True).get('database_url')
             or 'sqlite+aiosqlite:///web.sqlite')
 
 

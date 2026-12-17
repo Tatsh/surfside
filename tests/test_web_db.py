@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
+import argparse
 import io
 import sqlite3
 
@@ -57,10 +58,10 @@ def test_migrations_upgrade_and_downgrade(tmp_path: Path) -> None:
     assert table_names(path) == ['alembic_version']
 
 
-def test_migrations_use_environment_url(tmp_path: Path, mocker: MockerFixture) -> None:
-    path = tmp_path / 'env.sqlite'
-    mocker.patch.dict('os.environ', {'ULTRA_TODO_DATABASE_URL': f'sqlite+aiosqlite:///{path}'})
+def test_migrations_use_x_argument_url(tmp_path: Path) -> None:
+    path = tmp_path / 'x.sqlite'
     config = alembic_config('')
+    config.cmd_opts = argparse.Namespace(x=[f'database_url=sqlite+aiosqlite:///{path}'])
     command.upgrade(config, 'head')
     assert table_names(path) == TABLES
 

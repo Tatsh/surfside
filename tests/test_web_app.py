@@ -351,7 +351,7 @@ def test_install_webhooks_unconfigured(signed_in_client: TestClient) -> None:
     response = signed_in_client.post('/api/webhooks/install', json={})
     assert response.status_code == 409
     assert response.json() == {
-        'detail': 'Set ULTRA_TODO_PUBLIC_URL and ULTRA_TODO_WEBHOOK_SECRET to install webhooks.'
+        'detail': 'Set public_url and webhook_secret in config.toml to install webhooks.'
     }
 
 
@@ -467,13 +467,9 @@ def test_static_dir_is_served(web_settings: Settings, tmp_path: Path) -> None:
     assert response.text == '<p>ultra-todo</p>'
 
 
-@pytest.mark.parametrize(('env_value', 'mounted'), [('', False), ('STATIC', True)])
-def test_static_dir_from_environment(
-        monkeypatch: pytest.MonkeyPatch, tmp_path: Path, env_value: str,
-        mounted: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
-    monkeypatch.setenv('ULTRA_TODO_STATIC_DIR', str(tmp_path) if env_value else '')
-    app = create_app()
-    assert any(getattr(r, 'name', '') == 'static' for r in app.routes) is mounted
+def test_static_dir_not_mounted_without_setting(web_settings: Settings) -> None:
+    app = create_app(web_settings)
+    assert not any(getattr(r, 'name', '') == 'static' for r in app.routes)
 
 
 def test_lifespan_uses_stored_oauth_token(web_settings: Settings,

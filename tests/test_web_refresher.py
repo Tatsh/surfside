@@ -334,7 +334,7 @@ async def test_full_refresh_installs_webhooks_when_configured(web_settings: Sett
 
 async def test_install_webhooks_unconfigured(web_settings: Settings) -> None:
     async with open_refresher(web_settings) as harness:
-        with pytest.raises(ValueError, match='ULTRA_TODO_PUBLIC_URL'):
+        with pytest.raises(ValueError, match='public_url'):
             await harness.refresher.install_webhooks()
 
 

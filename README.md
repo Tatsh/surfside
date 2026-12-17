@@ -59,18 +59,18 @@ and verifies the delivery signature instead. Users sign in with a passkey (WebAu
 GitHub sign-in is configured, with GitHub.
 
 The first user creates an account with a passkey (or GitHub) on the sign-in page. After the first
-account exists, new accounts require `ULTRA_TODO_REGISTRATION_TOKEN`. A signed-in user adds and
+account exists, new accounts require `registration_token`. A signed-in user adds and
 removes passkeys from the account menu.
 
 Signing in with GitHub requires a GitHub OAuth app whose callback URL is
-`<public URL>/api/auth/github/callback`, plus `ULTRA_TODO_SECRET_KEY` to encrypt the stored token.
+`<public URL>/api/auth/github/callback`, plus `secret_key` to encrypt the stored token.
 When the linked GitHub account is the tracked account, the server uses the OAuth token of the
 linked account for GitHub API requests instead of the configured token.
 
 ### Webhooks
 
-With `ULTRA_TODO_PUBLIC_URL` and `ULTRA_TODO_WEBHOOK_SECRET` set, the server installs a webhook on
-every project after each full refresh and on request from the account menu. GitHub then delivers
+With `public_url` and `webhook_secret` set, the server installs a webhook on every project
+after each full refresh and on request from the account menu. GitHub then delivers
 pushes, workflow runs, issues, pull requests, releases, and stars as they happen. The token needs
 the `admin:repo_hook` scope. Signing in with GitHub requests it.
 
@@ -96,8 +96,8 @@ uv run --extra postgres ultra-todo-web -d --reload
 
 ### PostgreSQL
 
-PostgreSQL is the default database for development. Without `ULTRA_TODO_DATABASE_URL`, the server
-uses a SQLite file.
+PostgreSQL is the default database for development. Without `database_url`, the server uses a
+SQLite file.
 
 Create the role and the database. The role has no password because access comes from
 `pg_hba.conf`. The last command is only required before PostgreSQL 15.
@@ -133,10 +133,11 @@ Reload the configuration.
 sudo -u postgres psql -c 'SELECT pg_reload_conf()'
 ```
 
-Set the database URL in the environment of the server. The server creates the tables at startup.
+Set `database_url` in `config.toml`. The server creates tables at startup.
 
-```shell
-ULTRA_TODO_DATABASE_URL=postgresql+asyncpg://ultra_todo@localhost:5432/ultra_todo_dev
+```toml
+[tool.ultra-todo]
+database_url = 'postgresql+asyncpg://ultra_todo@localhost:5432/ultra_todo_dev'
 ```
 
 ### Production
@@ -149,32 +150,35 @@ yarn build:web && uv run --extra postgres ultra-todo-web --host 0.0.0.0 --static
 
 ### Configuration
 
-The server reads `ULTRA_TODO_*` environment variables.
+The server reads the `[tool.ultra-todo]` table of `config.toml` in the user configuration directory
+(`~/.config/ultra-todo/config.toml` on Linux). Pass `-c` or `--config` to read another file. The
+same table includes the exception lists.
 
-| Variable                          | Default                                       | Purpose                                                |
-| --------------------------------- | --------------------------------------------- | ------------------------------------------------------ |
-| `ULTRA_TODO_GITHUB_TOKEN`         | GitHub CLI `hosts.yml`, then keyring          | GitHub API token.                                      |
-| `ULTRA_TODO_GITHUB_USERNAME`      | user in GitHub CLI `hosts.yml`                | Owner of the tracked repositories.                     |
-| `ULTRA_TODO_DATABASE_URL`         | SQLite file in the user data directory        | Use `postgresql+asyncpg://...` for PostgreSQL.         |
-| `ULTRA_TODO_REFRESH_INTERVAL`     | `1800`                                        | Seconds between full refreshes.                        |
-| `ULTRA_TODO_EVENTS_INTERVAL`      | `60`                                          | Seconds between polls of the GitHub events API.        |
-| `ULTRA_TODO_WEBHOOK_SECRET`       | empty (webhooks rejected)                     | Secret for `POST /api/webhooks/github`.                |
-| `ULTRA_TODO_PUBLIC_URL`           | empty (webhooks not installed)                | Public base URL, such as `https://status.example.com`. |
-| `ULTRA_TODO_ORIGINS`              | `http://localhost:3000,http://localhost:8000` | Origins allowed to use passkeys.                       |
-| `ULTRA_TODO_RP_ID`                | `localhost`                                   | Passkey relying party ID (the site host name).         |
-| `ULTRA_TODO_REGISTRATION_TOKEN`   | empty (only the first user registers)         | Token required to create more accounts.                |
-| `ULTRA_TODO_SESSION_DAYS`         | `30`                                          | Lifetime of a sign-in session.                         |
-| `ULTRA_TODO_GITHUB_CLIENT_ID`     | empty (GitHub sign-in off)                    | GitHub OAuth app client ID.                            |
-| `ULTRA_TODO_GITHUB_CLIENT_SECRET` | empty                                         | GitHub OAuth app client secret.                        |
-| `ULTRA_TODO_SECRET_KEY`           | empty                                         | Fernet key that encrypts stored GitHub tokens.         |
-| `ULTRA_TODO_CHAT_ENABLED`         | `1`                                           | Set to `0` to remove the chat panel.                   |
-| `ULTRA_TODO_CHAT_MODEL`           | `claude-opus-5-5`                             | Claude model used by the chat panel.                   |
-| `ULTRA_TODO_CHAT_EFFORT`          | `medium`                                      | Effort level (`low` to `max`) for chat replies.        |
-| `ULTRA_TODO_RTD_TOKEN`            | empty (documentation status not gathered)     | Read the Docs token.                                   |
-| `ULTRA_TODO_STATIC_DIR`           | empty                                         | Exported frontend served at `/`.                       |
-| `ULTRA_TODO_CONFIG_FILE`          | `config.toml` in the user config directory    | Exception lists.                                       |
-| `ULTRA_TODO_DEBUG`                | `0`                                           | Set to `1` for the same logging as `-d`.               |
-| `ULTRA_TODO_RUN_BACKFILL_PAGES`   | `3`                                           | Pages of 100 runs fetched for a new project.           |
+| Key                          | Default                                              | Purpose                                                                       |
+| ---------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `github_token`               | GitHub CLI `hosts.yml`, then keyring                 | GitHub API token.                                                             |
+| `github_username`            | user in GitHub CLI `hosts.yml`                       | Owner of the tracked repositories.                                            |
+| `database_url`               | SQLite file in the user data directory               | Use `postgresql+asyncpg://...` for PostgreSQL.                                |
+| `refresh_interval`           | `1800`                                               | Seconds between full refreshes.                                               |
+| `events_interval`            | `60`                                                 | Seconds between polls of the GitHub events API.                               |
+| `webhook_secret`             | empty (webhooks rejected)                            | Secret for `POST /api/webhooks/github`.                                       |
+| `public_url`                 | empty (webhooks not installed)                       | Public base URL, such as `https://status.example.com`.                        |
+| `origins`                    | `['http://localhost:3000', 'http://localhost:8000']` | Origins allowed to use passkeys.                                              |
+| `rp_id`                      | `'localhost'`                                        | Passkey relying party ID (the site host name).                                |
+| `registration_token`         | empty (only the first user registers)                | Token required to create more accounts.                                       |
+| `session_days`               | `30`                                                 | Lifetime of a sign-in session.                                                |
+| `github_client_id`           | empty (GitHub sign-in off)                           | GitHub OAuth app client ID.                                                   |
+| `github_client_secret`       | empty                                                | GitHub OAuth app client secret.                                               |
+| `secret_key`                 | empty                                                | Fernet key that encrypts stored GitHub tokens.                                |
+| `chat_enabled`               | `true`                                               | Set to `false` to remove the chat panel.                                      |
+| `chat_model`                 | `'claude-opus-5-5'`                                  | Claude model used by the chat panel.                                          |
+| `chat_effort`                | `'medium'`                                           | Effort level (`low` to `max`) for chat replies.                               |
+| `rtd_token`                  | empty (documentation status not gathered)            | Read the Docs token.                                                          |
+| `static_dir`                 | empty                                                | Exported frontend served at `/`. The `--static-dir` option overrides the key. |
+| `debug`                      | `false`                                              | Same logging as `-d`.                                                         |
+| `run_backfill_pages`         | `3`                                                  | Pages of 100 runs fetched for a new project.                                  |
+| `ignore_dependabot_failures` | `true`                                               | Set to `false` to count failed runs started by Dependabot.                    |
+| `max_concurrent_requests`    | `6`                                                  | Maximum number of in-flight HTTP requests.                                    |
 
 The chat panel authenticates with the Anthropic API through `ANTHROPIC_API_KEY` or an
 `ant auth login` profile. Install the `postgres` extra (`pip install ultra-todo[postgres]`) for
@@ -186,7 +190,7 @@ The server applies Alembic migrations at startup. After changing a model, create
 review it before committing.
 
 ```shell
-ULTRA_TODO_DATABASE_URL=sqlite+aiosqlite:///dev.sqlite uv run alembic revision --autogenerate -m 'describe the change'
+uv run alembic -x database_url=sqlite+aiosqlite:///dev.sqlite revision --autogenerate -m 'describe the change'
 ```
 
 On SIGINT or SIGTERM the server stops accepting connections, waits up to 10 seconds for open

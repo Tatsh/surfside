@@ -4,7 +4,6 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 import hashlib
 import hmac
-import os
 
 import pytest
 
@@ -244,26 +243,25 @@ def test_settings_properties(fields: dict[str, Any], expected: tuple[bool, str, 
             settings.secure_cookies) == expected
 
 
-def clear_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    for name in list(os.environ):
-        if name.startswith('ULTRA_TODO_'):
-            monkeypatch.delenv(name)
+def isolate_dirs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv('GH_CONFIG_DIR', str(tmp_path / 'gh'))
     monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
     monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'data'))
 
 
-async def test_settings_from_env_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
-                                          mocker: MockerFixture) -> None:
-    clear_env(monkeypatch, tmp_path)
+def test_settings_load_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                mocker: MockerFixture) -> None:
+    isolate_dirs(monkeypatch, tmp_path)
     get_password = mocker.patch('keyring.get_password', return_value='keyring-token')
     mocker.patch('getpass.getuser', return_value='me')
-    settings = await Settings.from_env()
+    settings = Settings.load()
     get_password.assert_called_once_with('tmu-github-api', 'me')
     assert settings.github_token == 'keyring-token'
     assert not settings.github_username
     assert settings.chat_effort == 'medium'
     assert settings.chat_enabled is True
+    assert settings.debug is False
+    assert settings.ignore_dependabot_failures is True
     assert settings.config_file == tmp_path / 'config' / 'ultra-todo' / 'config.toml'
     assert settings.database_url == (
         f'sqlite+aiosqlite:///{tmp_path / "data" / "ultra-todo" / "web.sqlite"}')
@@ -273,58 +271,63 @@ async def test_settings_from_env_defaults(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert settings.refresh_interval == 1800
 
 
-async def test_settings_from_env_gh_hosts(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
-                                          mocker: MockerFixture) -> None:
-    clear_env(monkeypatch, tmp_path)
+def test_settings_load_gh_hosts(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                mocker: MockerFixture) -> None:
+    isolate_dirs(monkeypatch, tmp_path)
     (tmp_path / 'gh').mkdir()
     (tmp_path / 'gh' / 'hosts.yml').write_text('github.com:\n  user: Tatsh\n  oauth_token: gh\n')
     get_password = mocker.patch('keyring.get_password')
-    settings = await Settings.from_env()
+    settings = Settings.load()
     get_password.assert_not_called()
     assert settings.github_token == 'gh'
     assert settings.github_username == 'Tatsh'
 
 
-async def test_settings_from_env_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
-                                        mocker: MockerFixture) -> None:
-    clear_env(monkeypatch, tmp_path)
+def test_settings_load_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                              mocker: MockerFixture) -> None:
+    isolate_dirs(monkeypatch, tmp_path)
     mocker.patch('keyring.get_password', return_value=None)
-    for name, value in {
-            'CHAT_EFFORT': 'max',
-            'CHAT_ENABLED': 'no',
-            'CHAT_MODEL': 'claude-test',
-            'CONFIG_FILE': str(tmp_path / 'c.toml'),
-            'DATABASE_URL': 'postgresql+asyncpg://db/x',
-            'EVENTS_INTERVAL': '90',
-            'GITHUB_CLIENT_ID': 'id',
-            'GITHUB_CLIENT_SECRET': 'secret',
-            'GITHUB_TOKEN': 'env-token',
-            'GITHUB_USERNAME': 'someone',
-            'MAX_CONCURRENT_REQUESTS': '9',
-            'ORIGINS': ' https://a.example.com/ , ,https://b.example.com',
-            'PUBLIC_URL': 'https://a.example.com/',
-            'REFRESH_INTERVAL': '60',
-            'REGISTRATION_TOKEN': 'reg',
-            'RP_ID': 'a.example.com',
-            'RTD_TOKEN': 'rtd',
-            'RUN_BACKFILL_PAGES': '1',
-            'SECRET_KEY': 'key',
-            'SESSION_DAYS': '7',
-            'STATIC_DIR': str(tmp_path),
-            'WEBHOOK_SECRET': 'hook',
-    }.items():
-        monkeypatch.setenv(f'ULTRA_TODO_{name}', value)
-    assert await Settings.from_env() == Settings(
+    config = tmp_path / 'c.toml'
+    config.write_text(f"""[tool.ultra-todo]
+chat_effort = 'max'
+chat_enabled = false
+chat_model = 'claude-test'
+config_file = 'ignored.toml'
+coverage_exceptions = ['demo']
+database_url = 'postgresql+asyncpg://db/x'
+debug = false
+events_interval = 90
+github_client_id = 'id'
+github_client_secret = 'secret'
+github_token = 'file-token'
+github_username = 'someone'
+ignore_dependabot_failures = false
+max_concurrent_requests = 9
+origins = [' https://a.example.com/ ', ' ', 'https://b.example.com']
+public_url = 'https://a.example.com/'
+refresh_interval = 60
+registration_token = 'reg'
+rp_id = 'a.example.com'
+rtd_token = 'rtd'
+run_backfill_pages = 1
+secret_key = 'key'
+session_days = 7
+static_dir = '{tmp_path}'
+webhook_secret = 'hook'
+""")
+    assert Settings.load(config, debug=True) == Settings(
         chat_effort='max',
         chat_enabled=False,
         chat_model='claude-test',
-        config_file=tmp_path / 'c.toml',
+        config_file=config,
         database_url='postgresql+asyncpg://db/x',
+        debug=True,
         events_interval=90,
         github_client_id='id',
         github_client_secret='secret',
-        github_token='env-token',
+        github_token='file-token',
         github_username='someone',
+        ignore_dependabot_failures=False,
         max_concurrent_requests=9,
         origins=('https://a.example.com', 'https://b.example.com'),
         public_url='https://a.example.com',
@@ -339,20 +342,32 @@ async def test_settings_from_env_values(monkeypatch: pytest.MonkeyPatch, tmp_pat
         webhook_secret='hook')
 
 
-async def test_settings_from_env_rejects_effort(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
-                                                mocker: MockerFixture) -> None:
-    clear_env(monkeypatch, tmp_path)
+def test_settings_load_empty_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                    mocker: MockerFixture) -> None:
+    isolate_dirs(monkeypatch, tmp_path)
     mocker.patch('keyring.get_password', return_value=None)
-    monkeypatch.setenv('ULTRA_TODO_CHAT_EFFORT', 'extreme')
+    config = tmp_path / 'c.toml'
+    config.write_text("[tool.ultra-todo]\norigins = []\nstatic_dir = ''\n")
+    settings = Settings.load(config)
+    assert settings.origins == ('http://localhost:3000', 'http://localhost:8000')
+    assert settings.static_dir is None
+    assert not settings.github_token
+
+
+def test_settings_load_rejects_effort(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                      mocker: MockerFixture) -> None:
+    isolate_dirs(monkeypatch, tmp_path)
+    mocker.patch('keyring.get_password', return_value=None)
+    config = tmp_path / 'c.toml'
+    config.write_text("[tool.ultra-todo]\nchat_effort = 'extreme'\n")
     with pytest.raises(ValueError, match=r'^Invalid chat effort `extreme`\.$'):
-        await Settings.from_env()
+        Settings.load(config)
 
 
-@pytest.mark.asyncio
-async def test_read_gh_hosts_token(tmp_path: Path) -> None:
+def test_read_gh_hosts_token(tmp_path: Path) -> None:
     hosts = tmp_path / 'hosts.yml'
-    assert await read_gh_hosts_token(hosts) == ('', '')
+    assert read_gh_hosts_token(hosts) == ('', '')
     hosts.write_text('github.com:\n  user: Tatsh\n  users:\n    Tatsh:\n      oauth_token: abc\n')
-    assert await read_gh_hosts_token(hosts) == ('abc', 'Tatsh')
+    assert read_gh_hosts_token(hosts) == ('abc', 'Tatsh')
     hosts.write_text('github.com:\n  user: Tatsh\n  oauth_token: top\n')
-    assert await read_gh_hosts_token(hosts) == ('top', 'Tatsh')
+    assert read_gh_hosts_token(hosts) == ('top', 'Tatsh')
