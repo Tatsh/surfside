@@ -558,7 +558,7 @@ def test_github_callback_linking_user_deleted(signed_in_client: TestClient,
 ])
 def test_github_unlink(
         signed_in_client: TestClient, mocker: MockerFixture, github_login: str, github_token: str,
-        restored: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+        restored: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
     state(signed_in_client).settings = replace(state(signed_in_client).settings,
                                                github_token=github_token)
     use_token = mocker.patch.object(state(signed_in_client).refresher.api, 'use_token')

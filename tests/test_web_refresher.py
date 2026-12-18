@@ -281,7 +281,7 @@ async def test_full_refresh_skips_dependabot_and_removed_workflows(
         web_settings: Settings,
         config: UltraTodoConfig,
         mocker: MockerFixture,
-        ignore: bool,  # ruff: ignore[boolean-type-hint-positional-argument]
+        ignore: bool,  # ruff: ignore[boolean-annotated-positional-parameter]
         failing: list[str],
         rate: float) -> None:
     async with open_refresher(replace(web_settings, ignore_dependabot_failures=ignore)) as harness:
@@ -339,7 +339,7 @@ async def test_full_refresh_records_failure(web_settings: Settings, mocker: Mock
 async def test_full_refresh_retries_failed_store(
         web_settings: Settings, config: UltraTodoConfig, mocker: MockerFixture,
         caplog: pytest.LogCaptureFixture, retry: Any, stored: list[str],
-        gave_up: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+        gave_up: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
     async with open_refresher(web_settings) as harness:
         mocks = mock_github(harness, mocker)
         mocks['repo'].side_effect = [RuntimeError('boom'), {}, retry]
@@ -532,7 +532,7 @@ async def test_record_event_deduplicates(web_settings: Settings) -> None:
 @pytest.mark.parametrize('schedule', [True, False])
 async def test_poll_events(
         web_settings: Settings, mocker: MockerFixture,
-        schedule: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+        schedule: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
     async with open_refresher(web_settings) as harness:
         await harness.add(Event(id='gh-3', summary='Old.'))
         mocker.patch.object(harness.refresher.api,

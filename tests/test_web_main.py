@@ -82,7 +82,7 @@ def test_main_options(runner: CliRunner, mocker: MockerFixture, tmp_path: Path) 
 @pytest.mark.parametrize('debug', [False, True])
 def test_create_worker_app(
         mocker: MockerFixture, tmp_path: Path,
-        debug: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+        debug: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
     config = tmp_path / 'config.toml'
     mocker.patch.dict(os.environ, {
         '_ULTRA_TODO_WORKER_OPTIONS': json.dumps({

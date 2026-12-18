@@ -152,7 +152,7 @@ class TestUltraTodoInit:
     @staticmethod
     def test_init_sets_sessions(
             config: UltraTodoConfig,
-            requests_mock: NiquestsMocker) -> None:  # ruff: ignore[unused-static-method-argument]
+            requests_mock: NiquestsMocker) -> None:  # ruff: ignore[unused-static-method-parameter]
         ut = UltraTodo('gh-token', 'rtd-token', config)
         assert ut.gh_session.headers['Authorization'] == 'token gh-token'
         assert ut.rtd_session.headers['Authorization'] == 'token rtd-token'
@@ -729,7 +729,7 @@ class TestBuildProject:
                                                       ('demo-types', True), ('stubs-demo', False)])
     async def test_stubs_only(
             config: UltraTodoConfig, name: str,
-            stubs_only: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+            stubs_only: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
         ut = UltraTodo('', '', config, providers=[_FakeProvider()])
         project = await ut.build_project(make_repo(name=name))
         assert project is not None
