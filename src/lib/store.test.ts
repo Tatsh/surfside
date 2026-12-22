@@ -43,7 +43,7 @@ describe('useUIStore', () => {
     state().setConnection('open');
     state().setSearch('demo');
     state().setViewMode('grid');
-    const saved = JSON.parse(localStorage.getItem('ultra-todo-ui')!);
+    const saved = JSON.parse(localStorage.getItem('surfside-ui')!);
     expect(saved.version).toBe(1);
     expect(saved.state.viewMode).toBe('grid');
     expect(saved.state).not.toHaveProperty('chatOpen');

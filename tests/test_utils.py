@@ -1,4 +1,4 @@
-"""Tests for ultra_todo.utils."""
+"""Tests for surfside.utils."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from typing_extensions import override
 import pytest
 
 from conftest import make_repo
-from ultra_todo.providers import GitHubProvider, Provider
-from ultra_todo.utils import UltraTodo
+from surfside.providers import GitHubProvider, Provider
+from surfside.utils import Surfside
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -22,8 +22,8 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
     from conftest import NiquestsMocker
-    from ultra_todo.dataclasses import UltraTodoConfig
-    from ultra_todo.typing import ProviderType, Repo
+    from surfside.dataclasses import SurfsideConfig
+    from surfside.typing import ProviderType, Repo
 
 _GH_REPOS_URL = ('https://api.github.com/user/repos'
                  '?direction=desc&page={page}&per_page=100'
@@ -122,72 +122,72 @@ class _ListingProvider(_FakeProvider):
 
 class TestShouldSkipRepo:
     @staticmethod
-    async def test_skip_archived(config: UltraTodoConfig) -> None:
-        ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider()])
+    async def test_skip_archived(config: SurfsideConfig) -> None:
+        surfside = Surfside('', 'rtd', config, providers=[_FakeProvider()])
         repo = make_repo(archived=True)
-        assert await ut.should_skip_repo(repo) is True
+        assert await surfside.should_skip_repo(repo) is True
 
     @staticmethod
-    async def test_skip_fork(config: UltraTodoConfig) -> None:
-        ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider()])
+    async def test_skip_fork(config: SurfsideConfig) -> None:
+        surfside = Surfside('', 'rtd', config, providers=[_FakeProvider()])
         repo = make_repo(fork=True)
-        assert await ut.should_skip_repo(repo) is True
+        assert await surfside.should_skip_repo(repo) is True
 
     @staticmethod
-    async def test_fork_exception_not_skipped(config: UltraTodoConfig) -> None:
-        ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider(can_get_tags=True)])
+    async def test_fork_exception_not_skipped(config: SurfsideConfig) -> None:
+        surfside = Surfside('', 'rtd', config, providers=[_FakeProvider(can_get_tags=True)])
         config.fork_exceptions = {'test-repo'}
         repo = make_repo(fork=True)
-        assert await ut.should_skip_repo(repo) is False
+        assert await surfside.should_skip_repo(repo) is False
 
     @staticmethod
-    async def test_skip_excluded(config: UltraTodoConfig) -> None:
-        ut = UltraTodo('', 'rtd', config, providers=[_FakeProvider()])
+    async def test_skip_excluded(config: SurfsideConfig) -> None:
+        surfside = Surfside('', 'rtd', config, providers=[_FakeProvider()])
         config.exclusions = {'test-repo'}
         repo = make_repo()
-        assert await ut.should_skip_repo(repo) is True
+        assert await surfside.should_skip_repo(repo) is True
 
 
-class TestUltraTodoInit:
+class TestSurfsideInit:
     @staticmethod
     def test_init_sets_sessions(
-            config: UltraTodoConfig,
+            config: SurfsideConfig,
             requests_mock: NiquestsMocker) -> None:  # ruff: ignore[unused-static-method-parameter]
-        ut = UltraTodo('gh-token', 'rtd-token', config)
-        assert ut.gh_session.headers['Authorization'] == 'token gh-token'
-        assert ut.rtd_session.headers['Authorization'] == 'token rtd-token'
+        surfside = Surfside('gh-token', 'rtd-token', config)
+        assert surfside.gh_session.headers['Authorization'] == 'token gh-token'
+        assert surfside.rtd_session.headers['Authorization'] == 'token rtd-token'
 
 
 class TestShouldSkipRepoWithHTTP:
     @staticmethod
-    async def test_skip_when_tags_url_returns_451(config: UltraTodoConfig,
+    async def test_skip_when_tags_url_returns_451(config: SurfsideConfig,
                                                   requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(repo['tags_url'], status_code=HTTPStatus.UNAVAILABLE_FOR_LEGAL_REASONS)
-        assert await ut.should_skip_repo(repo) is True
+        assert await surfside.should_skip_repo(repo) is True
 
     @staticmethod
-    async def test_not_skipped_when_tags_url_ok(config: UltraTodoConfig,
+    async def test_not_skipped_when_tags_url_ok(config: SurfsideConfig,
                                                 requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(repo['tags_url'], status_code=HTTPStatus.OK, json=[])
-        assert await ut.should_skip_repo(repo) is False
+        assert await surfside.should_skip_repo(repo) is False
 
     @staticmethod
     async def test_falls_back_to_first_provider_for_unmatched_repo(
-            config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+            config: SurfsideConfig, requests_mock: NiquestsMocker) -> None:
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo(provider_type='gitlab', owner={'login': 'other'})
         requests_mock.get(repo['tags_url'], status_code=HTTPStatus.OK, json=[])
-        assert await ut.should_skip_repo(repo) is False
+        assert await surfside.should_skip_repo(repo) is False
 
     @staticmethod
-    async def test_no_providers_skips_tags_check(config: UltraTodoConfig) -> None:
-        ut = UltraTodo('', 'rtd-token', config, providers=[])
+    async def test_no_providers_skips_tags_check(config: SurfsideConfig) -> None:
+        surfside = Surfside('', 'rtd-token', config, providers=[])
         repo = make_repo()
-        assert await ut.should_skip_repo(repo) is False
+        assert await surfside.should_skip_repo(repo) is False
 
 
 class TestGitHubProviderIterRepos:
@@ -197,7 +197,7 @@ class TestGitHubProviderIterRepos:
 
     @staticmethod
     def _make_provider() -> GitHubProvider:
-        from ultra_todo.providers import ProviderConfig
+        from surfside.providers import ProviderConfig
 
         return GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='gh-token'))
 
@@ -292,8 +292,8 @@ class TestGitHubProviderIterRepos:
 
 class TestGatherData:
     @staticmethod
-    async def test_yields_projects(config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+    async def test_yields_projects(config: SurfsideConfig, requests_mock: NiquestsMocker) -> None:
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -327,7 +327,7 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         p = projects[0]
         assert p.name == 'test-repo'
@@ -337,9 +337,9 @@ class TestGatherData:
         assert p.has_man_page is False
 
     @staticmethod
-    async def test_non_python_project(config: UltraTodoConfig,
+    async def test_non_python_project(config: SurfsideConfig,
                                       requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo(name='ts-proj', project_type='typescript')
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -367,14 +367,14 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].is_python is False
 
     @staticmethod
-    async def test_skips_archived_repo_in_gather_data(config: UltraTodoConfig,
+    async def test_skips_archived_repo_in_gather_data(config: SurfsideConfig,
                                                       requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo(archived=True)
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         contents_url = repo['contents_url'].replace('/{+path}', '')
@@ -391,13 +391,13 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 0
 
     @staticmethod
-    async def test_python_detected_via_setup_py(config: UltraTodoConfig,
+    async def test_python_detected_via_setup_py(config: SurfsideConfig,
                                                 requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo(name='old-proj')
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -425,17 +425,17 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].is_python is True
 
     @staticmethod
-    async def test_with_explicit_providers(config: UltraTodoConfig,
+    async def test_with_explicit_providers(config: SurfsideConfig,
                                            requests_mock: NiquestsMocker) -> None:
-        from ultra_todo.providers import ProviderConfig
+        from surfside.providers import ProviderConfig
 
         provider = GitHubProvider(ProviderConfig(type='github', username='Tatsh', token='tok'))
-        ut = UltraTodo('', 'rtd-token', config, providers=[provider])
+        surfside = Surfside('', 'rtd-token', config, providers=[provider])
         repo = make_repo()
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -462,15 +462,15 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].name == 'test-repo'
 
     @staticmethod
-    async def test_tags_exception_results_in_no_tags(config: UltraTodoConfig,
+    async def test_tags_exception_results_in_no_tags(config: SurfsideConfig,
                                                      requests_mock: NiquestsMocker) -> None:
         config.tags_exceptions = {'test-repo'}
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -498,15 +498,15 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].has_tags is False
 
     @staticmethod
     @pytest.mark.parametrize('name', ['test-repo', 'test-kit'])
-    async def test_rtd_data_populates_project(config: UltraTodoConfig,
-                                              requests_mock: NiquestsMocker, name: str) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+    async def test_rtd_data_populates_project(config: SurfsideConfig, requests_mock: NiquestsMocker,
+                                              name: str) -> None:
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo(name=name)
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -544,15 +544,15 @@ class TestGatherData:
             },
         )
         requests_mock.get(builds_url, json={'results': [{'id': 1, 'success': True}]})
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] == {'id': 1, 'success': True}
 
     @staticmethod
-    async def test_commits_since_count_propagated(config: UltraTodoConfig,
+    async def test_commits_since_count_propagated(config: SurfsideConfig,
                                                   requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'],
@@ -599,7 +599,7 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].commits_since_count == 17
         assert projects[0].latest_release_has_release is True
@@ -607,8 +607,8 @@ class TestGatherData:
 
     @staticmethod
     async def test_commits_since_count_none_without_version_tag(
-            config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+            config: SurfsideConfig, requests_mock: NiquestsMocker) -> None:
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'snapshot'}, {'name': 'rolling'}])
@@ -635,16 +635,16 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].commits_since_count is None
         assert projects[0].has_tags is False
 
     @staticmethod
     async def test_commits_since_count_none_for_tags_exception(
-            config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
+            config: SurfsideConfig, requests_mock: NiquestsMocker) -> None:
         config.tags_exceptions = {'test-repo'}
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -671,14 +671,14 @@ class TestGatherData:
                               'results': [],
                               'next': None
                           })
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].commits_since_count is None
         assert projects[0].tags == []
 
     @staticmethod
-    async def test_rtd_empty_builds(config: UltraTodoConfig, requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', 'rtd-token', config)
+    async def test_rtd_empty_builds(config: SurfsideConfig, requests_mock: NiquestsMocker) -> None:
+        surfside = Surfside('gh-token', 'rtd-token', config)
         repo = make_repo()
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[repo])
         requests_mock.get(repo['tags_url'], json=[{'name': 'v1.0.0'}])
@@ -717,7 +717,7 @@ class TestGatherData:
             },
         )
         requests_mock.get(builds_url, json={'results': []})
-        projects = [p async for p in ut.iter_projects()]
+        projects = [p async for p in surfside.iter_projects()]
         assert len(projects) == 1
         assert projects[0].rtd is not None
         assert projects[0].rtd['last_build'] is None
@@ -728,32 +728,32 @@ class TestBuildProject:
     @pytest.mark.parametrize(('name', 'stubs_only'), [('demo', False), ('demo-stubs', True),
                                                       ('demo-types', True), ('stubs-demo', False)])
     async def test_stubs_only(
-            config: UltraTodoConfig, name: str,
+            config: SurfsideConfig, name: str,
             stubs_only: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
-        ut = UltraTodo('', '', config, providers=[_FakeProvider()])
-        project = await ut.build_project(make_repo(name=name))
+        surfside = Surfside('', '', config, providers=[_FakeProvider()])
+        project = await surfside.build_project(make_repo(name=name))
         assert project is not None
         assert project.stubs_only is stubs_only
 
     @staticmethod
-    async def test_builds_project_with_matching_provider(config: UltraTodoConfig) -> None:
-        ut = UltraTodo('', '', config, providers=[_FakeProvider()])
-        project = await ut.build_project(make_repo(name='demo'))
+    async def test_builds_project_with_matching_provider(config: SurfsideConfig) -> None:
+        surfside = Surfside('', '', config, providers=[_FakeProvider()])
+        project = await surfside.build_project(make_repo(name='demo'))
         assert project is not None
         assert project.name == 'demo'
         assert project.rtd is None
 
     @staticmethod
-    async def test_returns_none_without_providers(config: UltraTodoConfig) -> None:
-        ut = UltraTodo('', '', config, providers=[])
-        assert await ut.build_project(make_repo()) is None
+    async def test_returns_none_without_providers(config: SurfsideConfig) -> None:
+        surfside = Surfside('', '', config, providers=[])
+        assert await surfside.build_project(make_repo()) is None
 
 
 class TestIterProjectsWithoutRTDToken:
     @staticmethod
-    async def test_gathers_several_repositories(config: UltraTodoConfig,
+    async def test_gathers_several_repositories(config: SurfsideConfig,
                                                 requests_mock: NiquestsMocker) -> None:
-        ut = UltraTodo('gh-token', '', config)
+        surfside = Surfside('gh-token', '', config)
         alpha, beta = make_repo(name='alpha'), make_repo(name='beta-stubs')
         requests_mock.get(_GH_REPOS_URL.format(page=1), json=[alpha, beta])
         requests_mock.get(alpha['tags_url'], json=[])
@@ -762,7 +762,7 @@ class TestIterProjectsWithoutRTDToken:
         requests_mock.get(re.compile(r'https://coveralls\.io/.*'), status_code=HTTPStatus.NOT_FOUND)
         requests_mock.get(re.compile(r'.*/alpha/pulls\?.*'), json=[{}])
         requests_mock.get(re.compile(r'.*/beta-stubs/pulls\?.*'), json=[])
-        projects = {p.name: p async for p in ut.iter_projects()}
+        projects = {p.name: p async for p in surfside.iter_projects()}
         assert sorted(projects) == ['alpha', 'beta-stubs']
         assert projects['alpha'].open_pull_requests_count == 1
         assert projects['alpha'].stubs_only is False
@@ -770,18 +770,18 @@ class TestIterProjectsWithoutRTDToken:
         assert projects['beta-stubs'].stubs_only is True
 
     @staticmethod
-    async def test_yields_projects_in_completion_order(config: UltraTodoConfig) -> None:
+    async def test_yields_projects_in_completion_order(config: SurfsideConfig) -> None:
         release = asyncio.Event()
-        ut = UltraTodo('', '', config, providers=[_ListingProvider(release)])
-        projects = ut.iter_projects()
+        surfside = Surfside('', '', config, providers=[_ListingProvider(release)])
+        projects = surfside.iter_projects()
         async with asyncio.timeout(1):
             assert (await anext(projects)).name == 'fast'
             release.set()
             assert (await anext(projects)).name == 'slow'
 
     @staticmethod
-    async def test_skips_readthedocs(config: UltraTodoConfig, mocker: MockerFixture) -> None:
-        ut = UltraTodo('', '', config, providers=[_FakeProvider()])
-        get = mocker.patch.object(ut.rtd_session, 'get')
-        assert [p async for p in ut.iter_projects()] == []
+    async def test_skips_readthedocs(config: SurfsideConfig, mocker: MockerFixture) -> None:
+        surfside = Surfside('', '', config, providers=[_FakeProvider()])
+        get = mocker.patch.object(surfside.rtd_session, 'get')
+        assert [p async for p in surfside.iter_projects()] == []
         get.assert_not_called()

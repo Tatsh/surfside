@@ -66,10 +66,10 @@ dependencies = [
   "uvicorn[standard]>=0.56.0",
   "webauthn>=3.0.1"
 ]
-description = "Live web application showing the status of projects."
-keywords = ["command line", "project management", "productivity", "todo", "task"]
+description = "Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation."
+keywords = ["continuous integration", "dashboard", "github", "monitoring", "project health"]
 license = "MIT"
-name = "ultra-todo"
+name = "surfside"
 readme = "README.md"
 requires-python = ">=3.11.5,<4.0"
 version = "0.0.0"
@@ -82,17 +82,17 @@ name = "Andrew Udvare"
 postgres = ["asyncpg>=0.32.0"]
 
 [project.scripts]
-ultra-todo-web = "ultra_todo.web.main:main"
+surfside-web = "surfside.web.main:main"
 
 [project.urls]
-Issues = "https://github.com/Tatsh/ultra-todo/issues"
-documentation = "https://ultra-todo.readthedocs.org"
-homepage = "https://tatsh.github.io/ultra-todo/"
-repository = "https://github.com/Tatsh/ultra-todo"
+Issues = "https://github.com/Tatsh/surfside/issues"
+documentation = "https://surfside.readthedocs.org"
+homepage = "https://tatsh.github.io/surfside/"
+repository = "https://github.com/Tatsh/surfside"
 
 [tool.commitizen]
 name = "cz_path"
-remove_path_prefixes = ["include", "src", "ultra_todo"]
+remove_path_prefixes = ["include", "src", "surfside"]
 tag_format = "v$version"
 version_files = [
   ".wiswa.jsonnet",
@@ -100,9 +100,9 @@ version_files = [
   "README.md",
   "docs/badges.rst",
   "docs/index.rst",
-  "man/ultra_todo.1",
+  "man/surfside.1",
   "package.json",
-  "ultra_todo/__init__.py"
+  "surfside/__init__.py"
 ]
 version_provider = "pep621"
 
@@ -114,7 +114,7 @@ omit = [
   "tests.py",
   "tests/*/test_*.py",
   "tests/test_*.py",
-  "ultra_todo/__main__.py",
+  "surfside/__main__.py",
   "typing.py"
 ]
 show_missing = true
@@ -127,7 +127,7 @@ omit = [
   "tests.py",
   "tests/*/test_*.py",
   "tests/test_*.py",
-  "ultra_todo/__main__.py",
+  "surfside/__main__.py",
   "typing.py"
 ]
 
@@ -135,10 +135,10 @@ omit = [
 max-line-length = 100
 
 [tool.hatch.build.targets.sdist]
-include = ["ultra_todo", "man", "tests"]
+include = ["surfside", "man", "tests"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["ultra_todo"]
+packages = ["surfside"]
 
 [tool.mypy]
 mypy_path = ["tests"]
@@ -147,7 +147,7 @@ mypy_path = ["tests"]
 deprecateTypingAliases = true
 enableExperimentalFeatures = true
 exclude = [".sbclaude-venv", ".venv", "**/node_modules", "**/__pycache__", "**/.*"]
-include = ["./ultra_todo", "./tests"]
+include = ["./surfside", "./tests"]
 pythonPlatform = "Linux"
 pythonVersion = "3.11"
 reportCallInDefaultInitializer = "warning"
@@ -210,7 +210,7 @@ multiline-quotes = "double"
 case-sensitive = true
 combine-as-imports = true
 from-first = true
-known-first-party = ["ultra_todo"]
+known-first-party = ["surfside"]
 required-imports = ["from __future__ import annotations"]
 section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
 

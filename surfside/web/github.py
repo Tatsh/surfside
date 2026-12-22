@@ -10,13 +10,13 @@ import logging
 
 import niquests
 
-from ultra_todo.utils.session import build_session
+from surfside.utils.session import build_session
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from ultra_todo.providers import GitHubProvider
-    from ultra_todo.typing import WebhookResult
+    from surfside.providers import GitHubProvider
+    from surfside.typing import WebhookResult
 
 __all__ = ('WEBHOOK_EVENTS', 'GitHubAPI', 'event_summary', 'event_url', 'parse_github_time',
            'run_fields', 'verify_signature')
@@ -53,7 +53,7 @@ def parse_github_time(value: str | None) -> datetime | None:
 
 def run_fields(run: dict[str, Any]) -> dict[str, Any]:
     """
-    Map a workflow run API object to :py:class:`~ultra_todo.web.models.WorkflowRun` fields.
+    Map a workflow run API object to :py:class:`~surfside.web.models.WorkflowRun` fields.
 
     Parameters
     ----------

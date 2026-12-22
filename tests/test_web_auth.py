@@ -13,9 +13,9 @@ from webauthn.helpers.exceptions import InvalidAuthenticationResponse, InvalidRe
 import pytest
 
 from conftest import add_session, add_user, db_call
-from ultra_todo.web.auth import decrypt_token, encrypt_token
-from ultra_todo.web.deps import SESSION_COOKIE, hash_token
-from ultra_todo.web.models import AuthChallenge, AuthSession, Credential, User, utc_now
+from surfside.web.auth import decrypt_token, encrypt_token
+from surfside.web.deps import SESSION_COOKIE, hash_token
+from surfside.web.models import AuthChallenge, AuthSession, Credential, User, utc_now
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
     from sqlmodel.ext.asyncio.session import AsyncSession
 
-    from ultra_todo.web import Settings
+    from surfside.web import Settings
 
 CREDENTIAL_ID = bytes_to_base64url(b'cred-1')
 PUBLIC_KEY = bytes_to_base64url(b'public-key')
@@ -68,7 +68,7 @@ def add_challenge(client: TestClient, id_: str, kind: str, minutes: int) -> None
 
 
 def mock_registration(mocker: MockerFixture) -> Any:
-    return mocker.patch('ultra_todo.web.auth.verify_registration_response',
+    return mocker.patch('surfside.web.auth.verify_registration_response',
                         return_value=mocker.Mock(credential_backed_up=True,
                                                  credential_id=b'cred-1',
                                                  credential_public_key=b'public-key',
@@ -122,7 +122,7 @@ def test_register_first_user(web_client: TestClient, mocker: MockerFixture) -> N
     verify = mock_registration(mocker)
     options = register(web_client, display_name=' Alice ', name=' alice ').json()
     assert options['options']['user']['displayName'] == 'Alice'
-    assert options['options']['rp'] == {'id': 'localhost', 'name': 'ultra-todo'}
+    assert options['options']['rp'] == {'id': 'localhost', 'name': 'surfside'}
     response = verify_registration(web_client, options['challenge_id'])
     assert response.status_code == 200
     assert response.json()['user']['name'] == 'alice'
@@ -183,7 +183,7 @@ def test_register_name_taken_before_verification(web_client: TestClient,
 
 
 def test_register_invalid_passkey(web_client: TestClient, mocker: MockerFixture) -> None:
-    mocker.patch('ultra_todo.web.auth.verify_registration_response',
+    mocker.patch('surfside.web.auth.verify_registration_response',
                  side_effect=InvalidRegistrationResponse('bad attestation'))
     challenge_id = register(web_client, name='alice').json()['challenge_id']
     response = verify_registration(web_client, challenge_id)
@@ -252,7 +252,7 @@ def login(client: TestClient, credential_id: str = CREDENTIAL_ID) -> Any:
 
 
 def test_login(web_client: TestClient, mocker: MockerFixture) -> None:
-    verify = mocker.patch('ultra_todo.web.auth.verify_authentication_response',
+    verify = mocker.patch('surfside.web.auth.verify_authentication_response',
                           return_value=mocker.Mock(credential_backed_up=True, new_sign_count=7))
     add_credential(web_client, add_user(web_client, 'alice'))
     response = login(web_client)
@@ -281,7 +281,7 @@ def test_login_unknown_passkey(web_client: TestClient) -> None:
 
 
 def test_login_invalid_passkey(web_client: TestClient, mocker: MockerFixture) -> None:
-    mocker.patch('ultra_todo.web.auth.verify_authentication_response',
+    mocker.patch('surfside.web.auth.verify_authentication_response',
                  side_effect=InvalidAuthenticationResponse('bad signature'))
     add_credential(web_client, add_user(web_client, 'alice'))
     response = login(web_client)
@@ -291,7 +291,7 @@ def test_login_invalid_passkey(web_client: TestClient, mocker: MockerFixture) ->
 
 
 def test_login_credential_without_user(web_client: TestClient, mocker: MockerFixture) -> None:
-    mocker.patch('ultra_todo.web.auth.verify_authentication_response',
+    mocker.patch('surfside.web.auth.verify_authentication_response',
                  return_value=mocker.Mock(credential_backed_up=False, new_sign_count=2))
     add_credential(web_client, 99)
     response = login(web_client)
@@ -424,7 +424,7 @@ def test_github_login_redirects(web_client: TestClient) -> None:
     assert query['client_id'] == ['client-id']
     assert query['redirect_uri'] == ['http://localhost:3000/api/auth/github/callback']
     assert query['scope'] == ['admin:repo_hook public_repo read:user']
-    assert response.cookies['ultra_todo_oauth_state'] == query['state'][0]
+    assert response.cookies['surfside_oauth_state'] == query['state'][0]
 
     async def challenge(session: AsyncSession) -> AuthChallenge | None:
         return await session.get(AuthChallenge, query['state'][0])
@@ -449,7 +449,7 @@ def test_github_callback_state_mismatch(web_client: TestClient, state_: str) -> 
 
 def test_github_callback_unknown_challenge(web_client: TestClient) -> None:
     enable_oauth(web_client)
-    web_client.cookies.set('ultra_todo_oauth_state', 'unknown')
+    web_client.cookies.set('surfside_oauth_state', 'unknown')
     assert auth_error(callback(web_client,
                                'unknown')) == 'The GitHub sign-in request expired. Try again.'
 

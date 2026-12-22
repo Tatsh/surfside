@@ -18,7 +18,7 @@ vi.mock('@/components/AuthGate', () => wrap('auth'));
 vi.mock('./providers', () => wrap('providers'));
 
 it('describes the site', () => {
-  expect(metadata).toEqual({ description: 'Live status of every project.', title: 'ultra-todo' });
+  expect(metadata).toEqual({ description: 'Live status of every project.', title: 'surfside' });
 });
 
 it('nests the page inside the providers, auth gate, and shell', () => {

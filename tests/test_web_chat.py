@@ -6,8 +6,8 @@ import logging
 import anthropic
 import httpx2
 
-from ultra_todo.web.chat import ChatMessage, build_system_prompt, stream_reply
-from ultra_todo.web.models import Project
+from surfside.web.chat import ChatMessage, build_system_prompt, stream_reply
+from surfside.web.models import Project
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -90,7 +90,7 @@ def test_build_system_prompt_is_sorted_and_compact() -> None:
     assert prompt == build_system_prompt(reversed(projects))
     assert prompt.endswith('[{"name":"alpha","project_type":"other"},{"language":"Python",'
                            '"name":"zeta","project_type":"other","stars":3,"topics":["cli"]}]')
-    assert prompt.startswith('You are the assistant inside ultra-todo')
+    assert prompt.startswith('You are the assistant inside surfside')
     assert 'ignored' not in prompt
 
 

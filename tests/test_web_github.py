@@ -8,8 +8,8 @@ import re
 
 import pytest
 
-from ultra_todo.providers import GitHubProvider, ProviderConfig
-from ultra_todo.web.github import GitHubAPI, event_summary, event_url, parse_github_time
+from surfside.providers import GitHubProvider, ProviderConfig
+from surfside.web.github import GitHubAPI, event_summary, event_url, parse_github_time
 
 if TYPE_CHECKING:
     from niquests_mock.router import MockRoute

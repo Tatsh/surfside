@@ -13,9 +13,9 @@ from sqlmodel import col, select
 import anyio
 import tomlkit
 
-from ultra_todo.dataclasses import UltraTodoConfig
-from ultra_todo.providers import GitHubProvider, ProviderConfig
-from ultra_todo.utils import UltraTodo
+from surfside.dataclasses import SurfsideConfig
+from surfside.providers import GitHubProvider, ProviderConfig
+from surfside.utils import Surfside
 
 from .github import (
     WEBHOOK_EVENTS,
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
     from sqlmodel.ext.asyncio.session import AsyncSession
 
-    from ultra_todo.dataclasses import Project as GatheredProject
+    from surfside.dataclasses import Project as GatheredProject
 
     from .db import Database
     from .events import Broadcaster
@@ -63,9 +63,9 @@ NON_FAILING_CONCLUSIONS = IGNORED_CONCLUSIONS | {'success'}
 """
 
 
-async def load_config(path: Path, username: str, max_concurrent_requests: int) -> UltraTodoConfig:
+async def load_config(path: Path, username: str, max_concurrent_requests: int) -> SurfsideConfig:
     """
-    Load the exception lists from the ultra-todo ``config.toml``.
+    Load the exception lists from the surfside ``config.toml``.
 
     Parameters
     ----------
@@ -78,21 +78,21 @@ async def load_config(path: Path, username: str, max_concurrent_requests: int) -
 
     Returns
     -------
-    UltraTodoConfig
+    SurfsideConfig
         The configuration.
     """
     raw: dict[str, Any] = {}
     if await (file := anyio.Path(path)).is_file():
         raw = tomlkit.loads(await file.read_text(encoding='utf-8')).unwrap().get('tool', {}).get(
-            'ultra-todo', {})
+            'surfside', {})
     required: dict[str, Any] = {
         k: set(raw.get(k, ())) if str(f.type).startswith('set[') else dict(raw.get(k, {}))
-        for k, f in UltraTodoConfig.__dataclass_fields__.items()
+        for k, f in SurfsideConfig.__dataclass_fields__.items()
         if f.default is MISSING and f.default_factory is MISSING
     }
-    return UltraTodoConfig(**required,
-                           github_username=username,
-                           max_concurrent_requests=max_concurrent_requests)
+    return SurfsideConfig(**required,
+                          github_username=username,
+                          max_concurrent_requests=max_concurrent_requests)
 
 
 @dataclass
@@ -118,9 +118,9 @@ class RefreshStatus:
 
 
 class Refresher:
-    """Gather data with :py:class:`~ultra_todo.utils.UltraTodo` and store it."""
+    """Gather data with :py:class:`~surfside.utils.Surfside` and store it."""
     def __init__(self, settings: Settings, db: Database, broadcaster: Broadcaster,
-                 config: UltraTodoConfig) -> None:
+                 config: SurfsideConfig) -> None:
         """
         Initialise the refresher.
 
@@ -132,7 +132,7 @@ class Refresher:
             Database.
         broadcaster : Broadcaster
             Receiver of change notifications.
-        config : UltraTodoConfig
+        config : SurfsideConfig
             Exception lists, as returned by :py:func:`load_config`.
         """
         self._broadcaster = broadcaster
@@ -155,11 +155,11 @@ class Refresher:
         """Refresh status reported by the status endpoint."""
         self._hooked: set[str] = set()
         self._involved_since = utc_now() - INVOLVED_BACKFILL
-        self.ultra = UltraTodo('',
-                               settings.rtd_token,
-                               self.config,
-                               providers=(self.provider,),
-                               semaphore=semaphore)
+        self.surfside = Surfside('',
+                                 settings.rtd_token,
+                                 self.config,
+                                 providers=(self.provider,),
+                                 semaphore=semaphore)
         """Gatherer of project data."""
 
     async def aclose(self) -> None:
@@ -167,7 +167,7 @@ class Refresher:
         for task in self._project_tasks.values():
             task.cancel()
         await self.api.aclose()
-        await self.ultra.rtd_session.close()
+        await self.surfside.rtd_session.close()
 
     def _publish(self, event: str, data: Any) -> None:
         self._broadcaster.publish(event, data)
@@ -212,7 +212,7 @@ class Refresher:
     async def _store_all(self) -> None:
         await self._store_listing()
         failed: list[GatheredProject] = []
-        async for gathered in self.ultra.iter_projects():
+        async for gathered in self.surfside.iter_projects():
             try:
                 await self._store(gathered, snapshot=True)
             except Exception:
@@ -233,7 +233,8 @@ class Refresher:
             known = set((await session.exec(select(col(Project.full_name)))).all())
         rows = [
             Project(**self._listing_values(data)) async for page in self.provider.iter_repo_pages()
-            for data in page if data['full_name'] not in known and not self.ultra.is_excluded(data)
+            for data in page
+            if data['full_name'] not in known and not self.surfside.is_excluded(data)
         ]
         if not rows:
             return
@@ -323,7 +324,7 @@ class Refresher:
         if (repo := await self.provider.get_repo(name)) is None:
             log.warning('Repository `%s` could not be fetched.', name)
             return
-        if (gathered := await self.ultra.build_project(repo)) is not None:
+        if (gathered := await self.surfside.build_project(repo)) is not None:
             await self._store(gathered, snapshot=False)
 
     def schedule_project(self, name: str) -> None:

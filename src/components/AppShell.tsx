@@ -98,7 +98,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             sx={{ fontWeight: 700, textDecoration: 'none' }}
             variant="h6"
           >
-            ultra-todo
+            surfside
           </Typography>
           <Tabs sx={{ flexGrow: 1 }} value={current}>
             {NAV.map((n) => (

@@ -7,12 +7,12 @@ import hmac
 
 import pytest
 
-from ultra_todo.web.events import Broadcaster
-from ultra_todo.web.github import event_summary, run_fields, verify_signature
-from ultra_todo.web.models import Workflow, WorkflowRun
-from ultra_todo.web.settings import Settings, read_gh_hosts_token
-from ultra_todo.web.stats import daily_ci, durations, histogram, workflow_breakdown
-from ultra_todo.web.wiswa import parse_wiswa
+from surfside.web.events import Broadcaster
+from surfside.web.github import event_summary, run_fields, verify_signature
+from surfside.web.models import Workflow, WorkflowRun
+from surfside.web.settings import Settings, read_gh_hosts_token
+from surfside.web.stats import daily_ci, durations, histogram, workflow_breakdown
+from surfside.web.wiswa import parse_wiswa
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -262,10 +262,10 @@ def test_settings_load_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
     assert settings.chat_enabled is True
     assert settings.debug is False
     assert settings.ignore_dependabot_failures is True
-    assert settings.config_file == tmp_path / 'config' / 'ultra-todo' / 'config.toml'
+    assert settings.config_file == tmp_path / 'config' / 'surfside' / 'config.toml'
     assert settings.database_url == (
-        f'sqlite+aiosqlite:///{tmp_path / "data" / "ultra-todo" / "web.sqlite"}')
-    assert (tmp_path / 'data' / 'ultra-todo').is_dir()
+        f'sqlite+aiosqlite:///{tmp_path / "data" / "surfside" / "web.sqlite"}')
+    assert (tmp_path / 'data' / 'surfside').is_dir()
     assert settings.origins == ('http://localhost:3000', 'http://localhost:8000')
     assert settings.static_dir is None
     assert settings.refresh_interval == 1800
@@ -288,7 +288,7 @@ def test_settings_load_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
     isolate_dirs(monkeypatch, tmp_path)
     mocker.patch('keyring.get_password', return_value=None)
     config = tmp_path / 'c.toml'
-    config.write_text(f"""[tool.ultra-todo]
+    config.write_text(f"""[tool.surfside]
 chat_effort = 'max'
 chat_enabled = false
 chat_model = 'claude-test'
@@ -347,7 +347,7 @@ def test_settings_load_empty_values(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     isolate_dirs(monkeypatch, tmp_path)
     mocker.patch('keyring.get_password', return_value=None)
     config = tmp_path / 'c.toml'
-    config.write_text("[tool.ultra-todo]\norigins = []\nstatic_dir = ''\n")
+    config.write_text("[tool.surfside]\norigins = []\nstatic_dir = ''\n")
     settings = Settings.load(config)
     assert settings.origins == ('http://localhost:3000', 'http://localhost:8000')
     assert settings.static_dir is None
@@ -359,7 +359,7 @@ def test_settings_load_rejects_effort(monkeypatch: pytest.MonkeyPatch, tmp_path:
     isolate_dirs(monkeypatch, tmp_path)
     mocker.patch('keyring.get_password', return_value=None)
     config = tmp_path / 'c.toml'
-    config.write_text("[tool.ultra-todo]\nchat_effort = 'extreme'\n")
+    config.write_text("[tool.surfside]\nchat_effort = 'extreme'\n")
     with pytest.raises(ValueError, match=r'^Invalid chat effort `extreme`\.$'):
         Settings.load(config)
 

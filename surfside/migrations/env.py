@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlmodel import SQLModel
 
 # Importing the models registers their tables on the metadata.
-import ultra_todo.web.models  # ruff: ignore[unused-import]
+import surfside.web.models  # ruff: ignore[unused-import]
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection

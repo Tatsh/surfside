@@ -1,10 +1,10 @@
-"""Data classes for ultra-todo."""
+"""Data classes for surfside."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-__all__ = ('Project', 'UltraTodoConfig')
+__all__ = ('Project', 'SurfsideConfig')
 
 from typing import TYPE_CHECKING, Any
 import re
@@ -21,8 +21,8 @@ _VERSION_TAG_RE = re.compile(r'^v[0-9]')
 
 
 @dataclass
-class UltraTodoConfig:
-    """Configuration for ``UltraTodo``."""
+class SurfsideConfig:
+    """Configuration for ``Surfside``."""
 
     coverage_exceptions: set[str]
     """Projects not required to have coverage."""
@@ -62,8 +62,8 @@ class UltraTodoConfig:
 class Project:
     """Project data class."""
 
-    config: UltraTodoConfig
-    """``UltraTodoConfig`` instance."""
+    config: SurfsideConfig
+    """``SurfsideConfig`` instance."""
     name: str
     """Project name."""
     repo: Repo

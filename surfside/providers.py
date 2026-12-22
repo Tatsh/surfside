@@ -345,7 +345,7 @@ class GitHubProvider(Provider):
         self._session.headers.update({
             'Accept': 'application/vnd.github.object+json',
             'Authorization': f'token {self._config.token}',
-            'User-Agent': f'ultra-todo (+https://github.com/{self._config.username})',
+            'User-Agent': f'surfside (+https://github.com/{self._config.username})',
             'X-GitHub-Api-Version': '2022-11-28'
         })
 
@@ -418,7 +418,7 @@ class GitHubProvider(Provider):
 
     async def normalise_repo(self, repo_data: dict[str, Any]) -> Repo:
         """
-        Convert a GitHub repository API object to a :py:class:`~ultra_todo.typing.Repo` dictionary.
+        Convert a GitHub repository API object to a :py:class:`~surfside.typing.Repo` dictionary.
 
         Parameters
         ----------

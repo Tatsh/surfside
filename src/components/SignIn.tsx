@@ -46,7 +46,7 @@ export default function SignIn({ state }: { state: AuthState }) {
     <Box sx={{ display: 'flex', justifyContent: 'center', pt: 8 }}>
       <Paper sx={{ maxWidth: 420, p: 4, width: '100%' }} variant="outlined">
         <Stack spacing={2}>
-          <Typography variant="h5">Sign in to ultra-todo</Typography>
+          <Typography variant="h5">Sign in to surfside</Typography>
           {!supported && <Alert severity="warning">This browser does not support passkeys.</Alert>}
           {error && <Alert severity="error">{errorMessage(error)}</Alert>}
           {callbackError && <Alert severity="error">{callbackError}</Alert>}

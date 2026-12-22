@@ -58,7 +58,7 @@
     "remark-gfm": "^4.0.1",
     "zustand": "^5.1.0"
   },
-  "description": "Live web application showing the status of projects.",
+  "description": "Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@prettier/plugin-xml": "^3.4.2",
@@ -91,9 +91,9 @@
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
-  "files": ["LICENSE.txt", "README.md", "man/ultra-todo.1"],
-  "homepage": "https://tatsh.github.io/ultra-todo/",
-  "keywords": ["command line", "project management", "productivity", "todo", "task"],
+  "files": ["LICENSE.txt", "README.md", "man/surfside.1"],
+  "homepage": "https://tatsh.github.io/surfside/",
+  "keywords": ["continuous integration", "dashboard", "github", "monitoring", "project health"],
   "license": "MIT",
   "markdownlint-cli2": {
     "config": {
@@ -115,7 +115,7 @@
     "noBanner": true,
     "showFound": true
   },
-  "name": "ultra-todo",
+  "name": "surfside",
   "packageManager": "yarn@4.19.0",
   "prettier": {
     "endOfLine": "lf",
@@ -148,13 +148,13 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Tatsh/ultra-todo.git"
+    "url": "git+https://github.com/Tatsh/surfside.git"
   },
   "scripts": {
     "build:web": "next build",
     "check-formatting": "prettier --check . && uv run yapf --diff --parallel --recursive . && markdownlint-cli2 --config package.json --configPointer /markdownlint-cli2",
     "check-spelling": "cspell --no-progress",
-    "dev:api": "uv run --extra postgres ultra-todo-web --reload",
+    "dev:api": "uv run --extra postgres surfside-web --reload",
     "dev:web": "next dev --turbopack",
     "dict:update": "rm -f .vscode/dictionary.txt && cspell lint --no-progress --no-summary --unique --words-only | LC_ALL=C tr '[:upper:]' '[:lower:]' | LC_ALL=C sort -u > .vscode/dictionary.txt",
     "format": "prettier --write . && uv run yapf --in-place --parallel --recursive . && markdownlint-cli2 --config package.json --configPointer /markdownlint-cli2 --fix",

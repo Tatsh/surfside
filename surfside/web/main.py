@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 __all__ = ('create_worker_app', 'main')
 
-_WORKER_OPTIONS = '_ULTRA_TODO_WORKER_OPTIONS'
+_WORKER_OPTIONS = '_SURFSIDE_WORKER_OPTIONS'
 
 
 def _setup_logging(*, debug: bool) -> None:
@@ -28,10 +28,10 @@ def _setup_logging(*, debug: bool) -> None:
                       'sqlalchemy.engine': {
                           'level': 'INFO'
                       },
-                      'ultra_todo': {},
+                      'surfside': {},
                       'uvicorn': {}
                   } if debug else {
-                      'ultra_todo': {},
+                      'surfside': {},
                       'uvicorn': {}
                   })
 
@@ -48,7 +48,7 @@ def create_worker_app() -> FastAPI:
 
     The server process does not inherit the command-line options or the logging configuration of
     :py:func:`main`. :py:func:`main` passes the options as JSON in the
-    ``_ULTRA_TODO_WORKER_OPTIONS`` environment variable.
+    ``_SURFSIDE_WORKER_OPTIONS`` environment variable.
 
     Returns
     -------
@@ -99,7 +99,7 @@ def main(host: str,
         })
     # On SIGINT or SIGTERM, open connections get timeout_graceful_shutdown seconds to finish before
     # they are closed. Application shutdown runs afterwards in both cases and closes the database.
-    uvicorn.run('ultra_todo.web.main:create_worker_app' if reload else create_app(settings),
+    uvicorn.run('surfside.web.main:create_worker_app' if reload else create_app(settings),
                 factory=reload,
                 host=host,
                 log_config=None,

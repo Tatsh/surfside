@@ -1,12 +1,12 @@
-# ultra-todo
+# surfside
 
 <!-- WISWA-GENERATED-README:START -->
 
-[![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/ultra-todo)](https://github.com/Tatsh/ultra-todo/tags)
-[![License](https://img.shields.io/github/license/Tatsh/ultra-todo)](https://github.com/Tatsh/ultra-todo/blob/master/LICENSE.txt)
-[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/ultra-todo/v0.0.0/master)](https://github.com/Tatsh/ultra-todo/compare/v0.0.0...master)
-[![QA](https://github.com/Tatsh/ultra-todo/actions/workflows/qa.yml/badge.svg)](https://github.com/Tatsh/ultra-todo/actions/workflows/qa.yml)
-[![Tests](https://github.com/Tatsh/ultra-todo/actions/workflows/tests.yml/badge.svg)](https://github.com/Tatsh/ultra-todo/actions/workflows/tests.yml)
+[![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/surfside)](https://github.com/Tatsh/surfside/tags)
+[![License](https://img.shields.io/github/license/Tatsh/surfside)](https://github.com/Tatsh/surfside/blob/master/LICENSE.txt)
+[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/surfside/v0.0.0/master)](https://github.com/Tatsh/surfside/compare/v0.0.0...master)
+[![QA](https://github.com/Tatsh/surfside/actions/workflows/qa.yml/badge.svg)](https://github.com/Tatsh/surfside/actions/workflows/qa.yml)
+[![Tests](https://github.com/Tatsh/surfside/actions/workflows/tests.yml/badge.svg)](https://github.com/Tatsh/surfside/actions/workflows/tests.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot)](https://github.com/dependabot)
 [![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
 [![uv](https://img.shields.io/badge/uv-261230?logo=astral)](https://docs.astral.sh/uv/)
@@ -23,17 +23,18 @@
 
 <!-- WISWA-GENERATED-README:STOP -->
 
-No description yet.
+Live dashboard that continuously checks the health of GitHub projects: CI status, releases,
+coverage, and documentation.
 
 ## Installation
 
 ```shell
-pip install ultra-todo
+pip install surfside
 ```
 
 ## Live web application
 
-`ultra-todo-web` serves a live version of the table as a single-page application. A FastAPI server
+`surfside-web` serves a live version of the table as a single-page application. A FastAPI server
 gathers project data from GitHub, stores it in a database, and pushes changes to the browser with
 server-sent events. The browser never calls GitHub directly.
 
@@ -87,11 +88,11 @@ yarn dev:api
 yarn dev:web
 ```
 
-Pass `-d` to `ultra-todo-web` to log debug messages, SQL statements with parameters, migrations,
+Pass `-d` to `surfside-web` to log debug messages, SQL statements with parameters, migrations,
 and GitHub requests.
 
 ```shell
-uv run --extra postgres ultra-todo-web -d --reload
+uv run --extra postgres surfside-web -d --reload
 ```
 
 ### PostgreSQL
@@ -103,15 +104,15 @@ Create the role and the database. The role has no password because access comes 
 `pg_hba.conf`. The last command is only required before PostgreSQL 15.
 
 ```shell
-sudo -u postgres psql -c 'CREATE ROLE ultra_todo LOGIN'
+sudo -u postgres psql -c 'CREATE ROLE surfside LOGIN'
 ```
 
 ```shell
-sudo -u postgres psql -c 'CREATE DATABASE ultra_todo_dev OWNER ultra_todo'
+sudo -u postgres psql -c 'CREATE DATABASE surfside_dev OWNER surfside'
 ```
 
 ```shell
-sudo -u postgres psql -d ultra_todo_dev -c 'ALTER SCHEMA public OWNER TO ultra_todo'
+sudo -u postgres psql -d surfside_dev -c 'ALTER SCHEMA public OWNER TO surfside'
 ```
 
 Find `pg_hba.conf`.
@@ -123,8 +124,8 @@ sudo -u postgres psql -Atc 'SHOW hba_file'
 Add these rules above the existing rules. The first matching rule applies.
 
 ```text
-host  ultra_todo_dev  ultra_todo  127.0.0.1/32  trust
-host  ultra_todo_dev  ultra_todo  ::1/128       trust
+host  surfside_dev  surfside  127.0.0.1/32  trust
+host  surfside_dev  surfside  ::1/128       trust
 ```
 
 Reload the configuration.
@@ -136,8 +137,8 @@ sudo -u postgres psql -c 'SELECT pg_reload_conf()'
 Set `database_url` in `config.toml`. The server creates tables at startup.
 
 ```toml
-[tool.ultra-todo]
-database_url = 'postgresql+asyncpg://ultra_todo@localhost:5432/ultra_todo_dev'
+[tool.surfside]
+database_url = 'postgresql+asyncpg://surfside@localhost:5432/surfside_dev'
 ```
 
 ### Production
@@ -145,13 +146,13 @@ database_url = 'postgresql+asyncpg://ultra_todo@localhost:5432/ultra_todo_dev'
 Build the static frontend and serve it from the API server on one origin.
 
 ```shell
-yarn build:web && uv run --extra postgres ultra-todo-web --host 0.0.0.0 --static-dir out
+yarn build:web && uv run --extra postgres surfside-web --host 0.0.0.0 --static-dir out
 ```
 
 ### Configuration
 
-The server reads the `[tool.ultra-todo]` table of `config.toml` in the user configuration directory
-(`~/.config/ultra-todo/config.toml` on Linux). Pass `-c` or `--config` to read another file. The
+The server reads the `[tool.surfside]` table of `config.toml` in the user configuration directory
+(`~/.config/surfside/config.toml` on Linux). Pass `-c` or `--config` to read another file. The
 same table includes the exception lists.
 
 | Key                          | Default                                              | Purpose                                                                       |
@@ -181,7 +182,7 @@ same table includes the exception lists.
 | `max_concurrent_requests`    | `6`                                                  | Maximum number of in-flight HTTP requests.                                    |
 
 The chat panel authenticates with the Anthropic API through `ANTHROPIC_API_KEY` or an
-`ant auth login` profile. Install the `postgres` extra (`pip install ultra-todo[postgres]`) for
+`ant auth login` profile. Install the `postgres` extra (`pip install surfside[postgres]`) for
 PostgreSQL support.
 
 ### Database migrations

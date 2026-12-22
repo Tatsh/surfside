@@ -395,7 +395,7 @@ jobs:
         uses: 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         with:
           if-no-files-found: error
-          name: ultra-todo-binaries-${{ matrix.suffix }}
+          name: surfside-binaries-${{ matrix.suffix }}
           path: |
             ${{ matrix.dist_path }}
       - if: matrix.os == 'macos-15' && github.ref_type == 'tag'
@@ -408,7 +408,7 @@ jobs:
           rm -fR _out
           mkdir _out
           # shellcheck disable=SC2086 # DIST_PATH is a glob and must expand.
-          zip -j "_out/ultra-todo-${REF_NAME}-${SUFFIX}.zip" $DIST_PATH
+          zip -j "_out/surfside-${REF_NAME}-${SUFFIX}.zip" $DIST_PATH
       - if: matrix.os == 'windows-latest' && github.ref_type == 'tag'
         name: 'Zip files'
         env:
@@ -418,7 +418,7 @@ jobs:
         run: |
           Remove-Item -Force _out -ErrorAction Continue
           New-Item -ItemType Directory -Name _out
-          Compress-Archive -Path $env:DIST_PATH -DestinationPath "_out/ultra-todo-$env:REF_NAME-$env:SUFFIX.zip"
+          Compress-Archive -Path $env:DIST_PATH -DestinationPath "_out/surfside-$env:REF_NAME-$env:SUFFIX.zip"
         shell: pwsh
       # The archives, not the binaries, are what a release includes. Every matrix job builds a
       # binary under the same name, and uploading the binaries directly would therefore collide
@@ -430,7 +430,7 @@ jobs:
         uses: 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         with:
           if-no-files-found: error
-          name: ultra-todo-release-${{ matrix.suffix }}
+          name: surfside-release-${{ matrix.suffix }}
           path: '_out/*.zip'
     strategy:
       matrix:
@@ -458,7 +458,7 @@ jobs:
         with:
           merge-multiple: true
           path: '_release_assets'
-          pattern: ultra-todo-release-*
+          pattern: surfside-release-*
       - name: 'Create or update draft release'
         env:
           GH_REPO: ${{ github.repository }}
@@ -480,7 +480,7 @@ name: 'PyInstaller'
     branches:
       - 'master'
     paths:
-      - 'ultra_todo/**'
+      - 'surfside/**'
       - '.github/workflows/pyinstaller.yml'
       - 'pyproject.toml'
       - 'uv.lock'

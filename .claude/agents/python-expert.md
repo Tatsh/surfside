@@ -1,11 +1,11 @@
 ---
 name: python-expert
-description: Expert-level Python author for non-trivial implementation work in the ultra-todo project. Use when the task needs idiomatic, production-quality Python beyond a simple edit.
+description: Expert-level Python author for non-trivial implementation work in the surfside project. Use when the task needs idiomatic, production-quality Python beyond a simple edit.
 ---
 
 # Python Expert Agent
 
-General-purpose expert-level Python coding agent for the ultra-todo project.
+General-purpose expert-level Python coding agent for the surfside project.
 
 ## Role
 
@@ -35,14 +35,14 @@ conventions defined in the rule files under `.claude/rules/`.
   @click.option('-d', '--debug', is_flag=True)
   def my_command(debug: bool = False) -> None:
       """Do something."""
-      setup_logging(debug=debug, loggers={'ultra_todo': {}})
+      setup_logging(debug=debug, loggers={'surfside': {}})
   ```
 
   Additional third-party loggers can be added as needed:
 
   ```python
   setup_logging(debug=debug, loggers={
-      'ultra_todo': {},
+      'surfside': {},
       'urllib3': {},
       'soupsieve': {},
   })
@@ -214,12 +214,12 @@ text, not Sphinx references. Use `soup : bs4.Tag` not `` soup : :py:class:`~bs4.
 In descriptive prose within docstrings, use Sphinx cross-references when referring to other types,
 modules, or functions:
 
-- `` :py:mod:`ultra_todo.string` `` for modules
-- `` :py:func:`ultra_todo.string.slugify` `` for functions
-- `` :py:class:`ultra_todo.typing.ProbeDict` `` for classes
+- `` :py:mod:`surfside.string` `` for modules
+- `` :py:func:`surfside.string.slugify` `` for functions
+- `` :py:class:`surfside.typing.ProbeDict` `` for classes
 - `` :py:meth:`MyClass.my_method` `` for methods
 - Use `~` to shorten the displayed name:
-  `` :py:func:`~ultra_todo.string.slugify` `` renders as `slugify`
+  `` :py:func:`~surfside.string.slugify` `` renders as `slugify`
 - This applies to third-party types as well: `` :py:class:`~pathlib.Path` ``,
   `` :py:func:`~json.dumps` ``, `` :py:class:`~click.Context` ``, etc.
 

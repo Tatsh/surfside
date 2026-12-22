@@ -13,10 +13,10 @@ from niquests_mock import MockRouter
 from niquests_mock.router import build_response
 import pytest
 
-from ultra_todo.dataclasses import Project, UltraTodoConfig
-from ultra_todo.web import Settings, create_app
-from ultra_todo.web.deps import SESSION_COOKIE, hash_token
-from ultra_todo.web.models import AuthSession, User, utc_now
+from surfside.dataclasses import Project, SurfsideConfig
+from surfside.web import Settings, create_app
+from surfside.web.deps import SESSION_COOKIE, hash_token
+from surfside.web.models import AuthSession, User, utc_now
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Iterator
@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from niquests_mock.router import MockRoute
     from sqlmodel.ext.asyncio.session import AsyncSession
 
-    from ultra_todo.typing import Repo
+    from surfside.typing import Repo
 
 SESSION_TOKEN = 'session-token'
 """Session cookie value of the user signed in by the ``signed_in_client`` fixture."""
@@ -121,18 +121,18 @@ def runner() -> CliRunner:
 
 
 @pytest.fixture
-def config() -> UltraTodoConfig:
-    return UltraTodoConfig(github_username='Tatsh',
-                           coverage_exceptions=set(),
-                           docs_exceptions=set(),
-                           exclusions=set(),
-                           fork_exceptions=set(),
-                           man_exceptions=set(),
-                           npm_publish_exceptions=set(),
-                           python_exceptions=set(),
-                           rtd_mapping={},
-                           tags_exceptions=set(),
-                           tests_exceptions=set())
+def config() -> SurfsideConfig:
+    return SurfsideConfig(github_username='Tatsh',
+                          coverage_exceptions=set(),
+                          docs_exceptions=set(),
+                          exclusions=set(),
+                          fork_exceptions=set(),
+                          man_exceptions=set(),
+                          npm_publish_exceptions=set(),
+                          python_exceptions=set(),
+                          rtd_mapping={},
+                          tags_exceptions=set(),
+                          tests_exceptions=set())
 
 
 def make_repo(**overrides: object) -> Repo:
@@ -174,7 +174,7 @@ def repo() -> Repo:
 
 
 @pytest.fixture
-def project(repo: Repo, config: UltraTodoConfig) -> Project:
+def project(repo: Repo, config: SurfsideConfig) -> Project:
     return Project(config=config, name='test-repo', repo=repo)
 
 

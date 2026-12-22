@@ -5,15 +5,15 @@ local utils = import 'utils.libjsonnet';
   // Project-specific
   package_manager: 'uv',
   private: true,
-  description: 'Live web application showing the status of projects.',
-  keywords: ['command line', 'project management', 'productivity', 'todo', 'task'],
-  project_name: 'ultra-todo',
+  description: 'Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.',
+  keywords: ['continuous integration', 'dashboard', 'github', 'monitoring', 'project health'],
+  project_name: 'surfside',
   version: '0.0.0',
   want_codeql: false,  // until it is public
   want_main: true,
   has_multiple_entry_points: true,
   want_flatpak: false,
-  publishing+: { flathub: 'sh.tat.ultra-todo' },
+  publishing+: { flathub: 'sh.tat.surfside' },
   gitignore+: ['/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   prettierignore+: ['*.mako', '/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   package_json+: {
@@ -65,7 +65,7 @@ local utils = import 'utils.libjsonnet';
     },
     scripts+: {
       'build:web': 'next build',
-      'dev:api': 'uv run --extra postgres ultra-todo-web --reload',
+      'dev:api': 'uv run --extra postgres surfside-web --reload',
       'dev:web': 'next dev --turbopack',
       'lint:web': 'eslint',
       qa: std.join(' && ', [
@@ -86,7 +86,7 @@ local utils = import 'utils.libjsonnet';
   pyproject+: {
     project+: {
       scripts: {
-        'ultra-todo-web': 'ultra_todo.web.main:main',
+        'surfside-web': 'surfside.web.main:main',
       },
     },
     tool+: {

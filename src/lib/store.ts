@@ -74,7 +74,7 @@ export const useUIStore = create<UIState>()(
       viewMode: 'table',
     }),
     {
-      name: 'ultra-todo-ui',
+      name: 'surfside-ui',
       partialize: ({ chatOpen: _chatOpen, connection: _connection, search: _search, ...rest }) =>
         rest,
       storage: createJSONStorage(() => localStorage),

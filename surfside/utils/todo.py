@@ -1,8 +1,8 @@
-"""Core Ultra Todo gathering logic."""
+"""Core Surfside gathering logic."""
 
 from __future__ import annotations
 
-__all__ = ('UltraTodo',)
+__all__ = ('Surfside',)
 
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeAlias, cast
@@ -10,15 +10,15 @@ import asyncio
 import logging
 import re
 
-from ultra_todo.dataclasses import Project, UltraTodoConfig
-from ultra_todo.utils.session import build_session
+from surfside.dataclasses import Project, SurfsideConfig
+from surfside.utils.session import build_session
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping, Sequence
     from datetime import datetime
 
-    from ultra_todo.providers import Provider
-    from ultra_todo.typing import Repo
+    from surfside.providers import Provider
+    from surfside.typing import Repo
 
 log = logging.getLogger(__name__)
 
@@ -26,18 +26,18 @@ _GatherResult: TypeAlias = tuple[bool, bool, bool, bool, bool, bool, dict[str, A
                                  list[dict[str, str]], int]
 
 
-class UltraTodo:
-    """Gather data for the Ultra Todo table using a bounded parallel pipeline."""
+class Surfside:
+    """Gather data for the Surfside table using a bounded parallel pipeline."""
     def __init__(
         self,
         gh_token: str,
         rtd_token: str,
-        config: UltraTodoConfig,
+        config: SurfsideConfig,
         providers: Sequence[Provider] | None = None,
         semaphore: asyncio.Semaphore | None = None,
     ) -> None:
         """
-        Initialise the ``UltraTodo`` class.
+        Initialise the ``Surfside`` class.
 
         Parameters
         ----------
@@ -45,7 +45,7 @@ class UltraTodo:
             GitHub token. Used only when *providers* is not supplied (backward compatibility).
         rtd_token : str
             Read the Docs token. When empty, Read the Docs data is not gathered.
-        config : UltraTodoConfig
+        config : SurfsideConfig
             Configuration.
         providers : Sequence[Provider] | None
             Optional sequence of providers. When ``None``, a single :class:`GitHubProvider` is
@@ -60,7 +60,7 @@ class UltraTodo:
         if providers is not None:
             self._providers = list(providers)
         else:
-            from ultra_todo.providers import (  # ruff: ignore[import-outside-top-level, unsorted-imports]
+            from surfside.providers import (  # ruff: ignore[import-outside-top-level, unsorted-imports]
                 GitHubProvider, ProviderConfig,
             )
 

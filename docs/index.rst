@@ -1,4 +1,4 @@
-ultra-todo
+surfside
 =============================
 
 .. include:: badges.rst
@@ -8,13 +8,13 @@ Live web application showing the status of projects.
 Commands
 --------
 
-.. click:: ultra_todo.web.main:main
-   :prog: ultra-todo-web
+.. click:: surfside.web.main:main
+   :prog: surfside-web
    :nested: full
 
 .. only:: html
 
-   .. automodule:: ultra_todo.utils
+   .. automodule:: surfside.utils
       :members:
 
    Indices and tables

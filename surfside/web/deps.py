@@ -16,7 +16,7 @@ __all__ = ('SESSION_COOKIE', 'CurrentUserDep', 'RefresherDep', 'SessionDep', 'Se
            'UserDep', 'get_current_user', 'get_refresher', 'get_session', 'get_settings',
            'hash_token', 'require_user')
 
-SESSION_COOKIE = 'ultra_todo_session'
+SESSION_COOKIE = 'surfside_session'
 """Name of the session cookie.
 
 :meta hide-value:

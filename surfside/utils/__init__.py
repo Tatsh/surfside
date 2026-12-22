@@ -2,6 +2,6 @@
 from __future__ import annotations
 
 from .session import build_retry, build_session
-from .todo import UltraTodo
+from .todo import Surfside
 
-__all__ = ('UltraTodo', 'build_retry', 'build_session')
+__all__ = ('Surfside', 'build_retry', 'build_session')

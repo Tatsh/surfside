@@ -27,14 +27,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `__all__` exports to all modules
 - Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
   `test_project`, `test_providers`, `test_session`, `test_utils`)
-- `github_username` required field to `UltraTodoConfig` for configuring the GitHub username instead
+- `github_username` required field to `SurfsideConfig` for configuring the GitHub username instead
   of relying on a hardcoded value
-- `max_concurrent_requests` field to `UltraTodoConfig` for capping in-flight HTTP requests
+- `max_concurrent_requests` field to `SurfsideConfig` for capping in-flight HTTP requests
 - Async HTTP layer built on `niquests`, `niquests-cache`, and `anyio`, with shared concurrency
   semaphore, GitHub rate-limit handling (`retry-after`, `x-ratelimit-*` parking and exponential
   backoff for secondary limits), and a 60/min ceiling helper for ReadTheDocs
 - `niquests-mock` and `pytest-asyncio` test dependencies
-- `ultra-todo-web` command serving a live web application (FastAPI backend and a Next.js and MUI
+- `surfside-web` command serving a live web application (FastAPI backend and a Next.js and MUI
   single-page frontend)
   - Live project table with selectable columns, and a grid view
   - Per-project pages with every workflow (including workflows not shown in the table), run
@@ -48,7 +48,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - Chat panel backed by Claude, with an option in the account menu to hide the panel
   - SQLite or PostgreSQL (`postgres` extra) storage, with Alembic migrations applied at startup
   - Graceful shutdown on SIGINT or SIGTERM that closes the database
-- `-c`/`--config` option to `ultra-todo-web` to select another configuration file
+- `-c`/`--config` option to `surfside-web` to select another configuration file
 - `ignore_dependabot_failures` setting (default `true`). Failed workflow runs started by Dependabot
   do not count toward failing workflows, the QA and tests conclusions, or the 30-day success rate
 - Date column after the Latest release column in the project table, showing the commit date of the
@@ -61,9 +61,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the failed run page on GitHub (falling back to the workflow page or the `/actions` tab when the
   run URL is unavailable)
 - Replaced all hardcoded `Tatsh`/`tatsh` references in `dataclasses.py`, `markdown.py`, and
-  `utils` with the configurable `github_username` field from `UltraTodoConfig`
+  `utils` with the configurable `github_username` field from `SurfsideConfig`
 - Default config generation in `main.py` now produces an empty string placeholder for `str` fields
-- Reorganised `utils.py` and `utils_session.py` into the `ultra_todo.utils` package
+- Reorganised `utils.py` and `utils_session.py` into the `surfside.utils` package
   (`utils.session`, `utils.todo`)
 - Provider, session, and runner code is now fully asynchronous; `main` drives execution with
   `asyncio.run` and shells out to formatters via `anyio.run_process`
@@ -77,16 +77,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The activity feed includes merges, closes, and comments by other users on threads involving the
   tracked user in repositories of other owners. Events link to the comment, pull request, or issue
   instead of the repository, and repositories that are not tracked link to GitHub
-- `ultra-todo-web` reads every setting from the `[tool.ultra-todo]` table of `config.toml` in the
+- `surfside-web` reads every setting from the `[tool.surfside]` table of `config.toml` in the
   user configuration directory (the file with the exception lists). Each key is the former
-  environment variable name in lowercase without the `ULTRA_TODO_` prefix (for example
+  environment variable name in lowercase without the `SURFSIDE_` prefix (for example
   `database_url` and `webhook_secret`)
   - Debug logging comes from the `debug` key or `-d`/`--debug`
   - Alembic takes the database URL from `-x database_url=...`
+- Renamed the project from ultra-todo to surfside. The distribution and the import package are
+  `surfside` (`pip install surfside`), and the web command is `surfside-web` (formerly
+  `ultra-todo-web`)
+  - Configuration is read from the `[tool.surfside]` table of `config.toml` in the `surfside` user
+    configuration directory (`~/.config/surfside/config.toml` on Linux)
+  - The default SQLite database and the HTTP cache moved to the `surfside` user data and cache
+    directories. Move an existing default SQLite database to the new data directory to retain it
+  - The session and OAuth state cookies were renamed, and every user signs in again once
+  - The development proxy reads `SURFSIDE_API_ORIGIN` (formerly `ULTRA_TODO_API_ORIGIN`)
 
 ### Removed
 
-- `TABLE.md`, the `gen-table` command, the `ultra_todo.main` and `ultra_todo.markdown` modules, and
+- `TABLE.md`, the `gen-table` command, the `surfside.main` and `surfside.markdown` modules, and
   the Markdown badge and display properties of `Project`, replaced by the web application
 - `Provider.all_workflows_successful` and `Provider.get_pages_info`. The results were only shown
   in the generated table
@@ -94,19 +103,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `project` module (`project_is_stubs_only` merged into `dataclasses.py`)
 - `get_fixed_badges_markdown` from `markdown` module
 - `get_fixed_badges_rest` and `_check_uses_bascom` from `utils` module
-- `do_extra_checks` environment variable and all extra check logic from `UltraTodo`
-- `badge_exceptions` from `UltraTodoConfig`
+- `do_extra_checks` environment variable and all extra check logic from `Surfside`
+- `badge_exceptions` from `SurfsideConfig`
 - `requests` runtime dependency, `requests-mock` test dependency, and `types-requests` dev
   dependency (superseded by `niquests` + `niquests-mock`)
 - Support for Python 3.10. Python 3.11 or later is now required.
-- Every `ULTRA_TODO_*` environment variable of `ultra-todo-web`, including the variable for
-  `--static-dir`, and `ULTRA_TODO_DATABASE_URL` for Alembic
+- Every `SURFSIDE_*` environment variable of `surfside-web`, including the variable for
+  `--static-dir`, and `SURFSIDE_DATABASE_URL` for Alembic
 
 ### Fixed
 
 - Grid view ignoring custom repository social preview images
 - Project score being a fraction with fractional Coveralls coverage instead of an integer
-- `ultra-todo-web --reload` not configuring logging in the server process. `-d` now also logs SQL
+- `surfside-web --reload` not configuring logging in the server process. `-d` now also logs SQL
   statements, migrations, and GitHub requests
 - `database is locked` failures that lost project data during a refresh. GitHub requests no longer
   run inside a write transaction, and SQLite uses WAL mode with a 30-second busy timeout
@@ -126,4 +135,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 First version.
 
-[unreleased]: https://github.com/Tatsh/ultra-todo/-/compare/v0.0.1...HEAD
+[unreleased]: https://github.com/Tatsh/surfside/-/compare/v0.0.1...HEAD

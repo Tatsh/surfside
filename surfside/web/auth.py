@@ -65,7 +65,7 @@ GITHUB_SCOPES = ('admin:repo_hook', 'public_repo', 'read:user')
 """
 
 _CHALLENGE_TTL = timedelta(minutes=5)
-_OAUTH_COOKIE = 'ultra_todo_oauth_state'
+_OAUTH_COOKIE = 'surfside_oauth_state'
 _ChallengeKind: TypeAlias = Literal['authentication', 'oauth', 'registration']
 
 router = APIRouter(prefix='/api/auth')
@@ -459,7 +459,7 @@ async def registration_options(body: RegistrationRequest, session: SessionDep,
         user_verification=UserVerificationRequirement.PREFERRED),
                                             exclude_credentials=exclude,
                                             rp_id=settings.rp_id,
-                                            rp_name='ultra-todo',
+                                            rp_name='surfside',
                                             user_display_name=display_name,
                                             user_id=base64url_to_bytes(handle),
                                             user_name=name)

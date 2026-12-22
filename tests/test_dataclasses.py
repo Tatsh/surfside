@@ -1,14 +1,14 @@
-"""Tests for ultra_todo.dataclasses."""
+"""Tests for surfside.dataclasses."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from conftest import make_repo
-from ultra_todo.dataclasses import Project, UltraTodoConfig
+from surfside.dataclasses import Project, SurfsideConfig
 
 if TYPE_CHECKING:
-    from ultra_todo.typing import Repo
+    from surfside.typing import Repo
 
 
 class TestProjectProperties:
@@ -25,25 +25,25 @@ class TestProjectProperties:
         assert project.open_issues == 3
 
     @staticmethod
-    def test_open_issues_with_issues_disabled(config: UltraTodoConfig) -> None:
+    def test_open_issues_with_issues_disabled(config: SurfsideConfig) -> None:
         repo = make_repo(has_issues=False)
         project = Project(config=config, name='test-repo', repo=repo)
         assert project.open_issues == 0
 
     @staticmethod
-    def test_open_issues_subtracts_prs_for_github(config: UltraTodoConfig) -> None:
+    def test_open_issues_subtracts_prs_for_github(config: SurfsideConfig) -> None:
         repo = make_repo(open_issues_count=5)
         project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=2)
         assert project.open_issues == 3
 
     @staticmethod
-    def test_open_issues_subtracts_prs_clamped(config: UltraTodoConfig) -> None:
+    def test_open_issues_subtracts_prs_clamped(config: SurfsideConfig) -> None:
         repo = make_repo(open_issues_count=1)
         project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=5)
         assert project.open_issues == 0
 
     @staticmethod
-    def test_open_issues_gitlab_no_subtract(config: UltraTodoConfig) -> None:
+    def test_open_issues_gitlab_no_subtract(config: SurfsideConfig) -> None:
         repo = make_repo(open_issues_count=7, provider_type='gitlab')
         project = Project(config=config, name='test-repo', repo=repo, open_pull_requests_count=4)
         assert project.open_issues == 7
@@ -77,7 +77,7 @@ class TestProjectProperties:
         assert project.license == 'MIT'
 
     @staticmethod
-    def test_license_none(config: UltraTodoConfig) -> None:
+    def test_license_none(config: SurfsideConfig) -> None:
         repo = make_repo(license=None)
         project = Project(config=config, name='test-repo', repo=repo)
         assert project.license == 'unknown'
@@ -107,7 +107,7 @@ class TestProjectProperties:
         assert project.provider_type == 'github'
 
     @staticmethod
-    def test_provider_type_gitlab(config: UltraTodoConfig) -> None:
+    def test_provider_type_gitlab(config: SurfsideConfig) -> None:
         repo = make_repo(provider_type='gitlab')
         project = Project(config=config, name='test-repo', repo=repo)
         assert project.provider_type == 'gitlab'
@@ -119,7 +119,7 @@ class TestProjectProperties:
 
 class TestCoveredPercent:
     @staticmethod
-    def test_with_coveralls_data(config: UltraTodoConfig, repo: Repo) -> None:
+    def test_with_coveralls_data(config: SurfsideConfig, repo: Repo) -> None:
         project = Project(config=config,
                           name='test-repo',
                           repo=repo,
@@ -131,7 +131,7 @@ class TestCoveredPercent:
         assert project.covered_percent is None
 
     @staticmethod
-    def test_coveralls_missing_key(config: UltraTodoConfig, repo: Repo) -> None:
+    def test_coveralls_missing_key(config: SurfsideConfig, repo: Repo) -> None:
         project = Project(config=config, name='test-repo', repo=repo, coveralls={})
         assert project.covered_percent is None
 
@@ -142,7 +142,7 @@ class TestLatestReleaseTag:
         assert project.latest_release_tag is None
 
     @staticmethod
-    def test_picks_first_version_tag(config: UltraTodoConfig, repo: Repo) -> None:
+    def test_picks_first_version_tag(config: SurfsideConfig, repo: Repo) -> None:
         project = Project(
             config=config,
             name='test-repo',
@@ -156,7 +156,7 @@ class TestLatestReleaseTag:
         assert project.latest_release_tag == 'v2.0.0'
 
     @staticmethod
-    def test_skips_non_version_tags(config: UltraTodoConfig, repo: Repo) -> None:
+    def test_skips_non_version_tags(config: SurfsideConfig, repo: Repo) -> None:
         project = Project(
             config=config,
             name='test-repo',
@@ -182,7 +182,7 @@ class TestScore:
         assert project.score == 4 + 1  # covered_percent default 0 + 4, license known
 
     @staticmethod
-    def test_full_score(config: UltraTodoConfig, repo: Repo) -> None:
+    def test_full_score(config: SurfsideConfig, repo: Repo) -> None:
         project = Project(
             config=config,
             name='test-repo',
@@ -198,7 +198,7 @@ class TestScore:
         assert project.score == 7 + 6 + 5 + (4 + 90) + 3 + 2 + 1
 
     @staticmethod
-    def test_score_is_an_integer_with_fractional_coverage(config: UltraTodoConfig,
+    def test_score_is_an_integer_with_fractional_coverage(config: SurfsideConfig,
                                                           repo: Repo) -> None:
         project = Project(config=config,
                           coveralls={'covered_percent': 92.73214285714286},

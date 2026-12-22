@@ -10,7 +10,7 @@ import Providers from './providers';
 
 export const metadata: Metadata = {
   description: 'Live status of every project.',
-  title: 'ultra-todo',
+  title: 'surfside',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

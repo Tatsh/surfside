@@ -1,23 +1,23 @@
 .. only:: html
 
-   .. image:: https://img.shields.io/github/v/tag/Tatsh/ultra-todo
-      :target: https://github.com/Tatsh/ultra-todo/tags
+   .. image:: https://img.shields.io/github/v/tag/Tatsh/surfside
+      :target: https://github.com/Tatsh/surfside/tags
       :alt: GitHub tag (with filter)
 
-   .. image:: https://img.shields.io/github/license/Tatsh/ultra-todo
-      :target: https://github.com/Tatsh/ultra-todo/blob/master/LICENSE.txt
+   .. image:: https://img.shields.io/github/license/Tatsh/surfside
+      :target: https://github.com/Tatsh/surfside/blob/master/LICENSE.txt
       :alt: License
 
-   .. image:: https://img.shields.io/github/commits-since/Tatsh/ultra-todo/v0.0.0/master
-      :target: https://github.com/Tatsh/ultra-todo/compare/v0.0.0...master
+   .. image:: https://img.shields.io/github/commits-since/Tatsh/surfside/v0.0.0/master
+      :target: https://github.com/Tatsh/surfside/compare/v0.0.0...master
       :alt: GitHub commits since latest release (by SemVer including pre-releases)
 
-   .. image:: https://github.com/Tatsh/ultra-todo/actions/workflows/qa.yml/badge.svg
-      :target: https://github.com/Tatsh/ultra-todo/actions/workflows/qa.yml
+   .. image:: https://github.com/Tatsh/surfside/actions/workflows/qa.yml/badge.svg
+      :target: https://github.com/Tatsh/surfside/actions/workflows/qa.yml
       :alt: QA
 
-   .. image:: https://github.com/Tatsh/ultra-todo/actions/workflows/tests.yml/badge.svg
-      :target: https://github.com/Tatsh/ultra-todo/actions/workflows/tests.yml
+   .. image:: https://github.com/Tatsh/surfside/actions/workflows/tests.yml/badge.svg
+      :target: https://github.com/Tatsh/surfside/actions/workflows/tests.yml
       :alt: Tests
 
    .. image:: https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
     from anthropic.types.beta import BetaAssistantMessageParam, BetaUserMessageParam
 
-    from ultra_todo.typing import ChatEffort
+    from surfside.typing import ChatEffort
 
     from .models import Project
 
@@ -25,7 +25,7 @@ _PROJECT_FIELDS = ('commits_since', 'coverage', 'description', 'failing_workflow
                    'language', 'latest_tag', 'license', 'name', 'open_issues', 'open_pull_requests',
                    'project_type', 'pushed_at', 'qa_conclusion', 'score', 'stars',
                    'success_rate_30d', 'tests_conclusion', 'topics')
-_INSTRUCTIONS = """You are the assistant inside ultra-todo, a dashboard of the status of a \
+_INSTRUCTIONS = """You are the assistant inside surfside, a dashboard of the status of a \
 developer's open source projects. Respond to questions about the projects using the JSON data \
 below. The data is a snapshot taken when the conversation started. When the data does not resolve \
 a question, report that it does not. Make responses short and use Markdown lists or tables where \

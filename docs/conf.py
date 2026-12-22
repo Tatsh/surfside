@@ -70,9 +70,9 @@ html_theme_options = {
             'name': 'Switch to system preference'
         }
     }],
-    'repo_name': 'ultra-todo',
-    'repo_url': 'https://github.com/Tatsh/ultra-todo',
-    'site_url': 'https://ultra-todo.readthedocs.org',
+    'repo_name': 'surfside',
+    'repo_url': 'https://github.com/Tatsh/surfside',
+    'site_url': 'https://surfside.readthedocs.org',
     'toc_title_is_page_title': True
 }
 intersphinx_mapping = {'python': ('https://docs.python.org/3', None)}

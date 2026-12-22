@@ -11,12 +11,12 @@ from sqlmodel import select
 import pytest
 
 from conftest import make_repo
-from ultra_todo.dataclasses import Project as GatheredProject
-from ultra_todo.web.db import Database
-from ultra_todo.web.events import Broadcaster
-from ultra_todo.web.github import WEBHOOK_EVENTS
-from ultra_todo.web.models import Event, Project, ProjectSnapshot, Workflow, WorkflowRun, utc_now
-from ultra_todo.web.refresher import INVOLVED_BACKFILL, Refresher, load_config
+from surfside.dataclasses import Project as GatheredProject
+from surfside.web.db import Database
+from surfside.web.events import Broadcaster
+from surfside.web.github import WEBHOOK_EVENTS
+from surfside.web.models import Event, Project, ProjectSnapshot, Workflow, WorkflowRun, utc_now
+from surfside.web.refresher import INVOLVED_BACKFILL, Refresher, load_config
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator
@@ -24,8 +24,8 @@ if TYPE_CHECKING:
 
     from pytest_mock import MockerFixture
 
-    from ultra_todo.dataclasses import UltraTodoConfig
-    from ultra_todo.web import Settings
+    from surfside.dataclasses import SurfsideConfig
+    from surfside.web import Settings
 
 
 class Harness:
@@ -68,7 +68,7 @@ async def open_refresher(settings: Settings) -> AsyncGenerator[Harness]:
         await db.dispose()
 
 
-def gathered(config: UltraTodoConfig,
+def gathered(config: SurfsideConfig,
              name: str = 'demo',
              repo: dict[str, Any] | None = None,
              **fields: Any) -> GatheredProject:
@@ -172,7 +172,7 @@ async def test_load_config_without_file(tmp_path: Path) -> None:
 
 async def test_load_config_with_file(tmp_path: Path) -> None:
     path = tmp_path / 'config.toml'
-    path.write_text("[tool.ultra-todo]\nexclusions = ['skip']\nrtd_mapping = { a = 'b' }\n")
+    path.write_text("[tool.surfside]\nexclusions = ['skip']\nrtd_mapping = { a = 'b' }\n")
     config = await load_config(path, 'Tatsh', 4)
     assert config.exclusions == {'skip'}
     assert config.rtd_mapping == {'a': 'b'}
@@ -199,7 +199,7 @@ async def test_load_config_with_file(tmp_path: Path) -> None:
     }, 'https://tatsh.github.io/demo/'),
     ({}, {}, ''),
 ])
-async def test_full_refresh_stores_projects(web_settings: Settings, config: UltraTodoConfig,
+async def test_full_refresh_stores_projects(web_settings: Settings, config: SurfsideConfig,
                                             mocker: MockerFixture, fields: dict[str, Any],
                                             repo: dict[str, Any], docs_url: str) -> None:
     async with open_refresher(web_settings) as harness:
@@ -212,7 +212,7 @@ async def test_full_refresh_stores_projects(web_settings: Settings, config: Ultr
             run_dict(6, 1, 'failure', days_ago=40),
         ])
 
-        mocker.patch.object(harness.refresher.ultra,
+        mocker.patch.object(harness.refresher.surfside,
                             'iter_projects',
                             return_value=iterate(gathered(config, repo=repo, **fields)))
         install = mocker.patch.object(harness.refresher, 'install_webhooks')
@@ -251,8 +251,7 @@ async def test_full_refresh_stores_projects(web_settings: Settings, config: Ultr
         install.assert_not_called()
 
 
-async def test_full_refresh_without_wiswa_or_details(web_settings: Settings,
-                                                     config: UltraTodoConfig,
+async def test_full_refresh_without_wiswa_or_details(web_settings: Settings, config: SurfsideConfig,
                                                      mocker: MockerFixture) -> None:
     async with open_refresher(web_settings) as harness:
         mocks = mock_github(harness, mocker)
@@ -260,7 +259,7 @@ async def test_full_refresh_without_wiswa_or_details(web_settings: Settings,
         mocks['file'].return_value = None
         mocks['workflows'].return_value = []
 
-        mocker.patch.object(harness.refresher.ultra,
+        mocker.patch.object(harness.refresher.surfside,
                             'iter_projects',
                             return_value=iterate(gathered(config)))
         await harness.refresher.full_refresh()
@@ -279,7 +278,7 @@ async def test_full_refresh_without_wiswa_or_details(web_settings: Settings,
                                                          (False, ['Workflow 1'], 1 / 4)])
 async def test_full_refresh_skips_dependabot_and_removed_workflows(
         web_settings: Settings,
-        config: UltraTodoConfig,
+        config: SurfsideConfig,
         mocker: MockerFixture,
         ignore: bool,  # ruff: ignore[boolean-annotated-positional-parameter]
         failing: list[str],
@@ -304,7 +303,7 @@ async def test_full_refresh_skips_dependabot_and_removed_workflows(
             'id': 3,
             'state': 'deleted'
         }]
-        mocker.patch.object(harness.refresher.ultra,
+        mocker.patch.object(harness.refresher.surfside,
                             'iter_projects',
                             return_value=iterate(gathered(config)))
         await harness.refresher.full_refresh()
@@ -325,7 +324,7 @@ async def test_full_refresh_skips_dependabot_and_removed_workflows(
     'name': 'v1.0.0'
 }], []), ([], ['https://github.com/Tatsh/demo/actions/runs/3'])])
 async def test_full_refresh_counts_runs_on_the_latest_tag(web_settings: Settings,
-                                                          config: UltraTodoConfig,
+                                                          config: SurfsideConfig,
                                                           mocker: MockerFixture,
                                                           tags: list[dict[str, str]],
                                                           failing: list[str]) -> None:
@@ -335,7 +334,7 @@ async def test_full_refresh_counts_runs_on_the_latest_tag(web_settings: Settings
             run_dict(2, 1, 'success', branch='v1.0.0'),
             run_dict(3, 1, 'failure'),
         ])
-        mocker.patch.object(harness.refresher.ultra,
+        mocker.patch.object(harness.refresher.surfside,
                             'iter_projects',
                             return_value=iterate(gathered(config, tags=tags)))
         await harness.refresher.full_refresh()
@@ -347,7 +346,7 @@ async def test_full_refresh_records_failure(web_settings: Settings, mocker: Mock
                                             caplog: pytest.LogCaptureFixture) -> None:
     async with open_refresher(web_settings) as harness:
         mock_github(harness, mocker)
-        mocker.patch.object(harness.refresher.ultra,
+        mocker.patch.object(harness.refresher.surfside,
                             'iter_projects',
                             side_effect=RuntimeError('GitHub is down'))
         await harness.refresher.full_refresh()
@@ -359,14 +358,14 @@ async def test_full_refresh_records_failure(web_settings: Settings, mocker: Mock
 @pytest.mark.parametrize(('retry', 'stored', 'gave_up'), [({}, ['broken', 'demo'], False),
                                                           (RuntimeError('boom'), ['demo'], True)])
 async def test_full_refresh_retries_failed_store(
-        web_settings: Settings, config: UltraTodoConfig, mocker: MockerFixture,
+        web_settings: Settings, config: SurfsideConfig, mocker: MockerFixture,
         caplog: pytest.LogCaptureFixture, retry: Any, stored: list[str],
         gave_up: bool) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
     async with open_refresher(web_settings) as harness:
         mocks = mock_github(harness, mocker)
         mocks['repo'].side_effect = [RuntimeError('boom'), {}, retry]
 
-        mocker.patch.object(harness.refresher.ultra,
+        mocker.patch.object(harness.refresher.surfside,
                             'iter_projects',
                             return_value=iterate(gathered(config, 'broken'), gathered(config)))
         await harness.refresher.full_refresh()
@@ -377,10 +376,10 @@ async def test_full_refresh_retries_failed_store(
         assert ('Storing `broken` failed again.' in caplog.messages) is gave_up
 
 
-async def test_full_refresh_ignores_concurrent_call(web_settings: Settings, config: UltraTodoConfig,
+async def test_full_refresh_ignores_concurrent_call(web_settings: Settings, config: SurfsideConfig,
                                                     mocker: MockerFixture) -> None:
     async with open_refresher(web_settings) as harness:
-        iter_projects = mocker.patch.object(harness.refresher.ultra,
+        iter_projects = mocker.patch.object(harness.refresher.surfside,
                                             'iter_projects',
                                             side_effect=lambda: iterate(gathered(config)))
         mock_github(harness, mocker)
@@ -394,7 +393,7 @@ async def test_full_refresh_installs_webhooks_when_configured(web_settings: Sett
     settings = replace(web_settings, public_url='https://status.example.com')
     async with open_refresher(settings) as harness:
         mock_github(harness, mocker)
-        mocker.patch.object(harness.refresher.ultra, 'iter_projects', iterate)
+        mocker.patch.object(harness.refresher.surfside, 'iter_projects', iterate)
         install = mocker.patch.object(harness.refresher, 'install_webhooks')
         await harness.refresher.full_refresh()
         install.assert_awaited_once_with()
@@ -435,7 +434,7 @@ async def test_refresh_project_missing_repository(web_settings: Settings, mocker
                                                   caplog: pytest.LogCaptureFixture) -> None:
     async with open_refresher(web_settings) as harness:
         mocker.patch.object(harness.refresher.provider, 'get_repo', return_value=None)
-        build = mocker.patch.object(harness.refresher.ultra, 'build_project')
+        build = mocker.patch.object(harness.refresher.surfside, 'build_project')
         await harness.refresher.refresh_project('gone')
         build.assert_not_called()
         assert 'Repository `gone` could not be fetched.' in caplog.messages
@@ -444,20 +443,22 @@ async def test_refresh_project_missing_repository(web_settings: Settings, mocker
 async def test_refresh_project_skipped(web_settings: Settings, mocker: MockerFixture) -> None:
     async with open_refresher(web_settings) as harness:
         mocker.patch.object(harness.refresher.provider, 'get_repo', return_value=make_repo())
-        build = mocker.patch.object(harness.refresher.ultra, 'build_project', return_value=None)
+        build = mocker.patch.object(harness.refresher.surfside, 'build_project', return_value=None)
         await harness.refresher.refresh_project('test-repo')
         build.assert_awaited_once()
         assert await harness.all(Project) == []
 
 
 async def test_refresh_project_stores_without_snapshot(web_settings: Settings,
-                                                       config: UltraTodoConfig,
+                                                       config: SurfsideConfig,
                                                        mocker: MockerFixture) -> None:
     async with open_refresher(web_settings) as harness:
         mocks = mock_github(harness, mocker, [run_dict(1, 1, 'success')])
         repo = make_repo(name='demo')
         get_repo = mocker.patch.object(harness.refresher.provider, 'get_repo', return_value=repo)
-        mocker.patch.object(harness.refresher.ultra, 'build_project', return_value=gathered(config))
+        mocker.patch.object(harness.refresher.surfside,
+                            'build_project',
+                            return_value=gathered(config))
         await harness.refresher.refresh_project('demo')
         await harness.refresher.refresh_project('demo')
         get_repo.assert_awaited_with('demo')
@@ -617,7 +618,7 @@ async def test_status_dict_includes_rate_limit(web_settings: Settings) -> None:
 async def test_run_full_refresh_loop(web_settings: Settings, mocker: MockerFixture) -> None:
     async with open_refresher(web_settings) as harness:
         full_refresh = mocker.patch.object(harness.refresher, 'full_refresh')
-        sleep = mocker.patch('ultra_todo.web.refresher.sleep',
+        sleep = mocker.patch('surfside.web.refresher.sleep',
                              side_effect=[None, None, asyncio.CancelledError()])
         with pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_full_refresh_loop()
@@ -638,7 +639,7 @@ async def test_run_full_refresh_loop_waits_for_stale_data(web_settings: Settings
                     name='old',
                     refreshed_at=utc_now() - timedelta(days=1)))
         full_refresh = mocker.patch.object(harness.refresher, 'full_refresh')
-        sleep = mocker.patch('ultra_todo.web.refresher.sleep', side_effect=asyncio.CancelledError())
+        sleep = mocker.patch('surfside.web.refresher.sleep', side_effect=asyncio.CancelledError())
         with pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_full_refresh_loop()
         full_refresh.assert_not_called()
@@ -652,7 +653,7 @@ async def test_run_full_refresh_loop_starts_when_details_are_pending(web_setting
         await harness.add(Project(full_name='Tatsh/demo', gathered_at=utc_now(), name='demo'),
                           Project(full_name='Tatsh/new', name='new'))
         mocker.patch.object(harness.refresher, 'full_refresh')
-        sleep = mocker.patch('ultra_todo.web.refresher.sleep', side_effect=asyncio.CancelledError())
+        sleep = mocker.patch('surfside.web.refresher.sleep', side_effect=asyncio.CancelledError())
         with pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_full_refresh_loop()
         sleep.assert_awaited_once_with(0)
@@ -709,7 +710,7 @@ async def test_full_refresh_stores_listing_before_details(web_settings: Settings
             async for project in iterate():
                 yield project
 
-        mocker.patch.object(harness.refresher.ultra, 'iter_projects', side_effect=no_details)
+        mocker.patch.object(harness.refresher.surfside, 'iter_projects', side_effect=no_details)
         with harness.broadcaster.subscribe() as queue:
             await harness.refresher.full_refresh()
             published = [data['name'] for event, data in drain_queue(queue) if event == 'project']
@@ -726,9 +727,9 @@ async def test_full_refresh_stores_listing_before_details(web_settings: Settings
 
 
 async def test_store_does_not_hold_the_database_during_requests(web_settings: Settings,
-                                                                config: UltraTodoConfig,
+                                                                config: SurfsideConfig,
                                                                 mocker: MockerFixture) -> None:
-    mocker.patch('ultra_todo.web.db.SQLITE_BUSY_TIMEOUT_MS', 100)
+    mocker.patch('surfside.web.db.SQLITE_BUSY_TIMEOUT_MS', 100)
     async with open_refresher(web_settings) as harness:
         await harness.add(Project(full_name='Tatsh/demo', name='demo'))
         mocks = mock_github(harness, mocker)
@@ -738,7 +739,7 @@ async def test_store_does_not_hold_the_database_during_requests(web_settings: Se
             return []
 
         mocks['runs'].side_effect = write_while_fetching
-        mocker.patch.object(harness.refresher.ultra,
+        mocker.patch.object(harness.refresher.surfside,
                             'iter_projects',
                             return_value=iterate(gathered(config)))
         await harness.refresher.full_refresh()
@@ -839,7 +840,7 @@ async def test_run_events_loop(web_settings: Settings, mocker: MockerFixture,
                                    'poll_events',
                                    side_effect=[None, RuntimeError('boom'), None])
         involved = mocker.patch.object(harness.refresher, 'poll_involved')
-        sleep = mocker.patch('ultra_todo.web.refresher.sleep',
+        sleep = mocker.patch('surfside.web.refresher.sleep',
                              side_effect=[None, None, asyncio.CancelledError()])
         with caplog.at_level(logging.ERROR), pytest.raises(asyncio.CancelledError):
             await harness.refresher.run_events_loop()

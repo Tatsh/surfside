@@ -179,6 +179,7 @@ starlette
 starrers
 statusline
 stricttrue
+surfside
 tanstack
 tatsh
 testpaths

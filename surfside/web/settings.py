@@ -12,7 +12,7 @@ import keyring
 import platformdirs
 import yaml
 
-from ultra_todo.typing import ChatEffort
+from surfside.typing import ChatEffort
 
 __all__ = ('Settings', 'default_config_file', 'read_config_table', 'read_gh_hosts_token')
 
@@ -26,12 +26,12 @@ def default_config_file() -> Path:
     ~pathlib.Path
         ``config.toml`` in the user configuration directory.
     """
-    return platformdirs.user_config_path(appauthor='', appname='ultra-todo') / 'config.toml'
+    return platformdirs.user_config_path(appauthor='', appname='surfside') / 'config.toml'
 
 
 def read_config_table(path: Path) -> dict[str, Any]:
     """
-    Read the ``tool.ultra-todo`` table of a ``config.toml`` file.
+    Read the ``tool.surfside`` table of a ``config.toml`` file.
 
     Parameters
     ----------
@@ -46,8 +46,7 @@ def read_config_table(path: Path) -> dict[str, Any]:
     """
     if not path.is_file():
         return {}
-    return dict(
-        tomllib.loads(path.read_text(encoding='utf-8')).get('tool', {}).get('ultra-todo', {}))
+    return dict(tomllib.loads(path.read_text(encoding='utf-8')).get('tool', {}).get('surfside', {}))
 
 
 def read_gh_hosts_token(hosts_file: Path, host: str = 'github.com') -> tuple[str, str]:
@@ -76,7 +75,7 @@ def read_gh_hosts_token(hosts_file: Path, host: str = 'github.com') -> tuple[str
 
 
 def _default_database_url() -> str:
-    data_dir = platformdirs.user_data_path('ultra-todo', appauthor=False, ensure_exists=True)
+    data_dir = platformdirs.user_data_path('surfside', appauthor=False, ensure_exists=True)
     return f'sqlite+aiosqlite:///{data_dir / "web.sqlite"}'
 
 
@@ -102,7 +101,7 @@ class Settings:
     chat_model: str = 'claude-opus-5-5'
     """Claude model used by the chat endpoint."""
     config_file: Path = field(default_factory=default_config_file)
-    """Path to the ultra-todo ``config.toml``."""
+    """Path to the surfside ``config.toml``."""
     database_url: str = field(default_factory=_default_database_url)
     """SQLAlchemy database URL. Use ``postgresql+asyncpg://...`` for PostgreSQL."""
     debug: bool = False
@@ -168,7 +167,7 @@ class Settings:
         """
         Build settings from ``config.toml``.
 
-        Keys of the ``tool.ultra-todo`` table are the field names of :py:class:`Settings`.
+        Keys of the ``tool.surfside`` table are the field names of :py:class:`Settings`.
         ``config_file`` and other keys are ignored. Without ``github_token``, the token is read
         from the GitHub CLI ``hosts.yml`` file, then from the ``tmu-github-api`` keyring entry.
         Without ``github_username``, the user in ``hosts.yml`` is used.

@@ -33,7 +33,7 @@ describe('AppShell', () => {
   it('shows the page, the title link, and the navigation', () => {
     setup();
     expect(screen.getByText('page body')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ultra-todo' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'surfside' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('tab', { name: 'Stats' })).toHaveAttribute('href', '/stats/');
   });
 

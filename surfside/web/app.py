@@ -595,7 +595,7 @@ def create_app(settings: Settings, *, background: bool = True) -> FastAPI:
             await db.dispose()
             log.info('Database closed.')
 
-    app = FastAPI(lifespan=lifespan, title='ultra-todo')
+    app = FastAPI(lifespan=lifespan, title='surfside')
     app.include_router(auth_router)
     app.include_router(public_router)
     app.include_router(router)

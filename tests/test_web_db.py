@@ -13,9 +13,9 @@ from sqlalchemy import BigInteger, text
 from sqlmodel import SQLModel
 import pytest
 
-from ultra_todo import migrations
-from ultra_todo.web.db import SQLITE_BUSY_TIMEOUT_MS, Database, alembic_config
-from ultra_todo.web.models import Event, Project, ProjectSnapshot
+from surfside import migrations
+from surfside.web.db import SQLITE_BUSY_TIMEOUT_MS, Database, alembic_config
+from surfside.web.models import Event, Project, ProjectSnapshot
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
@@ -149,8 +149,8 @@ def test_values_above_32_bits_use_big_integers(tmp_path: Path, table: str, colum
 
 
 def test_other_databases_are_not_configured_for_sqlite(mocker: MockerFixture) -> None:
-    engine = mocker.patch('ultra_todo.web.db.create_async_engine').return_value
+    engine = mocker.patch('surfside.web.db.create_async_engine').return_value
     engine.dialect.name = 'postgresql'
-    listen = mocker.patch('ultra_todo.web.db.event.listen')
+    listen = mocker.patch('surfside.web.db.event.listen')
     Database('postgresql+asyncpg://localhost/db')
     listen.assert_not_called()

@@ -1,6 +1,6 @@
-# How to contribute to ultra-todo
+# How to contribute to surfside
 
-Thank you for your interest in contributing to ultra-todo! Please follow these guidelines to help
+Thank you for your interest in contributing to surfside! Please follow these guidelines to help
 maintain code quality and consistency.
 
 ## General Guidelines

@@ -14,12 +14,12 @@ from sqlmodel import select
 import pytest
 
 from conftest import add_user, db_call
-from ultra_todo.web import create_app
-from ultra_todo.web.app import stream
-from ultra_todo.web.auth import encrypt_token
-from ultra_todo.web.events import Broadcaster
-from ultra_todo.web.models import Event, Project, Workflow, WorkflowRun, utc_now
-from ultra_todo.web.refresher import Refresher
+from surfside.web import create_app
+from surfside.web.app import stream
+from surfside.web.auth import encrypt_token
+from surfside.web.events import Broadcaster
+from surfside.web.models import Event, Project, Workflow, WorkflowRun, utc_now
+from surfside.web.refresher import Refresher
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator
@@ -30,8 +30,8 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
     from sqlmodel.ext.asyncio.session import AsyncSession
 
-    from ultra_todo.web import Settings
-    from ultra_todo.web.chat import ChatMessage
+    from surfside.web import Settings
+    from surfside.web.chat import ChatMessage
 
 
 def state(client: TestClient) -> Any:
@@ -320,7 +320,7 @@ def test_chat_streams_reply(signed_in_client: TestClient, mocker: MockerFixture)
         await asyncio.sleep(0)
         yield 'done', {'model': model, 'stop_reason': 'end_turn'}
 
-    mocker.patch('ultra_todo.web.app.stream_reply', fake_stream_reply)
+    mocker.patch('surfside.web.app.stream_reply', fake_stream_reply)
     response = signed_in_client.post('/api/chat',
                                      json={'messages': [{
                                          'content': 'Status?',
@@ -459,12 +459,12 @@ def test_webhook_without_refresh(web_client: TestClient, mocker: MockerFixture, 
 def test_static_dir_is_served(web_settings: Settings, tmp_path: Path) -> None:
     static = tmp_path / 'static'
     static.mkdir()
-    (static / 'index.html').write_text('<p>ultra-todo</p>')
+    (static / 'index.html').write_text('<p>surfside</p>')
     with TestClient(create_app(replace(web_settings, static_dir=static),
                                background=False)) as client:
         response = client.get('/')
     assert response.status_code == 200
-    assert response.text == '<p>ultra-todo</p>'
+    assert response.text == '<p>surfside</p>'
 
 
 def test_static_dir_not_mounted_without_setting(web_settings: Settings) -> None:
@@ -483,7 +483,7 @@ def test_lifespan_uses_stored_oauth_token(web_settings: Settings,
                  'tatsh',
                  github_login='Tatsh',
                  github_token=encrypt_token(settings, 'oauth'))
-    caplog.set_level(logging.INFO, logger='ultra_todo.web.app')
+    caplog.set_level(logging.INFO, logger='surfside.web.app')
     with TestClient(create_app(settings, background=False)) as client:
         assert state(client).refresher.provider.session.headers['Authorization'] == 'token oauth'
     assert 'Using the GitHub OAuth token of `Tatsh`.' in caplog.messages

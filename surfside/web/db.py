@@ -44,7 +44,7 @@ def alembic_config(url: str) -> Config:
         Alembic configuration.
     """
     config = Config()
-    config.set_main_option('script_location', 'ultra_todo:migrations')
+    config.set_main_option('script_location', 'surfside:migrations')
     config.set_main_option('sqlalchemy.url', url.replace('%', '%%'))
     return config
 

@@ -1,4 +1,4 @@
-"""Tests for ultra_todo.providers."""
+"""Tests for surfside.providers."""
 from __future__ import annotations
 
 from base64 import b64encode
@@ -11,11 +11,11 @@ import re
 import pytest
 
 from conftest import make_repo
-from ultra_todo.providers import GitHubProvider, GitLabProvider, ProviderConfig
+from surfside.providers import GitHubProvider, GitLabProvider, ProviderConfig
 
 if TYPE_CHECKING:
     from conftest import NiquestsMocker
-    from ultra_todo.typing import Repo
+    from surfside.typing import Repo
 
 
 class TestGitHubProviderProperties:

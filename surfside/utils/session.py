@@ -293,7 +293,7 @@ class _RateLimitedSession(_ConcurrencyLimitedSession):
 
 
 def _cache_path() -> Any:
-    return platformdirs.user_cache_path('ultra-todo', appauthor=False, ensure_exists=True) / 'http'
+    return platformdirs.user_cache_path('surfside', appauthor=False, ensure_exists=True) / 'http'
 
 
 def build_session(semaphore: asyncio.Semaphore) -> _ConcurrencyLimitedSession:
@@ -308,7 +308,7 @@ def build_session(semaphore: asyncio.Semaphore) -> _ConcurrencyLimitedSession:
     Returns
     -------
     _ConcurrencyLimitedSession
-        An async session backed by the per-user ``ultra-todo`` SQLite cache with HTTP cache-control
+        An async session backed by the per-user ``surfside`` SQLite cache with HTTP cache-control
         honoured, retries enabled, and request concurrency bounded by *semaphore*.
     """
     return _ConcurrencyLimitedSession(cache_name=_cache_path(),

@@ -26,7 +26,7 @@ describe('AuthGate', () => {
   it('shows the sign-in screen without a user', async () => {
     mockFetch({ 'GET /api/auth/state': json(makeAuth({ user: null })) });
     renderGate();
-    expect(await screen.findByText('Sign in to ultra-todo')).toBeInTheDocument();
+    expect(await screen.findByText('Sign in to surfside')).toBeInTheDocument();
     expect(screen.queryByText('app content')).toBeNull();
     expect(FakeEventSource.instances).toHaveLength(0);
   });
