@@ -373,13 +373,23 @@ class Refresher:
                              project_id=project_id,
                              state=wf.get('state', '')))
             # An empty list can also mean a failed request.
-            if workflows:
+            if listed := {wf['id'] for wf in workflows}:
                 for stale in await session.exec(
-                        select(Workflow).where(
-                            Workflow.project_id == project_id,
-                            col(Workflow.id).not_in([wf['id'] for wf in workflows]))):
+                        select(Workflow).where(Workflow.project_id == project_id,
+                                               col(Workflow.id).not_in(listed))):
                     stale.state = 'deleted'
                     session.add(stale)
+                # GitHub stops listing a removed workflow after a while, but runs of the workflow
+                # remain.
+                for workflow_id, run in {r['workflow_id']: r for r in reversed(runs)}.items():
+                    if workflow_id not in listed and await session.get(Workflow,
+                                                                       workflow_id) is None:
+                        session.add(
+                            Workflow(id=workflow_id,
+                                     name=run.get('name', ''),
+                                     path=run.get('path', ''),
+                                     project_id=project_id,
+                                     state='deleted'))
             if snapshot:
                 session.add(
                     ProjectSnapshot(commits_since=row.commits_since,

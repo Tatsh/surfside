@@ -236,7 +236,14 @@ async def test_full_refresh_stores_projects(web_settings: Settings, config: Surf
         assert row.success_rate_30d == pytest.approx(2 / 3)
         assert row.last_run_at is not None
         mocks['runs'].assert_awaited_once_with('Tatsh/demo', 3)
-        assert len(await harness.all(Workflow)) == 2
+        assert {
+            w.id: w.state
+            for w in await harness.all(Workflow)
+        } == {
+            1: 'active',
+            2: '',
+            3: 'deleted'
+        }
         assert len(await harness.all(WorkflowRun)) == 6
         snapshots = await harness.all(ProjectSnapshot)
         assert [(s.project_id, s.stars) for s in snapshots] == [(row.id, 10)]
@@ -340,6 +347,61 @@ async def test_full_refresh_counts_runs_on_the_latest_tag(web_settings: Settings
         await harness.refresher.full_refresh()
         row = await harness.project()
         assert [w['url'] for w in row.failing_workflows] == failing
+
+
+@pytest.mark.parametrize(('listed', 'failing', 'stored'), [(True, [], {
+    1: ('active', 'QA'),
+    2: ('', ''),
+    7: ('deleted', 'Static analysis')
+}), (False, ['Static analysis'], {})])
+async def test_full_refresh_skips_runs_of_unlisted_workflows(
+        web_settings: Settings,
+        config: SurfsideConfig,
+        mocker: MockerFixture,
+        listed: bool,  # ruff: ignore[boolean-annotated-positional-parameter]
+        failing: list[str],
+        stored: dict[int, tuple[str, str]]) -> None:
+    async with open_refresher(web_settings) as harness:
+        mocks = mock_github(harness, mocker, [
+            run_dict(1, 1, 'success'),
+            {
+                **run_dict(2, 7, 'failure'), 'name': 'Static analysis'
+            },
+            run_dict(3, 7, 'failure'),
+        ])
+        if not listed:
+            mocks['workflows'].return_value = []
+        mocker.patch.object(harness.refresher.surfside,
+                            'iter_projects',
+                            return_value=iterate(gathered(config)))
+        await harness.refresher.full_refresh()
+        row = await harness.project()
+        assert [w['name'] for w in row.failing_workflows] == failing
+        assert {w.id: (w.state, w.name) for w in await harness.all(Workflow)} == stored
+
+
+async def test_full_refresh_keeps_stored_unlisted_workflow(web_settings: Settings,
+                                                           config: SurfsideConfig,
+                                                           mocker: MockerFixture) -> None:
+    async with open_refresher(web_settings) as harness:
+        await harness.add(Project(full_name='Tatsh/demo', id=1, name='demo'))
+        await harness.add(
+            Workflow(html_url='https://github.com/Tatsh/demo/old',
+                     id=7,
+                     name='Old',
+                     path='.github/workflows/old.yml',
+                     project_id=1,
+                     state='active'))
+        mock_github(harness, mocker, [run_dict(1, 7, 'failure')])
+        mocker.patch.object(harness.refresher.surfside,
+                            'iter_projects',
+                            return_value=iterate(gathered(config)))
+        await harness.refresher.full_refresh()
+        row = await harness.project()
+        assert not row.failing_workflows
+        assert [
+            (w.html_url, w.name, w.path, w.state) for w in await harness.all(Workflow) if w.id == 7
+        ] == [('https://github.com/Tatsh/demo/old', 'Old', '.github/workflows/old.yml', 'deleted')]
 
 
 async def test_full_refresh_records_failure(web_settings: Settings, mocker: MockerFixture,

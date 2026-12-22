@@ -127,7 +127,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Read the Docs project matching in `gen-table` truncating repository names ending in `.`, `g`,
   `i`, or `t`. The `.git` suffix was stripped as a set of characters instead of as a suffix
 - Runs of workflows that GitHub reports as deleted, or that GitHub no longer lists, counting toward
-  failing workflows and the QA and tests conclusions
+  failing workflows and the QA and tests conclusions, including after a database reset and for a
+  new project. A full refresh records a workflow that GitHub no longer lists as deleted
 - Workflows listed as failing when the latest run succeeded on a push of the latest version tag.
   GitHub reports the tag as the branch of the run, and only runs on the default branch counted
 
