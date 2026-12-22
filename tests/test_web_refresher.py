@@ -321,6 +321,28 @@ async def test_full_refresh_skips_dependabot_and_removed_workflows(
         }
 
 
+@pytest.mark.parametrize(('tags', 'failing'), [([{
+    'name': 'v1.0.0'
+}], []), ([], ['https://github.com/Tatsh/demo/actions/runs/3'])])
+async def test_full_refresh_counts_runs_on_the_latest_tag(web_settings: Settings,
+                                                          config: UltraTodoConfig,
+                                                          mocker: MockerFixture,
+                                                          tags: list[dict[str, str]],
+                                                          failing: list[str]) -> None:
+    async with open_refresher(web_settings) as harness:
+        mock_github(harness, mocker, [
+            run_dict(1, 1, 'failure', branch=''),
+            run_dict(2, 1, 'success', branch='v1.0.0'),
+            run_dict(3, 1, 'failure'),
+        ])
+        mocker.patch.object(harness.refresher.ultra,
+                            'iter_projects',
+                            return_value=iterate(gathered(config, tags=tags)))
+        await harness.refresher.full_refresh()
+        row = await harness.project()
+        assert [w['url'] for w in row.failing_workflows] == failing
+
+
 async def test_full_refresh_records_failure(web_settings: Settings, mocker: MockerFixture,
                                             caplog: pytest.LogCaptureFixture) -> None:
     async with open_refresher(web_settings) as harness:

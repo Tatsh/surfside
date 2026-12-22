@@ -119,6 +119,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `i`, or `t`. The `.git` suffix was stripped as a set of characters instead of as a suffix
 - Runs of workflows that GitHub reports as deleted, or that GitHub no longer lists, counting toward
   failing workflows and the QA and tests conclusions
+- Workflows listed as failing when the latest run succeeded on a push of the latest version tag.
+  GitHub reports the tag as the branch of the run, and only runs on the default branch counted
 
 ## [0.0.1] - 2025-00-00
 

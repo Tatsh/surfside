@@ -467,10 +467,13 @@ class Refresher:
             w.id: w
             for w in await session.exec(select(Workflow).where(Workflow.project_id == row.id))
         }
+        # A run started by a tag push reports the tag as its branch.
+        # ponytail: only runs on the latest tag count.
         runs = (await session.exec(
-            select(WorkflowRun).where(WorkflowRun.project_id == row.id,
-                                      WorkflowRun.branch == row.default_branch).order_by(
-                                          col(WorkflowRun.created_at).desc()).limit(500))).all()
+            select(WorkflowRun).where(
+                WorkflowRun.project_id == row.id,
+                col(WorkflowRun.branch).in_({row.default_branch, row.latest_tag} - {''})).order_by(
+                    col(WorkflowRun.created_at).desc()).limit(500))).all()
         counted = [
             r for r in runs if r.status == 'completed'
             and not (self._settings.ignore_dependabot_failures and r.actor == DEPENDABOT_LOGIN
