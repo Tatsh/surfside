@@ -129,6 +129,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Runs of workflows that GitHub reports as deleted, or that GitHub no longer lists, counting toward
   failing workflows and the QA and tests conclusions, including after a database reset and for a
   new project. A full refresh records a workflow that GitHub no longer lists as deleted
+- Project page cards for deleted workflows (reported as deleted by GitHub or no longer listed), and
+  runs of deleted workflows counting toward project stats and the stats dashboard (charts, success
+  rates, per-project failures, and run totals). Runs of deleted workflows still appear in the recent
+  runs table of the project page
 - Workflows listed as failing when the latest run succeeded on a push of the latest version tag.
   GitHub reports the tag as the branch of the run, and only runs on the default branch counted
 

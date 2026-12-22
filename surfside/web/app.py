@@ -44,6 +44,8 @@ __all__ = ('InstallWebhooksRequest', 'RefreshRequest', 'create_app', 'public_rou
 log = logging.getLogger(__name__)
 
 _IN_TABLE_WORKFLOW_FILES = frozenset({'qa.yml', 'tests.yml'})
+_OF_EXISTING_WORKFLOW = col(WorkflowRun.workflow_id).not_in(
+    select(Workflow.id).where(Workflow.state == 'deleted'))
 _STATS_DAYS = Query(ge=1, le=730)
 
 router = APIRouter(dependencies=[Depends(require_user)], prefix='/api')
@@ -116,13 +118,14 @@ async def project_detail(owner: str, name: str, session: SessionDep) -> dict[str
     Returns
     -------
     dict[str, Any]
-        Project details. Each workflow includes ``in_table`` (whether the table view shows its
-        status) and ``latest_run`` (most recent run on the default branch).
+        Project details. Workflows marked as deleted are omitted from ``workflows`` but their runs
+        remain in ``recent_runs``. Each workflow includes ``in_table`` (whether the table view
+        shows its status) and ``latest_run`` (most recent run on the default branch).
     """
     project = await _get_project(session, owner, name)
     workflows = (await session.exec(
-        select(Workflow).where(Workflow.project_id == project.id).order_by(col(
-            Workflow.name)))).all()
+        select(Workflow).where(Workflow.project_id == project.id, Workflow.state
+                               != 'deleted').order_by(col(Workflow.name)))).all()
     runs = (await session.exec(
         select(WorkflowRun).where(WorkflowRun.project_id == project.id).order_by(
             col(WorkflowRun.created_at).desc()).limit(300))).all()
@@ -177,7 +180,7 @@ async def project_stats(owner: str,
     since = until - timedelta(days=days)
     runs = (await session.exec(
         select(WorkflowRun).where(WorkflowRun.project_id == project.id, WorkflowRun.created_at
-                                  >= since))).all()
+                                  >= since, _OF_EXISTING_WORKFLOW))).all()
     workflows = {
         w.id: w
         for w in await session.exec(select(Workflow).where(Workflow.project_id == project.id))
@@ -251,7 +254,8 @@ async def global_stats(session: SessionDep,
     since = until - timedelta(days=days)
     projects = (await session.exec(select(Project))).all()
     names = {p.id: p.full_name for p in projects}
-    runs = (await session.exec(select(WorkflowRun).where(WorkflowRun.created_at >= since))).all()
+    runs = (await session.exec(
+        select(WorkflowRun).where(WorkflowRun.created_at >= since, _OF_EXISTING_WORKFLOW))).all()
     events = (await session.exec(select(Event).where(Event.created_at >= since))).all()
     per_project: dict[str, list[WorkflowRun]] = {}
     for run in runs:

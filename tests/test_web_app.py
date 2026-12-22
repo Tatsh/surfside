@@ -161,6 +161,37 @@ def test_project_detail(signed_in_client: TestClient) -> None:
     assert qa['latest_run']['id'] == 11
 
 
+def test_deleted_workflows_are_omitted(signed_in_client: TestClient) -> None:
+    project_id = add_project(signed_in_client)
+    add_rows(
+        signed_in_client,
+        Workflow(id=1, name='QA', path='.github/workflows/qa.yml', project_id=project_id),
+        Workflow(id=2,
+                 name='Tests',
+                 path='.github/workflows/tests.yml',
+                 project_id=project_id,
+                 state='disabled_manually'),
+        Workflow(id=3,
+                 name='Clang static analysis',
+                 path='.github/workflows/scan-build.yml',
+                 project_id=project_id,
+                 state='deleted'), make_run(project_id, 1),
+        make_run(project_id, 2, conclusion='failure', name='Clang static analysis', workflow_id=3),
+        make_run(project_id, 3, conclusion='failure', name='Tests', workflow_id=2),
+        make_run(project_id, 4, name='Untracked', workflow_id=9))
+    detail = signed_in_client.get('/api/projects/Tatsh/demo').json()
+    assert [w['name'] for w in detail['workflows']] == ['QA', 'Tests']
+    assert sorted(r['id'] for r in detail['recent_runs']) == [1, 2, 3, 4]
+    stats = signed_in_client.get('/api/projects/Tatsh/demo/stats').json()
+    assert stats['conclusions'] == {'failure': 1, 'success': 2}
+    assert [(w['name'], w['total']) for w in stats['workflows']] == [('QA', 1), ('Tests', 1),
+                                                                     ('Untracked', 1)]
+    totals = signed_in_client.get('/api/stats').json()
+    assert totals['conclusions'] == {'failure': 1, 'success': 2}
+    assert totals['project_rates'][0]['failures'] == 1
+    assert totals['totals']['runs'] == 3
+
+
 def test_project_stats(signed_in_client: TestClient) -> None:
     project_id = add_project(signed_in_client)
     add_rows(signed_in_client,
