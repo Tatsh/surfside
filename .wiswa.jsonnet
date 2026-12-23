@@ -13,6 +13,7 @@ local utils = import 'utils.libjsonnet';
   has_multiple_entry_points: true,
   want_flatpak: false,
   publishing+: { flathub: 'sh.tat.surfside' },
+  snapcraft+: { apps+: { surfside+: { command: 'bin/surfside-web' } } },
   gitignore+: ['/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   prettierignore+: ['*.mako', '/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   package_json+: {

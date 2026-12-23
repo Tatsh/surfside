@@ -1,6 +1,6 @@
 apps:
   surfside:
-    command: 'bin/surfside'
+    command: 'bin/surfside-web'
     plugs:
       - 'home'
       - 'network'
