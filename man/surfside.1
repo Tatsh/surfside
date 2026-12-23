@@ -27,9 +27,9 @@ level margin: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .\" new: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .in \\n[rst2man-indent\\n[rst2man-indent-level]]u
 ..
-.TH "SURFSIDE" "1" "Dec 23, 2026" "0.0.2" "surfside"
+.TH "SURFSIDE" "1" "Dec 23, 2026" "0.1.0" "surfside"
 .SH NAME
-surfside \- surfside v0.0.2
+surfside \- surfside v0.1.0
 .sp
 Live web application showing the status of projects.
 .SH COMMANDS
@@ -77,6 +77,67 @@ Directory with the exported frontend to serve at /.
 .TP
 .B \-d, \-\-debug
 Log debug messages, SQL statements, migrations, and GitHub requests.
+.UNINDENT
+.SS surfside\-db
+.sp
+Manage the database set by database\-url in the configuration file.
+.sp
+Usage
+.INDENT 0.0
+.INDENT 3.5
+.sp
+.EX
+surfside\-db [OPTIONS] COMMAND [ARGS]...
+.EE
+.UNINDENT
+.UNINDENT
+.sp
+Options
+.INDENT 0.0
+.TP
+.B \-c, \-\-config <config_file>
+Configuration file. Defaults to config.toml in the user configuration directory.
+.UNINDENT
+.INDENT 0.0
+.TP
+.B \-d, \-\-debug
+Enable debug logging.
+.UNINDENT
+.SS copy
+.sp
+Copy all data from another database.
+.sp
+Stop the server first. The configured database must not have any data. The tables of both
+databases are updated before the copy.
+.sp
+Usage
+.INDENT 0.0
+.INDENT 3.5
+.sp
+.EX
+surfside\-db copy [OPTIONS]
+.EE
+.UNINDENT
+.UNINDENT
+.sp
+Options
+.INDENT 0.0
+.TP
+.B \-f, \-\-from <source>
+SQLAlchemy URL of the database to read. Defaults to the SQLite file in the user data directory.
+.UNINDENT
+.SS upgrade
+.sp
+Create or update the tables. The server also creates and updates the tables at startup.
+.sp
+Usage
+.INDENT 0.0
+.INDENT 3.5
+.sp
+.EX
+surfside\-db upgrade [OPTIONS]
+.EE
+.UNINDENT
 .UNINDENT
 .SH AUTHOR
 Andrew Udvare <audvare@gmail.com>
