@@ -6,7 +6,7 @@ import { makeProject } from '@/test/utils';
 import ProjectAvatar from './ProjectAvatar';
 
 it.each([
-  ['surfside', 'UT'],
+  ['surf-side', 'SS'],
   ['py_ytdl.extra-bits', 'PY'],
   ['demo', 'D'],
 ])('shows the initials of %s', (name, initials) => {
