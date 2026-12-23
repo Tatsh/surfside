@@ -9,6 +9,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- MySQL and MariaDB support with the `mysql` extra
+- `surfside-db` command. `surfside-db copy` copies the data to another database, and
+  `surfside-db upgrade` updates the tables without starting the server
+
+### Changed
+
+- **Breaking:** keys in `config.toml` use dashes instead of underscores (`database-url` instead of
+  `database_url`). The server exits with an error that lists the keys to change
+
 ## [0.0.2] - 2026-12-23
 
 ### Added

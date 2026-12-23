@@ -172,7 +172,7 @@ async def test_load_config_without_file(tmp_path: Path) -> None:
 
 async def test_load_config_with_file(tmp_path: Path) -> None:
     path = tmp_path / 'config.toml'
-    path.write_text("[tool.surfside]\nexclusions = ['skip']\nrtd_mapping = { a = 'b' }\n")
+    path.write_text("[tool.surfside]\nexclusions = ['skip']\nrtd-mapping = { a = 'b' }\n")
     config = await load_config(path, 'Tatsh', 4)
     assert config.exclusions == {'skip'}
     assert config.rtd_mapping == {'a': 'b'}
@@ -463,7 +463,7 @@ async def test_full_refresh_installs_webhooks_when_configured(web_settings: Sett
 
 async def test_install_webhooks_unconfigured(web_settings: Settings) -> None:
     async with open_refresher(web_settings) as harness:
-        with pytest.raises(ValueError, match='public_url'):
+        with pytest.raises(ValueError, match='public-url'):
             await harness.refresher.install_webhooks()
 
 

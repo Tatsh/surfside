@@ -6,15 +6,16 @@ from pathlib import Path
 from typing import Any, Self, cast, get_args
 import getpass
 import os
-import tomllib
 
 import keyring
 import platformdirs
+import tomlkit
 import yaml
 
 from surfside.typing import ChatEffort
 
-__all__ = ('Settings', 'default_config_file', 'read_config_table', 'read_gh_hosts_token')
+__all__ = ('Settings', 'default_config_file', 'default_database_url', 'read_config_table',
+           'read_gh_hosts_token')
 
 
 def default_config_file() -> Path:
@@ -41,12 +42,23 @@ def read_config_table(path: Path) -> dict[str, Any]:
     Returns
     -------
     dict[str, Any]
-        Keys and values of the table, or an empty dictionary when *path* or the table does not
-        exist.
+        Keys, with underscores in place of dashes, and values of the table. Empty when *path* or
+        the table does not exist.
+
+    Raises
+    ------
+    ValueError
+        When the file is not valid TOML or a key includes an underscore.
     """
     if not path.is_file():
         return {}
-    return dict(tomllib.loads(path.read_text(encoding='utf-8')).get('tool', {}).get('surfside', {}))
+    table = tomlkit.loads(path.read_text(encoding='utf-8')).unwrap().get('tool', {}).get(
+        'surfside', {})
+    if invalid := sorted(k for k in table if '_' in k):
+        msg = (f'Keys in `{path}` must use dashes instead of underscores: '
+               f'{", ".join(f"`{k}`" for k in invalid)}.')
+        raise ValueError(msg)
+    return {k.replace('-', '_'): v for k, v in table.items()}
 
 
 def read_gh_hosts_token(hosts_file: Path, host: str = 'github.com') -> tuple[str, str]:
@@ -74,7 +86,15 @@ def read_gh_hosts_token(hosts_file: Path, host: str = 'github.com') -> tuple[str
     return str(token or ''), user
 
 
-def _default_database_url() -> str:
+def default_database_url() -> str:
+    """
+    Get the URL of the SQLite file in the user data directory.
+
+    Returns
+    -------
+    str
+        SQLAlchemy database URL.
+    """
     data_dir = platformdirs.user_data_path('surfside', appauthor=False, ensure_exists=True)
     return f'sqlite+aiosqlite:///{data_dir / "web.sqlite"}'
 
@@ -102,8 +122,8 @@ class Settings:
     """Claude model used by the chat endpoint."""
     config_file: Path = field(default_factory=default_config_file)
     """Path to the surfside ``config.toml``."""
-    database_url: str = field(default_factory=_default_database_url)
-    """SQLAlchemy database URL. Use ``postgresql+asyncpg://...`` for PostgreSQL."""
+    database_url: str = field(default_factory=default_database_url)
+    """SQLAlchemy URL of a SQLite, PostgreSQL, MySQL, or MariaDB database with an async driver."""
     debug: bool = False
     """Whether to log debug messages, SQL statements, migrations, and GitHub requests."""
     events_interval: int = 60
@@ -167,10 +187,11 @@ class Settings:
         """
         Build settings from ``config.toml``.
 
-        Keys of the ``tool.surfside`` table are the field names of :py:class:`Settings`.
-        ``config_file`` and other keys are ignored. Without ``github_token``, the token is read
-        from the GitHub CLI ``hosts.yml`` file, then from the ``tmu-github-api`` keyring entry.
-        Without ``github_username``, the user in ``hosts.yml`` is used.
+        Keys of the ``tool.surfside`` table are the field names of :py:class:`Settings` with
+        dashes in place of underscores. ``config-file`` and other keys are ignored. Without
+        ``github-token``, the token is read from the GitHub CLI ``hosts.yml`` file, then from the
+        ``tmu-github-api`` keyring entry. Without ``github-username``, the user in ``hosts.yml``
+        is used.
 
         Parameters
         ----------

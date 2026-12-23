@@ -119,3 +119,14 @@ def test_main_rejects_missing_static_dir(runner: CliRunner, mocker: MockerFixtur
     assert result.exit_code == 2
     assert 'does not exist' in result.output
     run.assert_not_called()
+
+
+def test_main_reports_invalid_config(runner: CliRunner, mocker: MockerFixture,
+                                     tmp_path: Path) -> None:
+    run = mocker.patch('surfside.web.main.uvicorn.run')
+    config = tmp_path / 'config.toml'
+    config.write_text("[tool.surfside]\ndatabase_url = ''\n")
+    result = runner.invoke(main, ['-c', str(config)])
+    assert result.exit_code == 1
+    assert 'must use dashes instead of underscores: `database_url`.' in result.output
+    run.assert_not_called()

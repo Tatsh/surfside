@@ -66,6 +66,22 @@ def test_migrations_use_x_argument_url(tmp_path: Path) -> None:
     assert table_names(path) == TABLES
 
 
+@pytest.mark.parametrize('driver', ['mariadb+aiomysql', 'mysql+aiomysql', 'postgresql+asyncpg'])
+def test_migrations_compile_for_server_databases(driver: str) -> None:
+    config = alembic_config(f'{driver}://')
+    config.output_buffer = io.StringIO()
+    command.upgrade(config, 'head', sql=True)
+    command.downgrade(config, '0001:base', sql=True)
+    sql = config.output_buffer.getvalue()
+    assert 'CREATE TABLE workflowrun' in sql
+    assert 'DROP TABLE event' in sql
+    if 'aiomysql' in driver:
+        assert 'coverage DOUBLE' in sql
+        assert 'created_at DATETIME(6)' in sql
+        assert 'description MEDIUMTEXT' in sql
+        assert sql.count('COLLATE utf8mb4_bin') == len(TABLES) - 1
+
+
 def test_migrations_offline_sql(tmp_path: Path) -> None:
     config = alembic_config(f'sqlite+aiosqlite:///{tmp_path / "offline.sqlite"}')
     config.output_buffer = io.StringIO()

@@ -80,10 +80,12 @@ email = "audvare@gmail.com"
 name = "Andrew Udvare"
 
 [project.optional-dependencies]
+mysql = ["aiomysql>=0.3.2"]
 postgres = ["asyncpg>=0.32.0"]
 
 [project.scripts]
 surfside-backend = "surfside.web.main:main"
+surfside-db = "surfside.web.db_main:main"
 
 [project.urls]
 Issues = "https://github.com/Tatsh/surfside/issues"

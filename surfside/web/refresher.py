@@ -11,7 +11,6 @@ import logging
 
 from sqlmodel import col, select
 import anyio
-import tomlkit
 
 from surfside.dataclasses import SurfsideConfig
 from surfside.providers import GitHubProvider, ProviderConfig
@@ -26,6 +25,7 @@ from .github import (
     run_fields,
 )
 from .models import Event, Project, ProjectSnapshot, Workflow, WorkflowRun, utc_now
+from .settings import read_config_table
 from .stats import IGNORED_CONCLUSIONS
 from .wiswa import parse_wiswa
 
@@ -81,10 +81,7 @@ async def load_config(path: Path, username: str, max_concurrent_requests: int) -
     SurfsideConfig
         The configuration.
     """
-    raw: dict[str, Any] = {}
-    if await (file := anyio.Path(path)).is_file():
-        raw = tomlkit.loads(await file.read_text(encoding='utf-8')).unwrap().get('tool', {}).get(
-            'surfside', {})
+    raw = await anyio.to_thread.run_sync(read_config_table, path)
     required: dict[str, Any] = {
         k: set(raw.get(k, ())) if str(f.type).startswith('set[') else dict(raw.get(k, {}))
         for k, f in SurfsideConfig.__dataclass_fields__.items()
@@ -292,7 +289,7 @@ class Refresher:
             When ``public_url`` or ``webhook_secret`` is not configured.
         """
         if not self._settings.manage_webhooks:
-            msg = 'Set public_url and webhook_secret in config.toml to install webhooks.'
+            msg = 'Set public-url and webhook-secret in config.toml to install webhooks.'
             raise ValueError(msg)
         url = f'{self._settings.public_url}/api/webhooks/github'
         async with self._db.sessionmaker() as session:

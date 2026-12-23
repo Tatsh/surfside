@@ -1,4 +1,5 @@
 agorefreshed
+aiomysql
 aiosqlite
 anchore
 anyio
@@ -97,6 +98,7 @@ linted
 linters
 lipo
 manylinux
+mediumtext
 mktemp
 modindex
 monkeypatch
@@ -163,6 +165,7 @@ sectionspyproject
 segoe
 sessionmaker
 setattr
+setval
 shellcheck
 shellformat
 shopt

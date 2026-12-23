@@ -289,31 +289,31 @@ def test_settings_load_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
     mocker.patch('keyring.get_password', return_value=None)
     config = tmp_path / 'c.toml'
     config.write_text(f"""[tool.surfside]
-chat_effort = 'max'
-chat_enabled = false
-chat_model = 'claude-test'
-config_file = 'ignored.toml'
-coverage_exceptions = ['demo']
-database_url = 'postgresql+asyncpg://db/x'
+chat-effort = 'max'
+chat-enabled = false
+chat-model = 'claude-test'
+config-file = 'ignored.toml'
+coverage-exceptions = ['demo']
+database-url = 'postgresql+asyncpg://db/x'
 debug = false
-events_interval = 90
-github_client_id = 'id'
-github_client_secret = 'secret'
-github_token = 'file-token'
-github_username = 'someone'
-ignore_dependabot_failures = false
-max_concurrent_requests = 9
+events-interval = 90
+github-client-id = 'id'
+github-client-secret = 'secret'
+github-token = 'file-token'
+github-username = 'someone'
+ignore-dependabot-failures = false
+max-concurrent-requests = 9
 origins = [' https://a.example.com/ ', ' ', 'https://b.example.com']
-public_url = 'https://a.example.com/'
-refresh_interval = 60
-registration_token = 'reg'
-rp_id = 'a.example.com'
-rtd_token = 'rtd'
-run_backfill_pages = 1
-secret_key = 'key'
-session_days = 7
-static_dir = '{tmp_path}'
-webhook_secret = 'hook'
+public-url = 'https://a.example.com/'
+refresh-interval = 60
+registration-token = 'reg'
+rp-id = 'a.example.com'
+rtd-token = 'rtd'
+run-backfill-pages = 1
+secret-key = 'key'
+session-days = 7
+static-dir = '{tmp_path}'
+webhook-secret = 'hook'
 """)
     assert Settings.load(config, debug=True) == Settings(
         chat_effort='max',
@@ -347,7 +347,7 @@ def test_settings_load_empty_values(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     isolate_dirs(monkeypatch, tmp_path)
     mocker.patch('keyring.get_password', return_value=None)
     config = tmp_path / 'c.toml'
-    config.write_text("[tool.surfside]\norigins = []\nstatic_dir = ''\n")
+    config.write_text("[tool.surfside]\norigins = []\nstatic-dir = ''\n")
     settings = Settings.load(config)
     assert settings.origins == ('http://localhost:3000', 'http://localhost:8000')
     assert settings.static_dir is None
@@ -359,8 +359,17 @@ def test_settings_load_rejects_effort(monkeypatch: pytest.MonkeyPatch, tmp_path:
     isolate_dirs(monkeypatch, tmp_path)
     mocker.patch('keyring.get_password', return_value=None)
     config = tmp_path / 'c.toml'
-    config.write_text("[tool.surfside]\nchat_effort = 'extreme'\n")
+    config.write_text("[tool.surfside]\nchat-effort = 'extreme'\n")
     with pytest.raises(ValueError, match=r'^Invalid chat effort `extreme`\.$'):
+        Settings.load(config)
+
+
+def test_settings_load_rejects_underscores(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    isolate_dirs(monkeypatch, tmp_path)
+    config = tmp_path / 'c.toml'
+    config.write_text("[tool.surfside]\nrtd_token = ''\ndatabase_url = ''\n"
+                      "rtd-mapping = { my_project = 'my-project' }\n")
+    with pytest.raises(ValueError, match=r'must use dashes .+: `database_url`, `rtd_token`\.$'):
         Settings.load(config)
 
 

@@ -89,6 +89,7 @@ local utils = import 'utils.libjsonnet';
     project+: {
       scripts: {
         'surfside-backend': 'surfside.web.main:main',
+        'surfside-db': 'surfside.web.db_main:main',
       },
     },
     tool+: {
@@ -112,6 +113,10 @@ local utils = import 'utils.libjsonnet';
       poetry+: {
         dependencies+: {
           aiosqlite: utils.latestPypiPackageVersionCaret('aiosqlite'),
+          aiomysql: {
+            optional: true,
+            version: utils.latestPypiPackageVersionCaret('aiomysql'),
+          },
           alembic: utils.latestPypiPackageVersionCaret('alembic'),
           anthropic: utils.latestPypiPackageVersionCaret('anthropic'),
           anyio: utils.latestPypiPackageVersionCaret('anyio'),
@@ -137,6 +142,7 @@ local utils = import 'utils.libjsonnet';
           },
         },
         extras: {
+          mysql: ['aiomysql'],
           postgres: ['asyncpg'],
         },
         group+: {

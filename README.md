@@ -84,17 +84,17 @@ and verifies the delivery signature instead. Users sign in with a passkey (WebAu
 GitHub sign-in is configured, with GitHub.
 
 The first user creates an account with a passkey (or GitHub) on the sign-in page. After the first
-account exists, new accounts require `registration_token`. A signed-in user adds and
+account exists, new accounts require `registration-token`. A signed-in user adds and
 removes passkeys from the account menu.
 
 Signing in with GitHub requires a GitHub OAuth app whose callback URL is
-`<public URL>/api/auth/github/callback`, plus `secret_key` to encrypt the stored token.
+`<public URL>/api/auth/github/callback`, plus `secret-key` to encrypt the stored token.
 When the linked GitHub account is the tracked account, the server uses the OAuth token of the
 linked account for GitHub API requests instead of the configured token.
 
 ### Webhooks
 
-With `public_url` and `webhook_secret` set, the server installs a webhook on every project
+With `public-url` and `webhook-secret` set, the server installs a webhook on every project
 after each full refresh and on request from the account menu. GitHub then delivers
 pushes, workflow runs, issues, pull requests, releases, and stars as they happen. The token needs
 the `admin:repo_hook` scope. Signing in with GitHub requests it.
@@ -119,10 +119,23 @@ and GitHub requests.
 uv run --extra postgres surfside-backend -d --reload
 ```
 
-### PostgreSQL
+### Database
 
-PostgreSQL is the default database for development. Without `database_url`, the server uses a
-SQLite file.
+SQLite is the default and does not require configuration. The file is in the user data directory
+(`~/.local/share/surfside/web.sqlite` on Linux). PostgreSQL, MySQL, and MariaDB are also supported.
+
+Follow these steps to use another database:
+
+1. Create the database and install its driver.
+2. Set `database-url` in `config.toml`.
+3. To retain existing data, stop the server and run `surfside-db copy`.
+4. Start the server. It creates missing tables.
+
+#### PostgreSQL
+
+```shell
+pip install 'surfside[postgres]'
+```
 
 Create the role and the database. The role has no password because access comes from
 `pg_hba.conf`. The last command is only required before PostgreSQL 15.
@@ -132,11 +145,11 @@ sudo -u postgres psql -c 'CREATE ROLE surfside LOGIN'
 ```
 
 ```shell
-sudo -u postgres psql -c 'CREATE DATABASE surfside_dev OWNER surfside'
+sudo -u postgres psql -c 'CREATE DATABASE surfside OWNER surfside'
 ```
 
 ```shell
-sudo -u postgres psql -d surfside_dev -c 'ALTER SCHEMA public OWNER TO surfside'
+sudo -u postgres psql -d surfside -c 'ALTER SCHEMA public OWNER TO surfside'
 ```
 
 Find `pg_hba.conf`.
@@ -148,8 +161,8 @@ sudo -u postgres psql -Atc 'SHOW hba_file'
 Add these rules above the existing rules. The first matching rule applies.
 
 ```text
-host  surfside_dev  surfside  127.0.0.1/32  trust
-host  surfside_dev  surfside  ::1/128       trust
+host  surfside  surfside  127.0.0.1/32  trust
+host  surfside  surfside  ::1/128       trust
 ```
 
 Reload the configuration.
@@ -158,12 +171,43 @@ Reload the configuration.
 sudo -u postgres psql -c 'SELECT pg_reload_conf()'
 ```
 
-Set `database_url` in `config.toml`. The server creates tables at startup.
+Set the URL in `config.toml`.
 
 ```toml
 [tool.surfside]
-database_url = 'postgresql+asyncpg://surfside@localhost:5432/surfside_dev'
+database-url = 'postgresql+asyncpg://surfside@localhost:5432/surfside'
 ```
+
+#### MySQL and MariaDB
+
+```shell
+pip install 'surfside[mysql]'
+```
+
+Create the database and the user.
+
+```shell
+sudo mysql -e "CREATE DATABASE surfside; CREATE USER surfside@localhost IDENTIFIED BY 'password'; GRANT ALL ON surfside.* TO surfside@localhost"
+```
+
+Set the URL in `config.toml`. The same URL format applies to MySQL and MariaDB.
+
+```toml
+[tool.surfside]
+database-url = 'mysql+aiomysql://surfside:password@localhost:3306/surfside'
+```
+
+#### Copy and upgrade
+
+`surfside-db copy` copies all data from the default SQLite file to the database in `config.toml`.
+The target database must be empty. Pass `--from` to copy from another database.
+
+```shell
+surfside-db copy --from postgresql+asyncpg://surfside@localhost:5432/surfside
+```
+
+The server updates the tables at startup. To update the tables without starting the server, run
+`surfside-db upgrade`.
 
 ### Production
 
@@ -177,37 +221,37 @@ yarn build:web && node bin/surfside-frontend.mjs
 
 The server reads the `[tool.surfside]` table of `config.toml` in the user configuration directory
 (`~/.config/surfside/config.toml` on Linux). Pass `-c` or `--config` to read another file. The
-same table includes the exception lists.
+same table includes the exception lists. Keys use dashes, and the server rejects a key with an
+underscore.
 
 | Key                          | Default                                              | Purpose                                                                       |
 | ---------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `github_token`               | GitHub CLI `hosts.yml`, then keyring                 | GitHub API token.                                                             |
-| `github_username`            | user in GitHub CLI `hosts.yml`                       | Owner of the tracked repositories.                                            |
-| `database_url`               | SQLite file in the user data directory               | Use `postgresql+asyncpg://...` for PostgreSQL.                                |
-| `refresh_interval`           | `1800`                                               | Seconds between full refreshes.                                               |
-| `events_interval`            | `60`                                                 | Seconds between polls of the GitHub events API.                               |
-| `webhook_secret`             | empty (webhooks rejected)                            | Secret for `POST /api/webhooks/github`.                                       |
-| `public_url`                 | empty (webhooks not installed)                       | Public base URL, such as `https://status.example.com`.                        |
+| `github-token`               | GitHub CLI `hosts.yml`, then keyring                 | GitHub API token.                                                             |
+| `github-username`            | user in GitHub CLI `hosts.yml`                       | Owner of the tracked repositories.                                            |
+| `database-url`               | SQLite file in the user data directory               | URL of a PostgreSQL, MySQL, or MariaDB database.                              |
+| `refresh-interval`           | `1800`                                               | Seconds between full refreshes.                                               |
+| `events-interval`            | `60`                                                 | Seconds between polls of the GitHub events API.                               |
+| `webhook-secret`             | empty (webhooks rejected)                            | Secret for `POST /api/webhooks/github`.                                       |
+| `public-url`                 | empty (webhooks not installed)                       | Public base URL, such as `https://status.example.com`.                        |
 | `origins`                    | `['http://localhost:3000', 'http://localhost:8000']` | Origins allowed to use passkeys.                                              |
-| `rp_id`                      | `'localhost'`                                        | Passkey relying party ID (the site host name).                                |
-| `registration_token`         | empty (only the first user registers)                | Token required to create more accounts.                                       |
-| `session_days`               | `30`                                                 | Lifetime of a sign-in session.                                                |
-| `github_client_id`           | empty (GitHub sign-in off)                           | GitHub OAuth app client ID.                                                   |
-| `github_client_secret`       | empty                                                | GitHub OAuth app client secret.                                               |
-| `secret_key`                 | empty                                                | Fernet key that encrypts stored GitHub tokens.                                |
-| `chat_enabled`               | `true`                                               | Set to `false` to remove the chat panel.                                      |
-| `chat_model`                 | `'claude-opus-5-5'`                                  | Claude model used by the chat panel.                                          |
-| `chat_effort`                | `'medium'`                                           | Effort level (`low` to `max`) for chat replies.                               |
-| `rtd_token`                  | empty (documentation status not gathered)            | Read the Docs token.                                                          |
-| `static_dir`                 | empty                                                | Exported frontend served at `/`. The `--static-dir` option overrides the key. |
+| `rp-id`                      | `'localhost'`                                        | Passkey relying party ID (the site host name).                                |
+| `registration-token`         | empty (only the first user registers)                | Token required to create more accounts.                                       |
+| `session-days`               | `30`                                                 | Lifetime of a sign-in session.                                                |
+| `github-client-id`           | empty (GitHub sign-in off)                           | GitHub OAuth app client ID.                                                   |
+| `github-client-secret`       | empty                                                | GitHub OAuth app client secret.                                               |
+| `secret-key`                 | empty                                                | Fernet key that encrypts stored GitHub tokens.                                |
+| `chat-enabled`               | `true`                                               | Set to `false` to remove the chat panel.                                      |
+| `chat-model`                 | `'claude-opus-5-5'`                                  | Claude model used by the chat panel.                                          |
+| `chat-effort`                | `'medium'`                                           | Effort level (`low` to `max`) for chat replies.                               |
+| `rtd-token`                  | empty (documentation status not gathered)            | Read the Docs token.                                                          |
+| `static-dir`                 | empty                                                | Exported frontend served at `/`. The `--static-dir` option overrides the key. |
 | `debug`                      | `false`                                              | Same logging as `-d`.                                                         |
-| `run_backfill_pages`         | `3`                                                  | Pages of 100 runs fetched for a new project.                                  |
-| `ignore_dependabot_failures` | `true`                                               | Set to `false` to count failed runs started by Dependabot.                    |
-| `max_concurrent_requests`    | `6`                                                  | Maximum number of in-flight HTTP requests.                                    |
+| `run-backfill-pages`         | `3`                                                  | Pages of 100 runs fetched for a new project.                                  |
+| `ignore-dependabot-failures` | `true`                                               | Set to `false` to count failed runs started by Dependabot.                    |
+| `max-concurrent-requests`    | `6`                                                  | Maximum number of in-flight HTTP requests.                                    |
 
 The chat panel authenticates with the Anthropic API through `ANTHROPIC_API_KEY` or an
-`ant auth login` profile. Install the `postgres` extra (`pip install surfside[postgres]`) for
-PostgreSQL support.
+`ant auth login` profile.
 
 ### Database migrations
 

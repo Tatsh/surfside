@@ -37,7 +37,10 @@ def _setup_logging(*, debug: bool) -> None:
 
 
 def _load_settings(config_file: Path | None, overrides: dict[str, Any]) -> Settings:
-    settings = Settings.load(config_file, **overrides)
+    try:
+        settings = Settings.load(config_file, **overrides)
+    except ValueError as e:
+        raise click.ClickException(str(e)) from e
     _setup_logging(debug=settings.debug)
     return settings
 

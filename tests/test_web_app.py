@@ -382,7 +382,7 @@ def test_install_webhooks_unconfigured(signed_in_client: TestClient) -> None:
     response = signed_in_client.post('/api/webhooks/install', json={})
     assert response.status_code == 409
     assert response.json() == {
-        'detail': 'Set public_url and webhook_secret in config.toml to install webhooks.'
+        'detail': 'Set public-url and webhook-secret in config.toml to install webhooks.'
     }
 
 

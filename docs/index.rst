@@ -12,6 +12,10 @@ Commands
    :prog: surfside-backend
    :nested: full
 
+.. click:: surfside.web.db_main:main
+   :prog: surfside-db
+   :nested: full
+
 .. only:: html
 
    .. automodule:: surfside.utils
