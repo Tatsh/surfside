@@ -9,6 +9,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 
 - MySQL and MariaDB support with the `mysql` extra
@@ -167,6 +169,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Workflows listed as failing when the latest run succeeded on a push of the latest version tag.
   GitHub reports the tag as the branch of the run, and only runs on the default branch counted
 
-[unreleased]: https://github.com/Tatsh/surfside/compare/v0.0.2...HEAD
+[unreleased]: https://github.com/Tatsh/surfside/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Tatsh/surfside/compare/v0.0.2...v0.1.0
 [0.0.2]: https://github.com/Tatsh/surfside/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/Tatsh/surfside/releases/tag/v0.0.1
