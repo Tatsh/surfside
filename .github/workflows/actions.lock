@@ -54,6 +54,10 @@ workflows:
     '.github/workflows/spelling.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+    '.github/workflows/tests-frontend.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
+        - 'coverallsapp/github-action@v2.3.8'
     '.github/workflows/tests.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
@@ -122,6 +126,11 @@ dependencies:
         owner_id: 115962839
         repo_id: 846733598
     'coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329':
+        ref: 'v2.3.8'
+        commit: 'sha1-8d6379e14d29928660c4ba802d8e85393440b329'
+        owner_id: 16691566
+        repo_id: 200696780
+    'coverallsapp/github-action@v2.3.8':
         ref: 'v2.3.8'
         commit: 'sha1-8d6379e14d29928660c4ba802d8e85393440b329'
         owner_id: 16691566

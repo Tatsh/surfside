@@ -21,7 +21,7 @@ jobs:
         run: |
           sha="$COMMIT_SHA"
           required_workflows=('AppImage' 'PyInstaller' 'Snap')
-          optional_workflows=('Prettier' 'QA' 'Spelling' 'Tests' 'markdownlint')
+          optional_workflows=('Prettier' 'QA' 'Spelling' 'Tests' 'Tests (frontend)' 'markdownlint')
           process_workflow() {
             local workflow="$1" treat_missing="$2"
             local run status conclusion

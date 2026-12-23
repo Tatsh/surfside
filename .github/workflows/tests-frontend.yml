@@ -1,0 +1,51 @@
+concurrency:
+  cancel-in-progress: true
+  group: '${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}'
+jobs:
+  test:
+    name: 'Test'
+    runs-on: 'ubuntu-latest'
+    steps:
+      - uses: 'actions/checkout@v7.0.1'
+        with:
+          persist-credentials: false
+      - uses: 'actions/setup-node@v7.2.0'
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: 'corepack enable'
+      - run: 'yarn install --immutable'
+      - name: 'Run tests'
+        run: 'yarn test:web:cov --coverage.reporter=lcov --coverage.reporter=text'
+      - if: "github.event_name != 'pull_request'"
+        name: 'Coverage'
+        uses: 'coverallsapp/github-action@v2.3.8'
+        with:
+          file: 'coverage/lcov.info'
+          flag-name: 'frontend'
+name: 'Tests (frontend)'
+'on':
+  pull_request:
+    branches:
+      - 'master'
+    paths:
+      - '.github/workflows/tests-frontend.yml'
+      - 'next.config.ts'
+      - 'package.json'
+      - 'src/**'
+      - 'tsconfig.json'
+      - 'vitest.config.mts'
+      - 'yarn.lock'
+  push:
+    branches:
+      - 'master'
+    paths:
+      - '.github/workflows/tests-frontend.yml'
+      - 'next.config.ts'
+      - 'package.json'
+      - 'src/**'
+      - 'tsconfig.json'
+      - 'vitest.config.mts'
+      - 'yarn.lock'
+permissions:
+  contents: 'read'
