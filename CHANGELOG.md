@@ -9,30 +9,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-23
+
 ### Added
 
-- "Open PRs" column to the generated table, rendered as a Markdown link to the provider pull
+- 'Open PRs' column to the generated table, rendered as a Markdown link to the provider pull
   requests (GitHub) or merge requests (GitLab) page when the count is positive, falling back to
   the plain count when zero
-- "Latest release" and "Commits since" columns to the generated table. The "Latest release"
+- 'Latest release' and 'Commits since' columns to the generated table. The 'Latest release'
   cell renders the latest version-style tag as a Markdown link to the provider release page
-  when a release exists, falling back to the tag page otherwise. The "Commits since" cell
-  renders the count of commits on the default branch since that tag as a Markdown link to the
+  when a release exists, falling back to the tag page otherwise. The 'Commits since' cell
+  renders the count of commits on the default branch since the tag as a Markdown link to the
   provider compare page when the count is positive, or as a plain `0` when there are no commits
   ahead of the tag (each rendered as `n/a` when unavailable)
-- The "Forks", "Stars/Watchers", and "Open issues" columns now render their counts as Markdown
+- The 'Forks', 'Stars/Watchers', and 'Open issues' columns now render their counts as Markdown
   links to the provider forks, stargazers (or starrers on GitLab), and issues pages
   respectively when the count is positive, falling back to the plain count when zero. The
-  "Open issues" cell still renders `n/a` when the repository has issues disabled
+  'Open issues' cell still renders `n/a` when the repository has issues disabled
 - `__all__` exports to all modules
-- Comprehensive test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
+- Test suite with 100% coverage (`test_dataclasses`, `test_main`, `test_markdown`,
   `test_project`, `test_providers`, `test_session`, `test_utils`)
 - `github_username` required field to `SurfsideConfig` for configuring the GitHub username instead
   of relying on a hardcoded value
 - `max_concurrent_requests` field to `SurfsideConfig` for capping in-flight HTTP requests
-- Async HTTP layer built on `niquests`, `niquests-cache`, and `anyio`, with shared concurrency
+- Async HTTP layer built on `niquests`, `niquests-cache`, and `anyio`, with a shared concurrency
   semaphore, GitHub rate-limit handling (`retry-after`, `x-ratelimit-*` parking and exponential
-  backoff for secondary limits), and a 60/min ceiling helper for ReadTheDocs
+  backoff for secondary limits), and a 60/min ceiling helper for Read the Docs
 - `niquests-mock` and `pytest-asyncio` test dependencies
 - `surfside-web` command serving a live web application (FastAPI backend and a Next.js and MUI
   single-page frontend)
@@ -56,7 +58,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Workflows column in the generated table now lists failing workflow names as markdown list items
+- Workflows column in the generated table now lists failing workflow names as Markdown list items
   instead of `<br>`-separated HTML, with each failing workflow name rendered as a Markdown link to
   the failed run page on GitHub (falling back to the workflow page or the `/actions` tab when the
   run URL is unavailable)
@@ -83,7 +85,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `database_url` and `webhook_secret`)
   - Debug logging comes from the `debug` key or `-d`/`--debug`
   - Alembic takes the database URL from `-x database_url=...`
-- Renamed the project from ultra-todo to surfside. The distribution and the import package are
+- Renamed the project from ultra-todo to surfside. The distribution and import package are
   `surfside` (`pip install surfside`), and the web command is `surfside-web` (formerly
   `ultra-todo-web`)
   - Configuration is read from the `[tool.surfside]` table of `config.toml` in the `surfside` user
@@ -106,8 +108,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `do_extra_checks` environment variable and all extra check logic from `Surfside`
 - `badge_exceptions` from `SurfsideConfig`
 - `requests` runtime dependency, `requests-mock` test dependency, and `types-requests` dev
-  dependency (superseded by `niquests` + `niquests-mock`)
-- Support for Python 3.10. Python 3.11 or later is now required.
+  dependency (superseded by `niquests` and `niquests-mock`)
+- Support for Python 3.10. Python 3.11 or later is now required
 - Every `SURFSIDE_*` environment variable of `surfside-web`, including the variable for
   `--static-dir`, and `SURFSIDE_DATABASE_URL` for Alembic
 
@@ -119,11 +121,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   statements, migrations, and GitHub requests
 - `database is locked` failures that lost project data during a refresh. GitHub requests no longer
   run inside a write transaction, and SQLite uses WAL mode with a 30-second busy timeout
-- Default config generation in `main.py` where `{{...}}` (set containing a dict comprehension) was
-  incorrectly used instead of `{...}` (dict comprehension)
-- "Open issues" column in the generated table now reflects only open issues. On GitHub
-  repositories it previously included open pull requests, since GitHub's `open_issues_count`
-  field counts both issues and pull requests
+- Default config generation in `main.py` where doubled braces (a set around a dict comprehension)
+  were incorrectly used instead of single braces (a dict comprehension)
+- 'Open issues' column in the generated table now reflects only open issues. On GitHub
+  repositories it previously included open pull requests. The `open_issues_count` field of GitHub
+  counts both issues and pull requests
 - Read the Docs project matching in `gen-table` truncating repository names ending in `.`, `g`,
   `i`, or `t`. The `.git` suffix was stripped as a set of characters instead of as a suffix
 - Runs of workflows that GitHub reports as deleted, or that GitHub no longer lists, counting toward
@@ -136,8 +138,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Workflows listed as failing when the latest run succeeded on a push of the latest version tag.
   GitHub reports the tag as the branch of the run, and only runs on the default branch counted
 
-## [0.0.1] - 2025-00-00
-
-First version.
-
-[unreleased]: https://github.com/Tatsh/surfside/-/compare/v0.0.1...HEAD
+[unreleased]: https://github.com/Tatsh/surfside/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/Tatsh/surfside/releases/tag/v0.0.1

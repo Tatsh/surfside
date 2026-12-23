@@ -4,7 +4,7 @@
 
 [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/surfside)](https://github.com/Tatsh/surfside/tags)
 [![License](https://img.shields.io/github/license/Tatsh/surfside)](https://github.com/Tatsh/surfside/blob/master/LICENSE.txt)
-[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/surfside/v0.0.0/master)](https://github.com/Tatsh/surfside/compare/v0.0.0...master)
+[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/surfside/v0.0.1/master)](https://github.com/Tatsh/surfside/compare/v0.0.1...master)
 [![QA](https://github.com/Tatsh/surfside/actions/workflows/qa.yml/badge.svg)](https://github.com/Tatsh/surfside/actions/workflows/qa.yml)
 [![Tests](https://github.com/Tatsh/surfside/actions/workflows/tests.yml/badge.svg)](https://github.com/Tatsh/surfside/actions/workflows/tests.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot)](https://github.com/dependabot)

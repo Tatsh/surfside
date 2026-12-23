@@ -8,8 +8,8 @@
       :target: https://github.com/Tatsh/surfside/blob/master/LICENSE.txt
       :alt: License
 
-   .. image:: https://img.shields.io/github/commits-since/Tatsh/surfside/v0.0.0/master
-      :target: https://github.com/Tatsh/surfside/compare/v0.0.0...master
+   .. image:: https://img.shields.io/github/commits-since/Tatsh/surfside/v0.0.1/master
+      :target: https://github.com/Tatsh/surfside/compare/v0.0.1...master
       :alt: GitHub commits since latest release (by SemVer including pre-releases)
 
    .. image:: https://github.com/Tatsh/surfside/actions/workflows/qa.yml/badge.svg
