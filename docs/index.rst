@@ -9,7 +9,7 @@ Commands
 --------
 
 .. click:: surfside.web.main:main
-   :prog: surfside-web
+   :prog: surfside-backend
    :nested: full
 
 .. only:: html

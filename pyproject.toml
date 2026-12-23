@@ -83,7 +83,7 @@ name = "Andrew Udvare"
 postgres = ["asyncpg>=0.32.0"]
 
 [project.scripts]
-surfside-web = "surfside.web.main:main"
+surfside-backend = "surfside.web.main:main"
 
 [project.urls]
 Issues = "https://github.com/Tatsh/surfside/issues"

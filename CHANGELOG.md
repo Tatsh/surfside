@@ -20,11 +20,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The server command is `surfside-backend` instead of `surfside-web`
 - `yarn build:web` builds a standalone Next.js server instead of a static export in `out/`
 
 ### Fixed
 
-- Snap packaging. The Snap app runs `surfside-web`, the only command of the Python package
+- Snap packaging. The Snap app runs `surfside-backend`, the only command of the Python package
 
 ## [0.0.1] - 2026-12-23
 

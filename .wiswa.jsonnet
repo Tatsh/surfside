@@ -13,7 +13,7 @@ local utils = import 'utils.libjsonnet';
   has_multiple_entry_points: true,
   want_flatpak: false,
   publishing+: { flathub: 'sh.tat.surfside' },
-  snapcraft+: { apps+: { surfside+: { command: 'bin/surfside-web' } } },
+  snapcraft+: { apps+: { surfside+: { command: 'bin/surfside-backend' } } },
   gitignore+: ['/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   prettierignore+: ['*.mako', '/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   package_json+: {
@@ -67,7 +67,7 @@ local utils = import 'utils.libjsonnet';
     },
     scripts+: {
       'build:web': 'next build && cp -R .next/static .next/standalone/.next/',
-      'dev:api': 'uv run --extra postgres surfside-web --reload',
+      'dev:api': 'uv run --extra postgres surfside-backend --reload',
       'dev:web': 'next dev --turbopack',
       'lint:web': 'eslint',
       qa: std.join(' && ', [
@@ -88,7 +88,7 @@ local utils = import 'utils.libjsonnet';
   pyproject+: {
     project+: {
       scripts: {
-        'surfside-web': 'surfside.web.main:main',
+        'surfside-backend': 'surfside.web.main:main',
       },
     },
     tool+: {

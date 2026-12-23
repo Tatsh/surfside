@@ -46,10 +46,10 @@ npm install surfside
 
 Start the server and the frontend. `surfside-frontend` listens on `127.0.0.1:3000`
 (`SURFSIDE_FRONTEND_HOSTNAME` and `SURFSIDE_FRONTEND_PORT` change the address), and requests to
-`/api/` must reach `surfside-web`.
+`/api/` must reach `surfside-backend`.
 
 ```shell
-surfside-web
+surfside-backend
 ```
 
 ```shell
@@ -58,7 +58,7 @@ surfside-frontend
 
 ## Live web application
 
-`surfside-web` and `surfside-frontend` serve a live version of the table. A FastAPI server gathers
+`surfside-backend` and `surfside-frontend` serve a live version of the table. A FastAPI server gathers
 project data from GitHub, stores it in a database, and pushes changes to the browser with
 server-sent events. The browser never calls GitHub directly.
 
@@ -112,11 +112,11 @@ yarn dev:api
 yarn dev:web
 ```
 
-Pass `-d` to `surfside-web` to log debug messages, SQL statements with parameters, migrations,
+Pass `-d` to `surfside-backend` to log debug messages, SQL statements with parameters, migrations,
 and GitHub requests.
 
 ```shell
-uv run --extra postgres surfside-web -d --reload
+uv run --extra postgres surfside-backend -d --reload
 ```
 
 ### PostgreSQL
