@@ -34,8 +34,20 @@ coverage, and documentation.
 
 ## Installation
 
+The server is published on PyPI and the web frontend on npm. Install both.
+
 ```shell
 pip install surfside
+```
+
+```shell
+npm install surfside
+```
+
+Serve the installed frontend from the server.
+
+```shell
+surfside-web --static-dir node_modules/surfside/out
 ```
 
 ## Live web application

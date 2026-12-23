@@ -9,6 +9,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- npm package `surfside` with the built web frontend in `out/`, published with provenance at the
+  same time as the PyPI package. `surfside-web --static-dir node_modules/surfside/out` serves it
+
 ## [0.0.1] - 2026-12-23
 
 ### Added

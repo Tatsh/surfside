@@ -16,6 +16,7 @@ local utils = import 'utils.libjsonnet';
   gitignore+: ['/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   prettierignore+: ['*.mako', '/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   package_json+: {
+    files+: ['out'],
     dependencies+: {
       '@emotion/cache': utils.latestNpmPackageVersionCaret('@emotion/cache'),
       '@emotion/react': utils.latestNpmPackageVersionCaret('@emotion/react'),

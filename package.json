@@ -91,7 +91,7 @@
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
-  "files": ["LICENSE.txt", "README.md", "man/surfside.1"],
+  "files": ["LICENSE.txt", "README.md", "man/surfside.1", "out"],
   "homepage": "https://tatsh.github.io/surfside/",
   "keywords": ["continuous integration", "dashboard", "github", "monitoring", "project health"],
   "license": "MIT",
