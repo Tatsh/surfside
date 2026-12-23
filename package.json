@@ -58,7 +58,7 @@
     "remark-gfm": "^4.0.1",
     "zustand": "^5.1.0"
   },
-  "description": "Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.",
+  "description": "Live dashboard that continuously checks the health of GitHub projects.",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@prettier/plugin-xml": "^3.4.2",

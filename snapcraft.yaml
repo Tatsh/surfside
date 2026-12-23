@@ -8,7 +8,7 @@ apps:
 base: 'core24'
 confinement: 'strict'
 contact: 'https://github.com/Tatsh/surfside/issues'
-description: 'Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.'
+description: 'Live dashboard that continuously checks the health of GitHub projects.'
 donation: 'https://buymeacoffee.com/Tatsh'
 grade: 'stable'
 issues: 'https://github.com/Tatsh/surfside/issues'
@@ -29,7 +29,7 @@ platforms:
   arm64:
     build-on: 'arm64'
 source-code: 'https://github.com/Tatsh/surfside'
-summary: 'Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.'
+summary: 'Live dashboard that continuously checks the health of GitHub projects.'
 title: 'surfside'
 version: '0.0.1'
 website: 'https://tatsh.github.io/surfside/'

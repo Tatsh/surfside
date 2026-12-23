@@ -67,7 +67,7 @@ dependencies = [
   "uvicorn[standard]>=0.57.0",
   "webauthn>=3.0.1"
 ]
-description = "Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation."
+description = "Live dashboard that continuously checks the health of GitHub projects."
 keywords = ["continuous integration", "dashboard", "github", "monitoring", "project health"]
 license = "MIT"
 name = "surfside"
