@@ -1,0 +1,35 @@
+apps:
+  surfside:
+    command: 'bin/surfside'
+    plugs:
+      - 'home'
+      - 'network'
+      - 'network-bind'
+base: 'core24'
+confinement: 'strict'
+contact: 'https://github.com/Tatsh/surfside/issues'
+description: 'Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.'
+donation: 'https://buymeacoffee.com/Tatsh'
+grade: 'stable'
+issues: 'https://github.com/Tatsh/surfside/issues'
+license: 'MIT'
+name: 'surfside'
+parts:
+  surfside:
+    build-packages: []
+    plugin: 'python'
+    python-packages:
+      - '.'
+    source: 'https://github.com/Tatsh/surfside.git'
+    source-tag: 'v0.0.1'
+    stage-packages: []
+platforms:
+  amd64:
+    build-on: 'amd64'
+  arm64:
+    build-on: 'arm64'
+source-code: 'https://github.com/Tatsh/surfside'
+summary: 'Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.'
+title: 'surfside'
+version: '0.0.1'
+website: 'https://tatsh.github.io/surfside/'

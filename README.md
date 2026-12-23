@@ -2,17 +2,23 @@
 
 <!-- WISWA-GENERATED-README:START -->
 
+[![Python versions](https://img.shields.io/pypi/pyversions/surfside.svg?color=blue&logo=python&logoColor=white)](https://www.python.org/)
+[![PyPI - Version](https://img.shields.io/pypi/v/surfside)](https://pypi.org/project/surfside/)
 [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/surfside)](https://github.com/Tatsh/surfside/tags)
 [![License](https://img.shields.io/github/license/Tatsh/surfside)](https://github.com/Tatsh/surfside/blob/master/LICENSE.txt)
 [![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/surfside/v0.0.1/master)](https://github.com/Tatsh/surfside/compare/v0.0.1...master)
 [![QA](https://github.com/Tatsh/surfside/actions/workflows/qa.yml/badge.svg)](https://github.com/Tatsh/surfside/actions/workflows/qa.yml)
 [![Tests](https://github.com/Tatsh/surfside/actions/workflows/tests.yml/badge.svg)](https://github.com/Tatsh/surfside/actions/workflows/tests.yml)
+[![Coverage Status](https://coveralls.io/repos/github/Tatsh/surfside/badge.svg?branch=master)](https://coveralls.io/github/Tatsh/surfside?branch=master)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot)](https://github.com/dependabot)
+[![Documentation Status](https://readthedocs.org/projects/surfside/badge/?version=latest)](https://surfside.readthedocs.org/?badge=latest)
 [![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
 [![uv](https://img.shields.io/badge/uv-261230?logo=astral)](https://docs.astral.sh/uv/)
 [![pytest](https://img.shields.io/badge/pytest-zz?logo=Pytest&labelColor=black&color=black)](https://docs.pytest.org/en/stable/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
+[![Downloads](https://static.pepy.tech/badge/surfside/month)](https://pepy.tech/project/surfside)
+[![Stargazers](https://img.shields.io/github/stars/Tatsh/surfside?logo=github&style=flat)](https://github.com/Tatsh/surfside/stargazers)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/Tatsh/surfside/master.svg)](https://results.pre-commit.ci/latest/github/Tatsh/surfside/master)
 [![Prettier](https://img.shields.io/badge/Prettier-black?logo=prettier)](https://prettier.io/)
 
 [![@Tatsh](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpublic.api.bsky.app%2Fxrpc%2Fapp.bsky.actor.getProfile%2F%3Factor=did%3Aplc%3Auq42idtvuccnmtl57nsucz72&query=%24.followersCount&label=Follow+%40Tatsh&logo=bluesky&style=social)](https://bsky.app/profile/Tatsh.bsky.social)

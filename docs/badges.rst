@@ -1,5 +1,13 @@
 .. only:: html
 
+   .. image:: https://img.shields.io/pypi/pyversions/surfside.svg?color=blue&logo=python&logoColor=white
+      :target: https://www.python.org/
+      :alt: Python versions
+
+   .. image:: https://img.shields.io/pypi/v/surfside
+      :target: https://pypi.org/project/surfside/
+      :alt: PyPI - Version
+
    .. image:: https://img.shields.io/github/v/tag/Tatsh/surfside
       :target: https://github.com/Tatsh/surfside/tags
       :alt: GitHub tag (with filter)
@@ -20,9 +28,17 @@
       :target: https://github.com/Tatsh/surfside/actions/workflows/tests.yml
       :alt: Tests
 
+   .. image:: https://coveralls.io/repos/github/Tatsh/surfside/badge.svg?branch=master
+      :target: https://coveralls.io/github/Tatsh/surfside?branch=master
+      :alt: Coverage Status
+
    .. image:: https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot
       :target: https://github.com/dependabot
       :alt: Dependabot
+
+   .. image:: https://readthedocs.org/projects/surfside/badge/?version=latest
+      :target: https://surfside.readthedocs.org/?badge=latest
+      :alt: Documentation Status
 
    .. image:: https://www.mypy-lang.org/static/mypy_badge.svg
       :target: https://mypy-lang.org/
@@ -40,9 +56,17 @@
       :target: https://github.com/astral-sh/ruff
       :alt: Ruff
 
-   .. image:: https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit
-      :target: https://github.com/pre-commit/pre-commit
-      :alt: pre-commit
+   .. image:: https://static.pepy.tech/badge/surfside/month
+      :target: https://pepy.tech/project/surfside
+      :alt: Downloads
+
+   .. image:: https://img.shields.io/github/stars/Tatsh/surfside?logo=github&style=flat
+      :target: https://github.com/Tatsh/surfside/stargazers
+      :alt: Stargazers
+
+   .. image:: https://results.pre-commit.ci/badge/github/Tatsh/surfside/master.svg
+      :target: https://results.pre-commit.ci/latest/github/Tatsh/surfside/master
+      :alt: pre-commit.ci status
 
    .. image:: https://img.shields.io/badge/Prettier-black?logo=prettier
       :target: https://prettier.io/

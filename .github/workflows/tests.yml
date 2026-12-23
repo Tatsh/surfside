@@ -34,6 +34,11 @@ jobs:
           job-summary: true
           report-title: 'Test Report'
           verbose: true
+      - if: "github.event_name != 'pull_request'"
+        name: 'Coverage'
+        uses: 'coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329'
+        with:
+          file: 'coverage.xml'
     strategy:
       matrix:
         python-version:

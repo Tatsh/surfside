@@ -60,7 +60,7 @@ jobs:
         run: |
           tag="$TAG"
           sha="$HEAD_SHA"
-          required_workflows=('AppImage' 'PyInstaller')
+          required_workflows=('AppImage' 'Publish' 'PyInstaller' 'Snap')
           optional_workflows=('Prettier' 'QA' 'Spelling' 'Tests' 'markdownlint')
           all_success=true
           process_workflow() {
@@ -173,8 +173,10 @@ name: 'Release'
     workflows:
       - 'AppImage'
       - 'Prettier'
+      - 'Publish'
       - 'PyInstaller'
       - 'QA'
+      - 'Snap'
       - 'Spelling'
       - 'Tests'
       - 'markdownlint'

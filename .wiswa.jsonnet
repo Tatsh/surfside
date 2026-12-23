@@ -4,7 +4,6 @@ local utils = import 'utils.libjsonnet';
   uses_user_defaults: true,
   // Project-specific
   package_manager: 'uv',
-  private: true,
   description: 'Live dashboard that continuously checks the health of GitHub projects: CI status, releases, coverage, and documentation.',
   keywords: ['continuous integration', 'dashboard', 'github', 'monitoring', 'project health'],
   project_name: 'surfside',

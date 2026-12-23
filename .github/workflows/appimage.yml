@@ -6,7 +6,9 @@ jobs:
   build:
     name: 'Build'
     permissions:
+      attestations: 'write'
       contents: 'read'
+      id-token: 'write'
     runs-on: ${{ matrix.system.image }}
     steps:
       - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -146,9 +148,28 @@ jobs:
           name: surfside-binaries-linux-${{ matrix.system.arch }}
           path: |
             dist/*
+      - name: 'Generate SBOM'
+        uses: 'anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56'
+        env:
+          SYFT_SOURCE_NAME: 'surfside'
+          SYFT_SOURCE_VERSION: ${{ github.ref_name }}
+        with:
+          path: 'dist/'
+          output-file: 'sbom.spdx.json'
+          upload-artifact: false
+      - name: 'Attest'
+        uses: 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
+        with:
+          subject-path: 'dist/*.AppImage'
+      - name: 'Attest SBOM'
+        uses: 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
+        with:
+          subject-path: 'dist/*.AppImage'
+          sbom-path: 'sbom.spdx.json'
     strategy:
       matrix:
         system:
+          - { arch: aarch64, image: ubuntu-24.04-arm }
           - { arch: x86_64, image: ubuntu-latest }
   release-assets:
     concurrency:

@@ -9,7 +9,9 @@ jobs:
       APPLE_SIGNING_CERT: ${{ secrets.APPLE_SIGNING_CERTIFICATE }}
     name: 'Build'
     permissions:
+      attestations: 'write'
       contents: 'read'
+      id-token: 'write'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -294,7 +296,7 @@ jobs:
               fi
           done < <(tomlq -r '.project.scripts|to_entries[]|"\(.key) \(.value|split(":")|join(" "))"' pyproject.toml)
         shell: 'bash'
-      - if: matrix.os == 'windows-latest' && env.WINDOWS_SIGNING_CERT != ''
+      - if: (matrix.os == 'windows-latest' || matrix.os == 'windows-11-arm') && env.WINDOWS_SIGNING_CERT != ''
         name: 'Sign Windows binaries'
         env:
           SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
@@ -315,7 +317,7 @@ jobs:
           }
           Remove-Item $certPath
         shell: 'pwsh'
-      - if: matrix.os == 'windows-latest'
+      - if: matrix.os == 'windows-latest' || matrix.os == 'windows-11-arm'
         name: 'Test binary'
         run: |
           $distFiles = Get-ChildItem -Path dist\*.exe
@@ -398,6 +400,24 @@ jobs:
           name: surfside-binaries-${{ matrix.suffix }}
           path: |
             ${{ matrix.dist_path }}
+      - name: 'Attest'
+        uses: 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
+        with:
+          subject-path: '${{ matrix.dist_path }}'
+      - name: 'Generate SBOM'
+        uses: 'anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56'
+        env:
+          SYFT_SOURCE_NAME: 'surfside'
+          SYFT_SOURCE_VERSION: ${{ github.ref_name }}
+        with:
+          path: 'dist/'
+          output-file: 'sbom.spdx.json'
+          upload-artifact: false
+      - name: 'Attest SBOM'
+        uses: 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
+        with:
+          subject-path: '${{ matrix.dist_path }}'
+          sbom-path: 'sbom.spdx.json'
       - if: matrix.os == 'macos-15' && github.ref_type == 'tag'
         name: 'Zip files'
         env:
@@ -409,7 +429,7 @@ jobs:
           mkdir _out
           # shellcheck disable=SC2086 # DIST_PATH is a glob and must expand.
           zip -j "_out/surfside-${REF_NAME}-${SUFFIX}.zip" $DIST_PATH
-      - if: matrix.os == 'windows-latest' && github.ref_type == 'tag'
+      - if: (matrix.os == 'windows-latest' || matrix.os == 'windows-11-arm') && github.ref_type == 'tag'
         name: 'Zip files'
         env:
           DIST_PATH: ${{ matrix.dist_path }}
@@ -420,6 +440,17 @@ jobs:
           New-Item -ItemType Directory -Name _out
           Compress-Archive -Path $env:DIST_PATH -DestinationPath "_out/surfside-$env:REF_NAME-$env:SUFFIX.zip"
         shell: pwsh
+      - if: github.ref_type == 'tag'
+        name: 'Attest'
+        uses: 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
+        with:
+          subject-path: '_out/*.zip'
+      - if: github.ref_type == 'tag'
+        name: 'Attest SBOM'
+        uses: 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
+        with:
+          subject-path: '_out/*.zip'
+          sbom-path: 'sbom.spdx.json'
       # The archives, not the binaries, are what a release includes. Every matrix job builds a
       # binary under the same name, and uploading the binaries directly would therefore collide
       # once merged and silently drop every architecture but the last. An archive includes the
@@ -441,6 +472,9 @@ jobs:
           - os: 'windows-latest'
             dist_path: 'dist/*.exe'
             suffix: 'win-x86_64'
+          - os: 'windows-11-arm'
+            dist_path: 'dist/*.exe'
+            suffix: 'win-arm64'
   release-assets:
     concurrency:
       group: release-assets-${{ github.ref }}

@@ -1,5 +1,6 @@
 agorefreshed
 aiosqlite
+anchore
 anyio
 appauthor
 appdir
@@ -13,11 +14,11 @@ asyncpg
 authchallenge
 authsession
 autodoc
-autofilled
 automodule
 autouse
 bascom
 bbare
+blader
 bsky
 caplog
 cdrommsf
@@ -81,7 +82,6 @@ itertools
 jinja
 jiti
 jsdom
-jsonnet
 jsonschema
 kwargs
 lastexitcode
@@ -140,6 +140,7 @@ pydocstyle
 pyinstaller
 pylint
 pylock
+pypa
 pypi
 pyproject
 pytest
@@ -168,7 +169,7 @@ shopt
 shutil
 signtool
 simplewebauthn
-snapcraft
+snapcore
 soupsieve
 sphinxcontrib
 splitlines
@@ -189,14 +190,12 @@ tomlq
 tonumber
 tostring
 tryfirst
-turbopack
 typedfalse
 ubyte
 udvare
 unconfigured
 undraft
 undrafted
-unstub
 urllib
 urlopen
 urlretrieve
@@ -209,7 +208,6 @@ virtualenv
 vite
 vitest
 webauthn
-winget
 wiswa
 wiswa's
 workflowrun
