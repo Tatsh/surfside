@@ -175,5 +175,5 @@
     "ty": "uv run ty check",
     "typecheck:web": "tsc6 --noEmit"
   },
-  "version": "0.0.1"
+  "version": "0.0.2"
 }

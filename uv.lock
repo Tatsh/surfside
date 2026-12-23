@@ -3514,7 +3514,7 @@ wheels = [
 
 [[package]]
 name = "surfside"
-version = "0.0.1"
+version = "0.0.2"
 source = { editable = "." }
 default-groups = "all"
 dependencies = [
