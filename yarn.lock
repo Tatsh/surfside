@@ -8161,6 +8161,8 @@ __metadata:
     vite: "npm:^8.4.4"
     vitest: "npm:^5.1.2"
     zustand: "npm:^5.1.0"
+  bin:
+    surfside-frontend: bin/surfside-frontend.mjs
   languageName: unknown
   linkType: soft
 

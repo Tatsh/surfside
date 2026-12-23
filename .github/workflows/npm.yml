@@ -98,7 +98,7 @@ jobs:
       - run: 'corepack enable'
       - run: 'yarn install --immutable'
       - run: 'yarn build:web'
-      # The package is the static export in out/, so it has no runtime dependencies.
+      # The standalone server in .next/standalone bundles its runtime dependencies.
       - run: 'npm pkg delete dependencies devDependencies scripts'
       # The token publishes the first version. Later versions use trusted publishing.
       - env:

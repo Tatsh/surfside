@@ -44,16 +44,22 @@ pip install surfside
 npm install surfside
 ```
 
-Serve the installed frontend from the server.
+Start the server and the frontend. `surfside-frontend` listens on `127.0.0.1:3000`
+(`SURFSIDE_FRONTEND_HOSTNAME` and `SURFSIDE_FRONTEND_PORT` change the address), and requests to
+`/api/` must reach `surfside-web`.
 
 ```shell
-surfside-web --static-dir node_modules/surfside/out
+surfside-web
+```
+
+```shell
+surfside-frontend
 ```
 
 ## Live web application
 
-`surfside-web` serves a live version of the table as a single-page application. A FastAPI server
-gathers project data from GitHub, stores it in a database, and pushes changes to the browser with
+`surfside-web` and `surfside-frontend` serve a live version of the table. A FastAPI server gathers
+project data from GitHub, stores it in a database, and pushes changes to the browser with
 server-sent events. The browser never calls GitHub directly.
 
 On the first refresh, the table fills from the repository list within seconds. CI status, tags,
@@ -161,10 +167,10 @@ database_url = 'postgresql+asyncpg://surfside@localhost:5432/surfside_dev'
 
 ### Production
 
-Build the static frontend and serve it from the API server on one origin.
+Build the frontend and start it. The API server runs as in development.
 
 ```shell
-yarn build:web && uv run --extra postgres surfside-web --host 0.0.0.0 --static-dir out
+yarn build:web && node bin/surfside-frontend.mjs
 ```
 
 ### Configuration

@@ -17,7 +17,8 @@ local utils = import 'utils.libjsonnet';
   gitignore+: ['/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   prettierignore+: ['*.mako', '/.next/', '/coverage/', '/next-env.d.ts', '/out/'],
   package_json+: {
-    files+: ['out'],
+    bin: { 'surfside-frontend': 'bin/surfside-frontend.mjs' },
+    files+: ['.next/standalone', 'bin'],
     dependencies+: {
       '@emotion/cache': utils.latestNpmPackageVersionCaret('@emotion/cache'),
       '@emotion/react': utils.latestNpmPackageVersionCaret('@emotion/react'),
@@ -65,7 +66,7 @@ local utils = import 'utils.libjsonnet';
       vitest: utils.latestNpmPackageVersionCaret('vitest'),
     },
     scripts+: {
-      'build:web': 'next build',
+      'build:web': 'next build && cp -R .next/static .next/standalone/.next/',
       'dev:api': 'uv run --extra postgres surfside-web --reload',
       'dev:web': 'next dev --turbopack',
       'lint:web': 'eslint',

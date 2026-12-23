@@ -9,10 +9,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-23
+
 ### Added
 
-- npm package `surfside` with the built web frontend in `out/`, published with provenance at the
-  same time as the PyPI package. `surfside-web --static-dir node_modules/surfside/out` serves it
+- npm package `surfside` with the web frontend as a standalone Next.js server, published with
+  provenance at the same time as the PyPI package. The `surfside-frontend` command starts the
+  frontend on `127.0.0.1:3000` (`SURFSIDE_FRONTEND_HOSTNAME` and `SURFSIDE_FRONTEND_PORT` change
+  the address)
+
+### Changed
+
+- `yarn build:web` builds a standalone Next.js server instead of a static export in `out/`
+
+### Fixed
+
+- Snap packaging. The Snap app runs `surfside-web`, the only command of the Python package
 
 ## [0.0.1] - 2026-12-23
 
@@ -143,5 +155,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Workflows listed as failing when the latest run succeeded on a push of the latest version tag.
   GitHub reports the tag as the branch of the run, and only runs on the default branch counted
 
-[unreleased]: https://github.com/Tatsh/surfside/compare/v0.0.1...HEAD
+[unreleased]: https://github.com/Tatsh/surfside/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/Tatsh/surfside/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/Tatsh/surfside/releases/tag/v0.0.1
