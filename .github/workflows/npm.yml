@@ -94,12 +94,16 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+          registry-url: 'https://registry.npmjs.org'
       - run: 'corepack enable'
       - run: 'yarn install --immutable'
       - run: 'yarn build:web'
       # The package is the static export in out/, so it has no runtime dependencies.
       - run: 'npm pkg delete dependencies devDependencies scripts'
-      - run: 'npm publish --access public --provenance'
+      # The token publishes the first version. Later versions use trusted publishing.
+      - env:
+          NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}'
+        run: 'npm publish --access public --provenance'
 name: 'npm'
 'on':
   push:
