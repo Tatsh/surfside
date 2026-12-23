@@ -81,9 +81,8 @@ export default function ProjectsPage() {
             label="Type"
             labelId="type-filter"
             multiple
-            onChange={(e) =>
-              setTypeFilter(typeof e.target.value === 'string' ? [e.target.value] : e.target.value)
-            }
+            // A multiple select passes an array, including on autofill.
+            onChange={(e) => setTypeFilter(e.target.value as string[])}
             value={filters.typeFilter}
           >
             {types.map((t) => (
