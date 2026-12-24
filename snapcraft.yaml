@@ -21,7 +21,7 @@ parts:
     python-packages:
       - '.'
     source: 'https://github.com/Tatsh/surfside.git'
-    source-tag: 'v0.1.0'
+    source-tag: 'v0.2.0'
     stage-packages: []
 platforms:
   amd64:
@@ -31,5 +31,5 @@ platforms:
 source-code: 'https://github.com/Tatsh/surfside'
 summary: 'Live dashboard that continuously checks the health of GitHub projects.'
 title: 'surfside'
-version: '0.1.0'
+version: '0.2.0'
 website: 'https://tatsh.github.io/surfside/'

@@ -7,7 +7,7 @@ local utils = import 'utils.libjsonnet';
   description: 'Live dashboard that continuously checks the health of GitHub projects.',
   keywords: ['continuous integration', 'dashboard', 'github', 'monitoring', 'project health'],
   project_name: 'surfside',
-  version: '0.1.0',
+  version: '0.2.0',
   security_policy_supported_versions: { '0.2.x': ':white_check_mark:' },
   want_codeql: false,  // until it is public
   want_main: true,
