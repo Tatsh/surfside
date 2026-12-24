@@ -8,7 +8,7 @@ local utils = import 'utils.libjsonnet';
   keywords: ['continuous integration', 'dashboard', 'github', 'monitoring', 'project health'],
   project_name: 'surfside',
   version: '0.1.0',
-  security_policy_supported_versions: { '0.1.x': ':white_check_mark:' },
+  security_policy_supported_versions: { '0.2.x': ':white_check_mark:' },
   want_codeql: false,  // until it is public
   want_main: true,
   has_multiple_entry_points: true,
