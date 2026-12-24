@@ -127,7 +127,7 @@ SQLite is the default and does not require configuration. The file is in the use
 Follow these steps to use another database:
 
 1. Create the database and install its driver.
-2. Set `database-url` in `config.toml`.
+2. Set `database-url` in `config.toml`, or in `secrets.toml` when the URL includes a password.
 3. To retain existing data, stop the server and run `surfside-db copy`.
 4. Start the server. It creates missing tables.
 
@@ -190,7 +190,7 @@ Create the database and the user.
 sudo mysql -e "CREATE DATABASE surfside; CREATE USER surfside@localhost IDENTIFIED BY 'password'; GRANT ALL ON surfside.* TO surfside@localhost"
 ```
 
-Set the URL in `config.toml`. The same URL format applies to MySQL and MariaDB.
+Set the URL in `secrets.toml`. The same URL format applies to MySQL and MariaDB.
 
 ```toml
 [tool.surfside]
@@ -199,8 +199,8 @@ database-url = 'mysql+aiomysql://surfside:password@localhost:3306/surfside'
 
 #### Copy and upgrade
 
-`surfside-db copy` copies all data from the default SQLite file to the database in `config.toml`.
-The target database must be empty. Pass `--from` to copy from another database.
+`surfside-db copy` copies all data from the default SQLite file to the database set by
+`database-url`. The target database must be empty. Pass `--from` to copy from another database.
 
 ```shell
 surfside-db copy --from postgresql+asyncpg://surfside@localhost:5432/surfside
@@ -226,32 +226,39 @@ underscore.
 
 | Key                          | Default                                              | Purpose                                                                       |
 | ---------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `github-token`               | GitHub CLI `hosts.yml`, then keyring                 | GitHub API token.                                                             |
 | `github-username`            | user in GitHub CLI `hosts.yml`                       | Owner of the tracked repositories.                                            |
 | `database-url`               | SQLite file in the user data directory               | URL of a PostgreSQL, MySQL, or MariaDB database.                              |
 | `refresh-interval`           | `1800`                                               | Seconds between full refreshes.                                               |
 | `events-interval`            | `60`                                                 | Seconds between polls of the GitHub events API.                               |
-| `webhook-secret`             | empty (webhooks rejected)                            | Secret for `POST /api/webhooks/github`.                                       |
 | `public-url`                 | empty (webhooks not installed)                       | Public base URL, such as `https://status.example.com`.                        |
 | `origins`                    | `['http://localhost:3000', 'http://localhost:8000']` | Origins allowed to use passkeys.                                              |
 | `rp-id`                      | `'localhost'`                                        | Passkey relying party ID (the site host name).                                |
-| `registration-token`         | empty (only the first user registers)                | Token required to create more accounts.                                       |
 | `session-days`               | `30`                                                 | Lifetime of a sign-in session.                                                |
 | `github-client-id`           | empty (GitHub sign-in off)                           | GitHub OAuth app client ID.                                                   |
-| `github-client-secret`       | empty                                                | GitHub OAuth app client secret.                                               |
-| `secret-key`                 | empty                                                | Fernet key that encrypts stored GitHub tokens.                                |
 | `chat-enabled`               | `true`                                               | Set to `false` to remove the chat panel.                                      |
 | `chat-model`                 | `'claude-opus-5-5'`                                  | Claude model used by the chat panel.                                          |
 | `chat-effort`                | `'medium'`                                           | Effort level (`low` to `max`) for chat replies.                               |
-| `rtd-token`                  | empty (documentation status not gathered)            | Read the Docs token.                                                          |
 | `static-dir`                 | empty                                                | Exported frontend served at `/`. The `--static-dir` option overrides the key. |
 | `debug`                      | `false`                                              | Same logging as `-d`.                                                         |
 | `run-backfill-pages`         | `3`                                                  | Pages of 100 runs fetched for a new project.                                  |
 | `ignore-dependabot-failures` | `true`                                               | Set to `false` to count failed runs started by Dependabot.                    |
 | `max-concurrent-requests`    | `6`                                                  | Maximum number of in-flight HTTP requests.                                    |
 
-The chat panel authenticates with the Anthropic API through `ANTHROPIC_API_KEY` or an
-`ant auth login` profile.
+#### Secrets
+
+These keys are only valid in the `[tool.surfside]` table of `secrets.toml`, in the same directory as
+`config.toml`. A `database-url` that includes a password can also be in `secrets.toml`, and values
+in `secrets.toml` take precedence.
+
+| Key                    | Default                                            | Purpose                                        |
+| ---------------------- | -------------------------------------------------- | ---------------------------------------------- |
+| `anthropic-api-key`    | `ANTHROPIC_API_KEY`, then `ant auth login` profile | Anthropic API key for the chat panel.          |
+| `github-token`         | GitHub CLI `hosts.yml`, then keyring               | GitHub API token.                              |
+| `webhook-secret`       | empty (webhooks rejected)                          | Secret for `POST /api/webhooks/github`.        |
+| `registration-token`   | empty (only the first user registers)              | Token required to create more accounts.        |
+| `github-client-secret` | empty                                              | GitHub OAuth app client secret.                |
+| `secret-key`           | empty                                              | Fernet key that encrypts stored GitHub tokens. |
+| `rtd-token`            | empty (documentation status not gathered)          | Read the Docs token.                           |
 
 ### Database migrations
 

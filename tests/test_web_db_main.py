@@ -36,8 +36,9 @@ async def _seed(path: Path) -> None:
 
 def _write_config(tmp_path: Path) -> list[str]:
     path = tmp_path / 'config.toml'
-    path.write_text(f"[tool.surfside]\ndatabase-url = 'sqlite+aiosqlite:///{tmp_path}/new.sqlite'\n"
-                    "github-token = 'token'\n")
+    path.write_text(
+        f"[tool.surfside]\ndatabase-url = 'sqlite+aiosqlite:///{tmp_path}/new.sqlite'\n")
+    (tmp_path / 'secrets.toml').write_text("[tool.surfside]\ngithub-token = 'token'\n")
     return ['-c', str(path)]
 
 
@@ -68,6 +69,16 @@ def test_invalid_config(runner: CliRunner, tmp_path: Path) -> None:
     result = runner.invoke(main, ['-c', str(config), 'upgrade'])
     assert result.exit_code == 1
     assert 'must use dashes' in result.output
+
+
+def test_upgrade_reads_database_url_from_secrets(runner: CliRunner, tmp_path: Path) -> None:
+    config = tmp_path / 'config.toml'
+    config.write_text("[tool.surfside]\ndatabase-url = 'invalid'\n")
+    (tmp_path / 'secrets.toml'
+     ).write_text(f"[tool.surfside]\ndatabase-url = 'sqlite+aiosqlite:///{tmp_path}/new.sqlite'\n")
+    result = runner.invoke(main, ['-c', str(config), 'upgrade'])
+    assert result.exit_code == 0
+    assert (tmp_path / 'new.sqlite').is_file()
 
 
 @pytest.mark.parametrize('name', ['copy', 'upgrade'])
@@ -171,3 +182,12 @@ async def test_copy_advances_postgresql_sequences(tmp_path: Path, mocker: Mocker
     await target.dispose()
     assert ('project.id', 7) in calls
     assert ('user.id', None) in calls
+
+
+def test_upgrade_reports_unreadable_secrets(runner: CliRunner, mocker: MockerFixture,
+                                            tmp_path: Path) -> None:
+    (tmp_path / 'secrets.toml').touch()
+    mocker.patch('pathlib.Path.read_text', side_effect=PermissionError('denied'))
+    result = runner.invoke(main, ['-c', str(tmp_path / 'config.toml'), 'upgrade'])
+    assert result.exit_code == 1
+    assert result.output == 'Error: denied\n'

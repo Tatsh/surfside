@@ -130,3 +130,14 @@ def test_main_reports_invalid_config(runner: CliRunner, mocker: MockerFixture,
     assert result.exit_code == 1
     assert 'must use dashes instead of underscores: `database_url`.' in result.output
     run.assert_not_called()
+
+
+def test_main_reports_unreadable_secrets(runner: CliRunner, mocker: MockerFixture,
+                                         tmp_path: Path) -> None:
+    run = mocker.patch('surfside.web.main.uvicorn.run')
+    (tmp_path / 'secrets.toml').touch()
+    mocker.patch('pathlib.Path.read_text', side_effect=PermissionError('denied'))
+    result = runner.invoke(main, ['-c', str(tmp_path / 'config.toml')])
+    assert result.exit_code == 1
+    assert result.output == 'Error: denied\n'
+    run.assert_not_called()

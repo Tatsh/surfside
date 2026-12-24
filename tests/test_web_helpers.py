@@ -298,29 +298,34 @@ database-url = 'postgresql+asyncpg://db/x'
 debug = false
 events-interval = 90
 github-client-id = 'id'
-github-client-secret = 'secret'
-github-token = 'file-token'
 github-username = 'someone'
 ignore-dependabot-failures = false
 max-concurrent-requests = 9
 origins = [' https://a.example.com/ ', ' ', 'https://b.example.com']
 public-url = 'https://a.example.com/'
 refresh-interval = 60
-registration-token = 'reg'
 rp-id = 'a.example.com'
-rtd-token = 'rtd'
 run-backfill-pages = 1
-secret-key = 'key'
 session-days = 7
 static-dir = '{tmp_path}'
+""")
+    (tmp_path / 'secrets.toml').write_text("""[tool.surfside]
+anthropic-api-key = 'anthropic'
+database-url = 'postgresql+asyncpg://user:password@db/x'
+github-client-secret = 'secret'
+github-token = 'file-token'
+registration-token = 'reg'
+rtd-token = 'rtd'
+secret-key = 'key'
 webhook-secret = 'hook'
 """)
     assert Settings.load(config, debug=True) == Settings(
+        anthropic_api_key='anthropic',
         chat_effort='max',
         chat_enabled=False,
         chat_model='claude-test',
         config_file=config,
-        database_url='postgresql+asyncpg://db/x',
+        database_url='postgresql+asyncpg://user:password@db/x',
         debug=True,
         events_interval=90,
         github_client_id='id',
@@ -371,6 +376,33 @@ def test_settings_load_rejects_underscores(monkeypatch: pytest.MonkeyPatch, tmp_
                       "rtd-mapping = { my_project = 'my-project' }\n")
     with pytest.raises(ValueError, match=r'must use dashes .+: `database_url`, `rtd_token`\.$'):
         Settings.load(config)
+
+
+def test_settings_load_rejects_secrets_in_config(monkeypatch: pytest.MonkeyPatch,
+                                                 tmp_path: Path) -> None:
+    isolate_dirs(monkeypatch, tmp_path)
+    config = tmp_path / 'c.toml'
+    config.write_text("[tool.surfside]\nsecret-key = 'hidden'\ngithub-token = 'hidden'\n")
+    with pytest.raises(ValueError, match=r'secrets\.toml`: `github-token`, `secret-key`\.$'):
+        Settings.load(config)
+
+
+@pytest.mark.parametrize('key', [
+    'anthropic-api-key', 'github-client-secret', 'github-token', 'registration-token', 'rtd-token',
+    'secret-key', 'webhook-secret'
+])
+def test_settings_load_rejects_secret_in_config(tmp_path: Path, key: str) -> None:
+    config = tmp_path / 'config.toml'
+    config.write_text(f"[tool.surfside]\n{key} = 'hidden'\n")
+    with pytest.raises(ValueError, match=rf'secrets\.toml`: `{key}`\.$'):
+        Settings.load(config)
+
+
+@pytest.mark.parametrize('content', ['github-token = abc', 'a = 1\na = 2'])
+def test_settings_load_invalid_toml_identifies_file(tmp_path: Path, content: str) -> None:
+    (tmp_path / 'secrets.toml').write_text(f'[tool.surfside]\n{content}\n')
+    with pytest.raises(ValueError, match=r'secrets\.toml` is not valid TOML: '):
+        Settings.load(tmp_path / 'config.toml')
 
 
 def test_read_gh_hosts_token(tmp_path: Path) -> None:

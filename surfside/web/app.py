@@ -572,7 +572,7 @@ def create_app(settings: Settings, *, background: bool = True) -> FastAPI:
         app.state.settings = settings
         app.state.db = db = Database(settings.database_url)
         await db.upgrade()
-        app.state.anthropic = anthropic.AsyncAnthropic()
+        app.state.anthropic = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key or None)
         app.state.broadcaster = broadcaster = Broadcaster()
         config = await load_config(settings.config_file, settings.github_username,
                                    settings.max_concurrent_requests)

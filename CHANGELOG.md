@@ -9,6 +9,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `anthropic-api-key` setting for the chat panel
+
+### Changed
+
+- **Breaking:** secrets are in `secrets.toml` in the same directory as `config.toml`. When
+  `config.toml` includes a secret, the server exits with an error that lists the keys to move
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

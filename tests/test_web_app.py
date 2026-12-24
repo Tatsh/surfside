@@ -382,7 +382,8 @@ def test_install_webhooks_unconfigured(signed_in_client: TestClient) -> None:
     response = signed_in_client.post('/api/webhooks/install', json={})
     assert response.status_code == 409
     assert response.json() == {
-        'detail': 'Set public-url and webhook-secret in config.toml to install webhooks.'
+        'detail': 'Set public-url in config.toml and webhook-secret in secrets.toml to install '
+                  'webhooks.'
     }
 
 
@@ -496,6 +497,15 @@ def test_static_dir_is_served(web_settings: Settings, tmp_path: Path) -> None:
         response = client.get('/')
     assert response.status_code == 200
     assert response.text == '<p>surfside</p>'
+
+
+@pytest.mark.parametrize(('setting', 'expected'), [('', 'environment'), ('file', 'file')])
+def test_anthropic_api_key(web_settings: Settings, monkeypatch: pytest.MonkeyPatch, setting: str,
+                           expected: str) -> None:
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'environment')
+    with TestClient(create_app(replace(web_settings, anthropic_api_key=setting),
+                               background=False)) as client:
+        assert state(client).anthropic.api_key == expected
 
 
 def test_static_dir_not_mounted_without_setting(web_settings: Settings) -> None:

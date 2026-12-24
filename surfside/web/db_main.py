@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 import click
 
 from .db import Database, copy_database
-from .settings import default_config_file, default_database_url, read_config_table
+from .settings import default_config_file, default_database_url, read_settings_table
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine
@@ -29,8 +29,8 @@ def _run(coroutine: Coroutine[None, None, int | None]) -> int | None:
 
 def _load_url(config_file: Path | None) -> str:
     try:
-        table = read_config_table(config_file or default_config_file())
-    except ValueError as e:
+        table = read_settings_table(config_file or default_config_file())
+    except (OSError, ValueError) as e:
         raise click.ClickException(str(e)) from e
     return table.get('database_url') or default_database_url()
 

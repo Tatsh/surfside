@@ -7,6 +7,7 @@ from typing import Any, Self, cast, get_args
 import getpass
 import os
 
+from tomlkit.exceptions import TOMLKitError
 import keyring
 import platformdirs
 import tomlkit
@@ -15,7 +16,12 @@ import yaml
 from surfside.typing import ChatEffort
 
 __all__ = ('Settings', 'default_config_file', 'default_database_url', 'read_config_table',
-           'read_gh_hosts_token')
+           'read_gh_hosts_token', 'read_settings_table')
+
+_SECRET_KEYS = frozenset({
+    'anthropic_api_key', 'github_client_secret', 'github_token', 'registration_token', 'rtd_token',
+    'secret_key', 'webhook_secret'
+})
 
 
 def default_config_file() -> Path:
@@ -32,7 +38,7 @@ def default_config_file() -> Path:
 
 def read_config_table(path: Path) -> dict[str, Any]:
     """
-    Read the ``tool.surfside`` table of a ``config.toml`` file.
+    Read the ``tool.surfside`` table of a TOML file.
 
     Parameters
     ----------
@@ -52,13 +58,47 @@ def read_config_table(path: Path) -> dict[str, Any]:
     """
     if not path.is_file():
         return {}
-    table = tomlkit.loads(path.read_text(encoding='utf-8')).unwrap().get('tool', {}).get(
-        'surfside', {})
+    try:
+        document = tomlkit.loads(path.read_text(encoding='utf-8')).unwrap()
+    except (TOMLKitError, ValueError) as e:
+        msg = f'`{path}` is not valid TOML: {e}'
+        raise ValueError(msg) from e
+    table = document.get('tool', {}).get('surfside', {})
     if invalid := sorted(k for k in table if '_' in k):
         msg = (f'Keys in `{path}` must use dashes instead of underscores: '
                f'{", ".join(f"`{k}`" for k in invalid)}.')
         raise ValueError(msg)
     return {k.replace('-', '_'): v for k, v in table.items()}
+
+
+def read_settings_table(config_file: Path) -> dict[str, Any]:
+    """
+    Read the settings in ``config.toml`` and in ``secrets.toml`` in the same directory.
+
+    Parameters
+    ----------
+    config_file : ~pathlib.Path
+        Path of ``config.toml``.
+
+    Returns
+    -------
+    dict[str, Any]
+        Keys, with underscores in place of dashes, and values. Values in ``secrets.toml`` take
+        precedence.
+
+    Raises
+    ------
+    ValueError
+        When a file is not valid or *config_file* includes a key that is only allowed in
+        ``secrets.toml``.
+    """
+    config = read_config_table(config_file)
+    secrets_file = config_file.with_name('secrets.toml')
+    if misplaced := sorted(_SECRET_KEYS & config.keys()):
+        keys = ', '.join(f'`{k.replace("_", "-")}`' for k in misplaced)
+        msg = f'Move these keys from `{config_file}` to `{secrets_file}`: {keys}.'
+        raise ValueError(msg)
+    return config | read_config_table(secrets_file)
 
 
 def read_gh_hosts_token(hosts_file: Path, host: str = 'github.com') -> tuple[str, str]:
@@ -114,6 +154,9 @@ class Settings:
     """GitHub API token."""
     github_username: str
     """GitHub user whose repositories are tracked."""
+    anthropic_api_key: str = ''
+    """Anthropic API key used by the chat endpoint. When empty, the Anthropic client uses
+    ``ANTHROPIC_API_KEY`` or an ``ant auth login`` profile."""
     chat_effort: ChatEffort = 'medium'
     """Effort level for chat responses."""
     chat_enabled: bool = True
@@ -185,9 +228,9 @@ class Settings:
     @classmethod
     def load(cls, config_file: Path | None = None, **overrides: Any) -> Self:
         """
-        Build settings from ``config.toml``.
+        Build settings from ``config.toml`` and ``secrets.toml``.
 
-        Keys of the ``tool.surfside`` table are the field names of :py:class:`Settings` with
+        Keys of the ``tool.surfside`` tables are the field names of :py:class:`Settings` with
         dashes in place of underscores. ``config-file`` and other keys are ignored. Without
         ``github-token``, the token is read from the GitHub CLI ``hosts.yml`` file, then from the
         ``tmu-github-api`` keyring entry. Without ``github-username``, the user in ``hosts.yml``
@@ -198,7 +241,7 @@ class Settings:
         config_file : ~pathlib.Path | None
             Configuration file. When ``None``, :py:func:`default_config_file` is used.
         **overrides : Any
-            Values that take precedence over the file.
+            Values that take precedence over both files.
 
         Returns
         -------
@@ -207,7 +250,7 @@ class Settings:
         """
         path = config_file or default_config_file()
         names = {f.name for f in fields(cls)} - {'config_file'}
-        values = {k: v for k, v in read_config_table(path).items() if k in names} | overrides
+        values = {k: v for k, v in read_settings_table(path).items() if k in names} | overrides
         hosts_token, hosts_user = read_gh_hosts_token(
             Path(os.environ.get('GH_CONFIG_DIR', '~/.config/gh')).expanduser() / 'hosts.yml')
         values['github_token'] = (values.get('github_token') or hosts_token
